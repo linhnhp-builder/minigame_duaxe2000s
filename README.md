@@ -8,7 +8,7 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev server binds to loopback, uses in-memory SQLite and resets rooms on restart. The existing public site remains independent of this repository until a verified deployment is performed.
+Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev server binds to loopback, uses in-memory SQLite and resets rooms on restart. The original ChatGPT-hosted site is independent of the Cloudflare deployment.
 
 ## Project map
 
@@ -34,3 +34,12 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.
 
 The production-specific hosting binding is excluded from this public repository. Local build and tests require no deployment credentials. Configure the target hosting environment separately before publishing.
+
+
+## Cloudflare deployment
+
+Production: https://bui-duong.pages.dev. Cloudflare Pages project `bui-duong` is Git-connected to `main` with automatic production builds. The Cloudflare build command `npm test && npm run build:pages` gates deployment on the regression suite and emits `dist/pages`: static CDN assets plus a small advanced-mode worker for `/api/room`. The project binds its dedicated D1 database as `DB`; schema is initialized using `drizzle/0000_rooms.sql`. Preview deployments are disabled to avoid sharing production rooms. No credentials belong in the repository.
+
+GitHub Actions runs the simulation/room tests and a Chromium mobile touch test locally; on main, a separate production smoke job waits until `/version.json` reports the exact commit, then exercises four isolated browsers against the public deployment. Test rooms are disposable. The production smoke is post-deploy, not a blocking pre-deploy check. Use branches/PRs for development and review tests before merging, and roll back via Cloudflare deployments if needed.
+
+Mobile test locally: `npm install --no-save --package-lock=false playwright@1.62.1`, `npx playwright install chromium`, `npm run build`, `node tests/mobile.test.cjs`. Use `BASE_URL` to target a deployed instance.
