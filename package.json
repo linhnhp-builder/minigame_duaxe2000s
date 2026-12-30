@@ -3,10 +3,13 @@
   "version": "4.0.1",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node tests/build.test.mjs && node tests/solo.test.cjs && node tests/economy.test.cjs && node tests/multiplayer.test.mjs",
-    "dev": "node scripts/build.mjs && node scripts/dev.mjs"
+    "dev": "node scripts/build.mjs && node scripts/dev.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   }
 }

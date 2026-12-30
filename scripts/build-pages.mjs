@@ -1,0 +1,25 @@
+// Cloudflare Pages entry: serve browser assets directly at the CDN; run only
+// the room API through Pages Functions, sharing the existing game simulation.
+import {readFileSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const read = p => readFileSync(p, 'utf8');
+const manifest = JSON.parse(read('scripts/bundles.json'));
+const dir = 'dist/pages';
+rmSync(dir,{recursive:true,force:true});
+mkdirSync(dir,{recursive:true});
+for (const [name, files] of Object.entries(manifest)) {
+  if (!/^[A-Za-z0-9_-]+\.[a-z]+$/.test(name)) throw Error('Invalid asset');
+  writeFileSync(dir+'/'+name,Buffer.concat(files.map(p=>readFileSync(p))));
+}
+const modules=['shared/simulation/online-physics.js','server/rooms/state.js','server/rooms/sync.js','server/rooms/api.js'];
+writeFileSync(dir+'/_worker.js',modules.map(read).join('\n')+`
+export default { async fetch(req,env,ctx) {
+  if(new URL(req.url).pathname==='/api/room')return roomApi(req,env.DB,ctx);
+  return env.ASSETS.fetch(req);
+} };
+`);
+writeFileSync(dir+'/_routes.json',JSON.stringify({version:1,include:['/api/room'],exclude:[]}));
+writeFileSync(dir+'/_headers','/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Cache-Control: no-cache\n');
+writeFileSync(dir+'/404.html','<!doctype html><html lang="vi"><meta charset="utf-8"><title>Không tìm thấy</title><p>Không tìm thấy trang. <a href="/">Về Bụi Đường</a></p></html>');
+console.log('Cloudflare Pages output:',dir);
