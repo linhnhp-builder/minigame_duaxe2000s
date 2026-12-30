@@ -1,0 +1,36 @@
+# Bụi Đường · V4
+Mobile-first Vietnamese arcade motorcycle racer with solo and 2–4 player online rooms.
+
+This foundation refactor retains the V4 runtime. No dependencies to install for web development. Node.js 24+ is required.
+
+```sh
+npm test
+npm run dev
+```
+
+Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev server binds to loopback, uses in-memory SQLite and resets rooms on restart. The existing public site remains independent of this repository until a verified deployment is performed.
+
+## Project map
+
+| Location | Responsibility |
+|---|---|
+| src/game/ | Solo simulation, rendering, runtime state |
+| src/content/ | Tracks, difficulty, bike and kit catalog |
+| src/features/solo/ | Track selection, race lifecycle, results |
+| src/features/garage/ | Garage and upgrade presentation |
+| src/features/progression/ | Save data, wallet and rewards |
+| src/features/online/ | Room UI, network sync, QR vendor |
+| src/platform/ | Audio, touch/keyboard and storage event integration |
+| src/ui/ | Shell UI, HUD, navigation and styles |
+| src/assets/ | Original images and font |
+| shared/simulation/ | Identical online simulation on client and server |
+| server/rooms/ | Room state, sync and room API |
+| drizzle/ | D1 schema migration |
+| scripts/ | Build and local development |
+| tests/ | Build contracts, solo, economy and room regression |
+| release/ | Release and mobile readiness |
+| docs/ | Architecture and development guide |
+
+Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.
+
+The production-specific hosting binding is excluded from this public repository. Local build and tests require no deployment credentials. Configure the target hosting environment separately before publishing.
