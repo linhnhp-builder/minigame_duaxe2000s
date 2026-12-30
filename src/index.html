@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#091623">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bụi Đường • V4 • Đua cùng bạn</title>
+<meta name="description" content="Rủ 2–4 người đua trực tiếp ở Nha Trang hoặc một mình chinh phục 10 chặng đua. Game đua mô tô chơi bằng cảm ứng hoặc bàn phím.">
+<link rel="icon" href="rider.webp">
+<link rel="preload" href="cover.webp" as="image">
+<link rel="preload" href="barlow.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+ <section id="lobby" aria-label="Bụi Đường">
+  <div id="poster"></div>
+  <div id="homeTop" class="topline">
+    <button class="balance" data-do="garage" aria-label="Tiền thưởng và gara"><i data-icon="coin"></i><span id="cash">0</span></button>
+    <div class="actions">
+      <button class="round" data-do="help" aria-label="Cách chơi"><i data-icon="help"></i></button>
+      <button class="round sound" data-do="sound" aria-label="Bật hoặc tắt âm thanh"><i data-icon="sound"></i></button>
+    </div>
+  </div>
+  <div class="mainMenu">
+    <h1 aria-label="Bụi Đường"><canvas width="1300" height="720" id="logo"></canvas></h1>
+    <nav aria-label="Menu chính">
+      <button class="play primary" data-do="start"><i data-icon="play"></i><b>Đua đơn</b></button>
+      <button class="friends" data-do="netOpen"><i data-icon="friends"></i><b>Đua cùng bạn</b><span>2–4</span></button>
+      <div class="pair">
+        <button data-do="tracks"><i data-icon="flag"></i><b>Chặng đua</b></button>
+        <button data-do="garage"><i data-icon="wrench"></i><b>Gara</b></button>
+      </div>
+    </nav>
+  </div>
+ </section>
+ <section id="race" aria-label="Đường đua" hidden>
+  <canvas id="world"></canvas>
+  <div class="headsup">
+   <div id="status">
+    <div id="rankbox"><strong id="rank">8</strong><span>/8</span></div>
+    <div class="meters">
+     <div id="life"><i data-icon="shield"></i><div class="trackbar"><div id="hp"></div></div></div>
+     <div id="turbo"><i data-icon="bolt"></i><div class="trackbar"><div id="boost"></div></div></div>
+    </div>
+   </div>
+   <div id="distance"><span id="remaining">1.800 m</span><i data-icon="flag"></i><div class="trackbar"><div id="progress"></div></div></div>
+   <button class="round" data-do="pause" aria-label="Tạm dừng"><i data-icon="pause"></i></button>
+  </div>
+  <div id="pace"><strong id="speed">0</strong> km/h</div>
+  <div id="rivalHUD"><span class="face"></span><span id="gap"></span></div>
+  <div id="challenge" hidden></div><div id="combo" hidden></div>
+  <div id="callout"  hidden></div>
+  <div id="count" hidden></div>
+  <div id="touch">
+    <div id="steer">
+      <button data-act="left" aria-label="Lái trái"><i data-icon="left"></i><kbd>←</kbd></button>
+      <button data-act="right" aria-label="Lái phải"><i data-icon="right"></i><kbd>→</kbd></button>
+    </div>
+    <div id="fight">
+      <button data-act="brake" aria-label="Phanh"><i data-icon="brake"></i><kbd>↓</kbd></button>
+      <button data-act="boost" aria-label="Tăng tốc"><i data-icon="bolt"></i><kbd>Shift</kbd></button>
+      <button data-act="hit" aria-label="Đấm và đá"><i data-icon="fist"></i><kbd>Space</kbd></button>
+      <button data-act="dodge" aria-label="Né đòn">Né<kbd>E</kbd></button>
+    </div>
+  </div>
+ </section>
+ <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+ <div id="toast" role="status" hidden></div>
+</main>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+<script src="physics.js"></script>
+<script src="qr.js"></script>
+<script src="multiplayer.js"></script>
+</body>
+</html>

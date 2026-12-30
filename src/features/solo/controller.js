@@ -1,0 +1,43 @@
+function pause(){
+ if(race?.online)return;
+ if(view!=='racing'&&view!=='countdown')return;
+ active=false;cancelAnimationFrame(frameId);engineSound(false);resetKeys();
+ dialog('pauseMenu','Tạm dừng','<p>'+race.stage.name+' · '+race.mode.name+' · '+Math.max(0,Math.ceil(race.stage.len-race.p.z))+' m tới đích</p>'+btn('resume','Tiếp tục','play')+btn('retry','Đua lại','replay','dark')+btn('menu','Trang chính','home','dark'),{exit:'resume',sound:true})
+}
+function resume(){
+ initAudio();hideOverlay();view=leftTime>0?'countdown':'racing';active=true;lastFrame=performance.now();frameId=requestAnimationFrame(loop)
+}
+function showText(label,duration=.87){callout.textContent=label;notice=duration;callout.hidden=false}
+function signal(kind,dir){
+ if(kind==='end')return;
+ fx(kind);
+ if(kind==='event'&&race.event.type==='chase'&&ac&&data.sound){
+  const siren=ac.createOscillator(),vol=ac.createGain(),t=ac.currentTime;
+  siren.type='sine';siren.connect(vol).connect(master);vol.gain.setValueAtTime(.07,t);
+  for(let i=0;i<6;i++)siren.frequency.linearRampToValueAtTime(i%2?540:860,t+i*.21);
+  vol.gain.exponentialRampToValueAtTime(.001,t+1.3);siren.start(t);siren.stop(t+1.35)
+ }
+ if(kind==='dodge'){showText('Né đẹp! Đánh ngay',.85);return}
+ if(kind==='fail'){showText('Trượt thử thách',.72);return}
+ if(kind==='clear'){showText('Hoàn thành! +15 nitro',.84);return}
+ if(kind==='kick'||kind==='counter'||kind==='hit'||kind==='ko'||kind==='ouch'||kind==='crash'){
+  let bad=kind==='ouch'||kind==='crash';impact(dir,bad);
+  if(navigator.vibrate&&bad)try{navigator.vibrate(38)}catch(e){}
+  if(!bad&&navigator.vibrate)try{navigator.vibrate(kind==='ko'?32:14)}catch(e){}
+  if(!bad&&race?.kos&&race.rivals.some(r=>r.fall>1.49))burst(race,dir);
+  showText(({kick:'Đá trúng '+race.lastHit+'!',counter:'Phản công! +30 nitro',hit:'Đánh trúng!',ko:'Hạ '+race.lastHit+'!',ouch:'Mất thăng bằng!',crash:'Va chạm!'})[kind],kind==='hit'?.44:.85)
+ }else if(kind==='near')showText('Lách sát! +13 nitro',.62)
+}
+async function startRace(level,difficulty){
+ refreshSave();
+ const trial=!isOpen(level);
+ if(view==='loading')return;
+ initAudio();view='loading';active=false;cancelAnimationFrame(frameId);resetKeys();hideOverlay();
+ if(!trial){data.level=level;persist()}
+ await preload;
+ if(view!=='loading')return;
+ try{setupArt()}catch(e){console.error(e);home();toast('Không tải được hình ảnh. Hãy tải lại trang.');return}
+ race=new Race(level,data.bike,data.mods,signal,difficulty,trial,Math.floor(Math.random()*2147483647),data.kit,data.records[level]?.byMode?.[difficulty]?.time);
+ $('#rivalHUD').firstElementChild.style.backgroundPosition=(level%5*25)+'% '+(level<5?0:100)+'%';$('#rivalHUD').style.setProperty('--glow',leaders[level][3]);$('#challenge').hidden=$('#combo').hidden=true;lobby.hidden=true;raceScreen.hidden=false;particle.length=0;shake=flash=notice=acc=0;
+ callout.hidden=true;leftTime=2.7;countTick=0;count.hidden=false;sizeGame();resume();if(document.hidden)pause()
+}

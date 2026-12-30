@@ -1,0 +1,81 @@
+{
+  "art.js": [
+    "src/ui/art.js"
+  ],
+  "render.js": [
+    "src/game/renderer.js"
+  ],
+  "multiplayer.js": [
+    "src/features/online/multiplayer.js"
+  ],
+  "physics.js": [
+    "shared/simulation/online-physics.js"
+  ],
+  "qr.js": [
+    "src/features/online/vendor/qr.js"
+  ],
+  "style.css": [
+    "src/ui/style.css"
+  ],
+  "index.html": [
+    "src/index.html"
+  ],
+  "Barlow-OFL.txt": [
+    "src/assets/fonts/Barlow-OFL.txt"
+  ],
+  "QR-LICENSE.txt": [
+    "src/features/online/vendor/QR-LICENSE.txt"
+  ],
+  "barlow.ttf": [
+    "src/assets/fonts/barlow.ttf"
+  ],
+  "cover.webp": [
+    "src/assets/menu/cover.webp"
+  ],
+  "pocket.webp": [
+    "src/assets/menu/pocket.webp"
+  ],
+  "garage.webp": [
+    "src/assets/bikes/garage.webp"
+  ],
+  "rider.webp": [
+    "src/assets/bikes/rider.webp"
+  ],
+  "enemy.webp": [
+    "src/assets/bikes/enemy.webp"
+  ],
+  "faces.webp": [
+    "src/assets/tracks/faces.webp"
+  ],
+  "routes.webp": [
+    "src/assets/tracks/routes.webp"
+  ],
+  "sky.webp": [
+    "src/assets/tracks/sky.webp"
+  ],
+  "app.js": [
+    "src/features/progression/save.js",
+    "src/platform/save-sync.js",
+    "src/ui/state-and-components.js",
+    "src/platform/audio.js",
+    "src/ui/navigation.js",
+    "src/features/solo/track-selection.js",
+    "src/features/garage/garage.js",
+    "src/features/progression/economy.js",
+    "src/features/solo/results.js",
+    "src/game/runtime-state.js",
+    "src/platform/input.js",
+    "src/features/solo/controller.js",
+    "src/ui/race-hud.js",
+    "src/features/solo/frame-loop.js",
+    "src/ui/actions.js"
+  ],
+  "engine.js": [
+    "src/content/tracks.js",
+    "src/content/bikes.js",
+    "src/game/math-and-stats.js",
+    "src/content/rewards-and-kits.js",
+    "src/game/race-rules.js",
+    "src/game/solo-race.js"
+  ]
+}
