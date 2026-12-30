@@ -5,7 +5,7 @@ const RoadNet=(()=>{
  function grid(s,now){
   s.status='race';s.round++;s.start=now+4000;s.tick=0;s.stop=90*60;
   s.players.forEach((p,i)=>Object.assign(p,{
-   ready:false,x:(i-(s.players.length-1)/2)*2.18,z:0,v:0,vx:0,life:100,energy:78,
+   ready:false,last:now,x:(i-(s.players.length-1)/2)*2.18,z:0,v:0,vx:0,life:100,energy:78,
    lean:0,hit:0,side:1,hurt:0,safe:0,fall:0,boost:false,cd:0,block:0,evade:0,evadeCD:0,
    wind:0,keys:0,done:false,out:false,finish:0,kick:false,hits:0,seq:0
   }));

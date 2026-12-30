@@ -53,7 +53,7 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
   await fifth.waitForFunction(()=>document.querySelector('#netNote')?.textContent.includes('đủ 4'));
   await contexts[4].close();
   await act(host,'netStart').tap();
-  await Promise.all(pages.slice(0,4).map(p=>p.locator('#race').waitFor({state:'visible',timeout:25000})));
+  await Promise.all(pages.slice(0,4).map(async (p,i)=>{try{await p.locator('#race').waitFor({state:'visible',timeout:25000});console.log('Race visible',i)}catch(e){console.error('Race not visible',i,(await p.locator('body').innerText()).slice(0,600),errors);throw e}}));
   for(const p of pages.slice(0,4)){
     await p.waitForFunction(()=>parseInt(document.querySelector('#speed').textContent,10)>0,null,{timeout:25000});
     for(const button of await p.locator('#touch button').all()){

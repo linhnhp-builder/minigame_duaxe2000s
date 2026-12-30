@@ -34,6 +34,11 @@ await call(2,'start',{},409);
 const start=await call(0,'start');
 assert.equal(start.room.players.length,4);
 assert.equal(start.room.start,now+4000);
+// Late lobby clients observe a new race without competing against racing CAS writes.
+const revision=()=>db.prepare('SELECT rev FROM rooms WHERE code=?').get('TEST22').rev;
+const rev=revision();
+for(let i=1;i<4;i++){const transition=await call(i,'sync');assert.equal(transition.room.status,'race');assert.equal(transition.room.players[i].last,now)}
+assert.equal(revision(),rev);
 await call(4,'join',{},409);
 await call(7,'sync',{round:1,id:1,seq:123,keys:8},403);
 await call(0,'sync',{round:1,seq:1,keys:8});

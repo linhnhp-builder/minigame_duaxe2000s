@@ -26,7 +26,9 @@ async function roomApi(req,db,ctx){
   const wasResult=!!s.standings;
   simulate(s,now);
   let p=s.players.find(p=>s.secrets[p.id]===token);
-  if(p&&!p.left&&s.status==='race'&&action==='join')return snapshot(s,p.id,s.clock);
+  // A lobby client must learn that the race started even while active racers
+  // continuously append inputs. It does not need a competing CAS write.
+  if(p&&!p.left&&s.status==='race'&&(action==='join'||action==='sync'&&(!b.racing||b.round!==s.round)))return snapshot(s,p.id,s.clock);
   if(action==='create'&&!p)return fail('Mã đã có chủ. Hãy tạo lại phòng.');
   if(!p&&action==='join'){
    if(!s.players.length)return fail('Phòng đã đóng',404);
