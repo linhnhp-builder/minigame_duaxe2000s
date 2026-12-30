@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
-const url = process.env.BASE_URL || 'http://127.0.0.1:4173';
+const url = (process.env.BASE_URL || 'http://127.0.0.1:4173').replace(/\/$/,'');
 const delay = ms => new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const server = process.env.BASE_URL ? null : spawn(process.execPath,['scripts/dev.mjs'],{stdio:'inherit'});
@@ -13,6 +13,7 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
    let ready=false;
    for(let n=0;n<120;n++){try{const r=await fetch(url+'/version.json?check='+Date.now());if(r.ok&&(await r.json()).commit===process.env.EXPECTED_COMMIT){ready=true;break}}catch{}await delay(5000)}
    assert(ready,'Expected Cloudflare commit did not become live');
+   console.log('Verified production commit:',process.env.EXPECTED_COMMIT);
   }else for(let n=0;n<50;n++){try{if((await fetch(url)).ok)break}catch{}await delay(200)}
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   const names=['Linh QA','Binh QA','An QA','Minh QA'];
@@ -24,7 +25,10 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
    contexts.push(ctx);
    const p=await ctx.newPage();pages.push(p);
    p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(url,{waitUntil:'domcontentloaded'});
+   const response=await p.goto(url+'/',{waitUntil:'load',timeout:30000});
+   console.log('Game navigation',i,response?.status(),p.url(),await p.title());
+   assert(response?.ok(),'Game HTML failed: '+response?.status()+' '+(await p.locator('body').innerText()).slice(0,500));
+   if(!await p.locator('[data-do=netOpen]').count()) throw Error('Game menu absent: '+(await p.locator('body').innerText()).slice(0,500));
    return p;
   }
   const host=await create(0);
