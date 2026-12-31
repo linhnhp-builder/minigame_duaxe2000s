@@ -21,16 +21,19 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 | src/features/garage/ | Garage and upgrade presentation |
 | src/features/progression/ | Save data, wallet and rewards |
 | src/features/online/ | Room UI, network sync, QR vendor |
+| src/features/ranking/ | Player name and leaderboards |
 | src/platform/ | Audio, touch/keyboard and storage event integration |
 | src/ui/ | Shell UI, HUD, navigation and styles |
 | src/assets/ | Original images and font |
 | shared/simulation/ | Identical online simulation on client and server |
 | server/rooms/ | Room state, sync and room API |
+| server/scores/ | Leaderboard API |
 | drizzle/ | D1 schema migration |
 | scripts/ | Build and local development |
 | tests/ | Build contracts, solo, economy and room regression |
 | release/ | Release and mobile readiness |
 | docs/ | Architecture and development guide |
+| docs/design/ | Design and art rules (DESIGN.md) and tokens, enforced by tests/brand.test.mjs |
 
 ## Độ khó riêng
 
@@ -46,6 +49,17 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 - **Né**: không có nút. Lách ra khi đối thủ hiện dấu đỏ thì được 18 nitro và phản công.
 - **Online**: vị trí ngón tay gửi chung trong trường `keys` (bit 6 và bit 7–12).
 
+## Chơi nhóm mượt
+
+- Mỗi máy ghi nhật ký thao tác có mốc giờ và gửi 8 gói mỗi giây. Máy chủ giữ trạng thái chốt cách hiện tại 700 ms cùng nhật ký sau mốc đó, nên thao tác đến trễ vẫn được tính đúng lúc bấm.
+- `src/features/online/predictor.js` phát lại nhật ký để ra hiện tại, làm mượt sai lệch và nội suy cho màn 90/120 Hz.
+- `tests/netcode.test.mjs` chạy máy chủ thật qua mạng giả lập và chặn nếu xe lắc trở lại. Xem số đo: `MEASURE=1 node tests/netcode.test.mjs`.
+
+## Bảng xếp hạng
+
+- Bảng `scores` trên D1: `t0`–`t9` là điểm tốt nhất từng chặng, `all` là tổng, `net` là đua nhóm theo thời gian.
+- Công thức điểm ở `shared/simulation/scoring.js`. Máy chủ tự tính lại từ số liệu lượt đua và chặn số vô lý. Đua đơn vẫn chạy trên máy người chơi nên không chống được người cố tình gian lận; đua nhóm do máy chủ mô phỏng.
+
 ## Đồ họa
 
 Nét trước hết: luôn vẽ theo điểm ảnh thật của màn hình (màn 1x vẽ dư 1,5 lần), khử răng cưa trong bước hậu kỳ, không quang sai, không rung, không nhòe tốc độ. Xe và người dùng PBR, cảnh vật dùng vật liệu rẻ (`sceneryMat`).
@@ -59,7 +73,7 @@ The production-specific hosting binding is excluded from this public repository.
 
 ## Cloudflare deployment
 
-Production: https://bui-duong.pages.dev. Cloudflare Pages project `bui-duong` is Git-connected to `main` with automatic production builds. The Cloudflare build command `npm test && npm run build:pages` gates deployment on the regression suite and emits `dist/pages`: static CDN assets plus a small advanced-mode worker for `/api/room`. The project binds its dedicated D1 database as `DB`; schema is initialized using `drizzle/0000_rooms.sql`. Preview deployments are disabled to avoid sharing production rooms. No credentials belong in the repository.
+Production: https://bui-duong.pages.dev. Cloudflare Pages project `bui-duong` is Git-connected to `main` with automatic production builds. The Cloudflare build command `npm test && npm run build:pages` gates deployment on the regression suite and emits `dist/pages`: static CDN assets plus a small advanced-mode worker for `/api/room` and `/api/score`. The project binds its dedicated D1 database as `DB`; schema is initialized using every file in `drizzle/`, in order. Preview deployments are disabled to avoid sharing production rooms. No credentials belong in the repository.
 
 GitHub Actions runs the simulation/room tests and a Chromium mobile touch test locally; on main, a separate production smoke job waits until `/version.json` reports the exact commit, then exercises four isolated browsers against the public deployment. Test rooms are disposable. The production smoke is post-deploy, not a blocking pre-deploy check. Use branches/PRs for development and review tests before merging, and roll back via Cloudflare deployments if needed.
 

@@ -53,6 +53,14 @@ const results=[];
    }
    await shot('menu');return n+' bảng'
   });
+  await check('Khai báo tên một lần, có trên bảng xếp hạng, lưu lại sau khi tải trang',async()=>{
+   await go('start');assert(await page.locator('#nick').isVisible(),'chưa hỏi tên');await go('nickSave');assert(await page.locator('#nick').isVisible(),'nhận tên trống');
+   await page.fill('#nick','Lin '+d.id.slice(0,6));await go('nickSave');assert.equal(await page.evaluate(()=>view),'difficulty');await page.locator('#panel header [data-do=menu]').click();
+   await go('rank');await page.waitForFunction(()=>!document.querySelector('#rankList').textContent.includes('Đang tải'));
+   for(const id of ['rank_t0','rank_net','rank_all']){await go(id);await delay(300);assert.equal(await page.evaluate(()=>{const p=document.querySelector('#panel');return p.scrollWidth>p.clientWidth+1||[...p.querySelectorAll('button b,.tag')].some(b=>b.scrollWidth>b.clientWidth+2)}),false,id+' tràn chữ')}
+   await page.locator('#panel header [data-do=menu]').click();await page.reload();await page.waitForFunction(()=>document.body.classList.contains('live'),null,{timeout:60000});
+   assert.equal(await page.evaluate(()=>data.name),'Lin '+d.id.slice(0,6));assert.equal(await page.evaluate(()=>{const n=document.querySelector('nav').getBoundingClientRect();return n.right<=innerWidth+1&&n.bottom<=innerHeight+1&&[...document.querySelectorAll('nav button')].every(b=>b.scrollWidth<=b.clientWidth+2)}),true,'menu tràn')
+  });
   await check('Chữ nét: không viền màu, không bóng nhòe',async()=>{
    const s=await page.evaluate(()=>['#speed','#callout','#count','#combo'].map(k=>getComputedStyle(document.querySelector(k)).textShadow));
    for(const t of s){const layers=t==='none'?[]:t.split(/,(?![^(]*\))/);assert(layers.length<=1,'nhiều lớp bóng: '+t);assert(/^none|rgba?\(0, 0, 0/.test(t),'bóng có màu: '+t)}
@@ -69,6 +77,12 @@ const results=[];
    await drag(d.w*.22);const r=await x();assert(r[1]!==null,'chưa nhận thao tác kéo');
    await page.waitForFunction(()=>Math.abs(race.p.x-race.aim)<.9||race.p.fall,null,{timeout:20000});const m=(await x())[1];await drag(-d.w*.22);const e=(await x())[1];assert(e<m-.5,'kéo ngược: '+m+' → '+e);
    return 'đích '+m.toFixed(1)+' → '+e.toFixed(1)+' m'
+  });
+  await check('Có tiếng máy khi đua, và tự mở lại sau khi hệ thống ngắt tiếng',async()=>{
+   const level=()=>page.evaluate(async()=>{const a=ac.createAnalyser();a.fftSize=8192;master.connect(a);await new Promise(r=>setTimeout(r,500));const b=new Float32Array(8192);a.getFloatTimeDomainData(b);master.disconnect(a);return [ac.state,Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length)]});
+   let r=await level();assert.equal(r[0],'running');assert(r[1]>.01,'quá nhỏ '+r[1]);
+   await page.evaluate(()=>ac.suspend());assert.equal(await page.evaluate(()=>ac.state),'suspended');await drag(30);await page.waitForFunction(()=>ac?.state==='running',null,{timeout:8000});
+   return 'mức '+(20*Math.log10(r[1])).toFixed(0)+' dB'
   });
   await check('Lách ra khi đối thủ ra đòn: né được, +nitro, đứng yên thì trúng',async()=>{
    const r=await page.evaluate(()=>{const f=dx=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);const o=r.rivals[0];r.p.v=o.v=40;r.p.energy=0;o.z=.2;o.x=1.2;o.goal=o.home=1.2;o.brain=9;o.wind=1/60;r.p.x=1.2-dx;r.step(1/60,{});return [r.evades,Math.round(r.p.energy),r.p.life]};return [f(2.6),f(1.2)]});
@@ -100,7 +114,7 @@ const results=[];
   });
   await check('Đua hết chặng 1, nhận xu, tải lại vẫn còn',async()=>{
    await page.evaluate(()=>{const s=Race.prototype.step;Race.prototype.step=function(dt,k){const q=this.p;let g=0,m=-1e9;for(let i=0;i<9;i++){const X=-4.2+i*1.05;let v=-Math.abs(X-q.x)*.3;for(const c of this.cars){const d=c.z-q.z,t=d/Math.max(4,q.v-c.v);if(d>-3&&t<2.4&&Math.abs(c.x-X)<1.5)v-=20/(.3+t)}if(v>m){m=v;g=X}}this.aim=g;s.call(this,dt,touchAssist(this,{}))}});
-   await page.locator('.inner.finish').waitFor({timeout:150000});const r=await page.evaluate(()=>[race.done,race.rank,race.total,data.cash,race.time]);await shot('ketqua');assert(r[0],'không về đích');assert(r[2]>0);await page.reload();assert.equal(await page.evaluate(()=>data.cash),r[3]);return 'hạng '+r[1]+', +'+r[2]+' xu, '+r[4].toFixed(1)+' giây'
+   await page.locator('.inner.finish').waitFor({timeout:150000});const r=await page.evaluate(()=>[race.done,race.rank,race.total,data.cash,race.time]);await page.waitForFunction(()=>!document.querySelector('#runRank').textContent.includes('Đang gửi'));const rk=await page.evaluate(()=>document.querySelector('#runRank').textContent);await shot('ketqua');assert(rk.includes('chặng này'),'chưa lên bảng: '+rk);assert(r[0],'không về đích');assert(r[2]>0);await page.reload();assert.equal(await page.evaluate(()=>data.cash),r[3]);return 'hạng '+r[1]+', +'+r[2]+' xu, '+r[4].toFixed(1)+' giây · '+rk
   });
   await check('Không có lỗi JavaScript trong cả phiên',async()=>{assert.deepEqual(errors,[]);assert.deepEqual(bad,[])});
   await ctx.close()

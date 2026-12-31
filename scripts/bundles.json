@@ -20,6 +20,7 @@
     "src/game/render/view.js"
   ],
   "multiplayer.js": [
+    "src/features/online/predictor.js",
     "src/features/online/multiplayer.js"
   ],
   "physics.js": [
@@ -83,6 +84,7 @@
     "src/features/solo/track-selection.js",
     "src/features/garage/garage.js",
     "src/features/progression/economy.js",
+    "src/features/ranking/ranking.js",
     "src/features/solo/results.js",
     "src/game/runtime-state.js",
     "src/platform/input.js",
@@ -100,6 +102,7 @@
     "src/game/race-rules.js",
     "src/game/hazards.js",
     "src/game/solo-race.js",
-    "src/game/touch-assist.js"
+    "src/game/touch-assist.js",
+    "shared/simulation/scoring.js"
   ]
 }

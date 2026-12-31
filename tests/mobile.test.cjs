@@ -78,6 +78,11 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
   const result=await Promise.all(pages.slice(0,4).map(p=>p.locator('#roster > div').evaluateAll(rows=>rows.map(r=>[r.children[0].textContent,r.children[1].textContent.replace(' (bạn)',''),r.children[2].textContent]))));
   for(const r of result)assert.deepEqual(r,result[0]);
   assert(result[0].some(row=>row[2].endsWith(' s')),'at least one finisher');
+  // Bảng đua nhóm: máy chủ tự ghi, chỉ kiểm tra trên máy chủ thử (bot không được ghi vào bảng thật).
+  if(!process.env.BASE_URL){
+   const top=await host.evaluate(()=>scoreCall({action:'top',board:'net'}));
+   assert.equal(top.rows.length,result[0].filter(r=>r[2].endsWith(' s')).length,'group board');assert.equal(top.rows.reduce((n,r)=>n+r.wins,0),1);
+  }
   await act(host,'netAgain').tap();
   await host.locator('#netLink').waitFor({state:'visible'});
   await act(host,'netExit').tap();

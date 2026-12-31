@@ -1,6 +1,7 @@
 export default {async fetch(req,env,ctx){
  const path=new URL(req.url).pathname;
  if(path==='/api/room')return roomApi(req,env.DB,ctx);
+ if(path==='/api/score')return scoreApi(req,env.DB);
  const key=path==='/'?'index.html':path.slice(1);
  if(!Object.hasOwn(assets,key))return new Response('404',{status:404});
  const [type,body]=assets[key];

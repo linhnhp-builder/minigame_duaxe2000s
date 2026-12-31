@@ -5,7 +5,11 @@ document.addEventListener('click',e=>{
  if(refreshSave()&&view==='garage'&&(k.startsWith('upgrade')||k==='buy'||k==='equip')){garage();toast('Đã cập nhật ví. Kiểm tra lại trước khi mua.');return}
  initAudio();if(k!=='sound')fx('click');
  if(k==='menu')home();
- if(k==='start')pickMode(data.level);
+ if(k==='start')data.name?pickMode(data.level):askName(()=>pickMode(data.level));
+ if(k==='rank')ranking();
+ if(k.startsWith('rank_'))ranking(k.slice(5));
+ if(k==='nick')askName(()=>ranking());
+ if(k==='nickSave')saveNick();
  if(k==='routes')tracks();
  if(k.startsWith('page'))tracks(n);
  if(k.startsWith('mode')&&view==='difficulty'&&modeOpen(selected,n))startRace(selected,n);

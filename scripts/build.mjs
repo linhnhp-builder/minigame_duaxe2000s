@@ -18,7 +18,7 @@ for (const [name, files] of Object.entries(manifest)) {
   const bytes = Buffer.concat(files.map(file => read(file)));
   assets[name] = [mime, bytes.toString('base64')];
 }
-const roomSources = ['shared/simulation/online-physics.js','server/rooms/state.js','server/rooms/sync.js','server/rooms/api.js','server/index.js'];
+const roomSources = ['src/content/tracks.js','src/content/bikes.js','shared/simulation/scoring.js','shared/simulation/online-physics.js','server/rooms/state.js','server/rooms/sync.js','server/rooms/api.js','server/scores/api.js','server/index.js'];
 const bundle = roomSources.map(file => read(file, 'utf8')).join('')+'\nconst assets='+JSON.stringify(assets)+';\n';
 rmSync('dist', {recursive:true,force:true});
 mkdirSync('dist/.openai',{recursive:true});

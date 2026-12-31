@@ -1,18 +1,9 @@
 // Local dev only. Uses the same built Worker and an ephemeral SQLite database.
 import {createServer} from 'node:http';
-import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
+import {localD1} from './local-d1.mjs';
 import worker from '../dist/server/index.js';
 
-const db = new DatabaseSync(':memory:');
-db.exec(readFileSync(new URL('../drizzle/0000_rooms.sql',import.meta.url),'utf8'));
-const DB={prepare(sql){
-  const st=db.prepare(sql);
-  return {bind(...args){return {
-    async first(){return st.get(...args)},
-    async run(){return {meta:st.run(...args)}}
-  }}};
-}};
+const {DB}=localD1();
 const port=Number(process.env.PORT || 4173);
 const server=createServer(async(req,res)=>{
   try{

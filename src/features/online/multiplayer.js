@@ -1,4 +1,3 @@
-'use strict';
 const net=(()=>{
  const opts={exit:'netExit'},slots={left:1,right:2,brake:4,boost:8,hit:16};
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)));
@@ -6,7 +5,8 @@ const net=(()=>{
  const get=k=>{try{return sessionStorage.getItem('bd4.'+k)}catch{return null}};
  const save=(k,v)=>{try{if(v)sessionStorage.setItem('bd4.'+k,v);else sessionStorage.removeItem('bd4.'+k)}catch{}};
  const base=location.origin+location.pathname,link=c=>base+'?room='+c;
- let session=null,latched=0,prediction,offset=0,received=0,stamp=0,visual=new Map(),confirming=false;
+ let session=null,latched=0,latchEnd=0,stamp=0,confirming=false,seen={hurt:0,hits:0,boost:false,ouchAt:0};
+ const predict=createPredictor(RoadNet);
  const mine=(s,id)=>s.players.find(p=>p.id===id);
  const bits=()=>{
   const drag=touchMode&&race?.online&&race.aim!==null,k=drag?touchAssist(race,keys):keys;
@@ -29,7 +29,7 @@ const net=(()=>{
    '<div class="join"><label>Mã phòng<input id="netCode" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="6 ký tự" spellcheck="false"></label>'+
    btn('netJoin','Vào phòng','',invite?'primary':'dark')+'</div>'+
    '<p class="netHint" role="status" id="netNote">'+(invite?'Nhập tên để tham gia cùng bạn bè.':'Chỉ cần một người tạo phòng rồi gửi link hoặc mã QR cho cả nhóm.')+'</p>',opts);
-  $('#netCode').value=code;$('#netName').value=get('name')||'';
+  $('#netCode').value=code;$('#netName').value=data.name||get('name')||'';
   $('#netCode').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9]/g,'');
   for(const el of $$('.netEntry input'))el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();enter($('#netCode').value?'join':'create')}};
   if(code&&get(code))enter('join')
@@ -39,38 +39,59 @@ const net=(()=>{
   const code=action==='create'?random(6).map(n=>alphabet[n%32]).join(''):$('#netCode').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code)){note('Nhập đủ 6 ký tự của mã phòng.');return}
   const token=get(code)||mint(),name=$('#netName').value.trim()||'Tay đua '+token.slice(-3).toUpperCase();
-  save('name',name);save(code,token);
-  session={code,name,token,seq:0,lastBits:0,errors:0,screen:'',timer:0,waiting:false,queue:null};
+  save('name',name);save(code,token);if($('#netName').value.trim())setPlayerName(name);
+  session={code,name,token,errors:0,screen:'',timer:0,waiting:false,queue:null,flying:0,heard:0};
   note('Đang kết nối…');send(action)
  }
  function note(txt){const el=$('#netNote');if(el)el.textContent=txt;else if(txt)toast(txt)}
  function close(sendLeave=true){
   const c=session;session=null;
   if(c){
-   clearTimeout(c.timer);clearTimeout(c.edge);
+   clearTimeout(c.timer);
    if(sendLeave){save(c.code,null);post(c,{action:'leave'},true).catch(()=>{})}
   }
   stopRide();home();history.replaceState(null,'',base)
  }
  function post(c,params,keepalive=false){
-  return fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c.code,name:c.name,token:c.token,...params}),keepalive,signal:keepalive?undefined:c.controller.signal})
+  return fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c.code,name:c.name,token:c.token,pid:ranked()?playerId():undefined,...params}),keepalive,signal:keepalive?undefined:(c.controller||params.controller)?.signal})
  }
- // Steering changes and releases travel immediately, even if a full
- // snapshot is still on its way. Sequence numbers reject late packets.
- function change(){
-  const c=session;if(!c||c.room?.status!=='race'||!race?.online)return;
-  clearTimeout(c.edge);
-  c.edge=setTimeout(()=>{
-   if(session!==c||c.room?.status!=='race')return;
-   const next=bits()|latched;
-   if(next===c.lastBits)return;
-   if(!c.waiting){send('sync');return}
-   if(c.pending>=3)return;
-   c.lastBits=next;latched=0;c.pending=(c.pending||0)+1;
-   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),2900);
-   post({...c,controller:abort},{action:'sync',racing:true,id:c.id,seq:++c.seq,round:c.room.round,keys:next})
-    .catch(()=>{}).finally(()=>{clearTimeout(timer);c.pending--})
-  },touchMode?45:12)
+ // Khi đang đua: 8 gói mỗi giây, mỗi gói mang mọi thao tác chưa được xác nhận.
+ // Gói trước đi chậm thì gửi thêm một gói song song thay vì ngồi chờ.
+ const beat=125;
+ function pump(c){
+  clearTimeout(c.timer);
+  if(session!==c||c.room?.status!=='race')return;
+  c.timer=setTimeout(()=>pump(c),beat);
+  if(c.flying===0||c.flying<4&&performance.now()-c.sentAt>190)ship(c)
+ }
+ async function ship(c){
+  const round=c.room.round,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2400),sent=performance.now();
+  c.flying++;c.sentAt=sent;
+  if(predict.state?.round===round){predict.time(sent);predict.note(bits()|latched,predict.now)}
+  try{
+   const res=await fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},signal:controller.signal,body:JSON.stringify({code:c.code,token:c.token,action:'sync',racing:true,id:c.id,round,...predict.packet()})});
+   if(res.status>=500)throw Error();
+   const r=await res.json(),got=performance.now();if(session!==c||c.room.round!==round||c.room.status!=='race')return;
+   if(!res.ok){if([403,404].includes(res.status)){save(c.code,null);close(false);toast(r.error)}return}
+   if(c.errors){c.errors=0;note('');toast('Đã kết nối lại')}
+   take(c,r,sent,got)
+  }catch{
+   if(session===c&&++c.errors===2)note('Mất kết nối · Đang thử lại…')
+  }finally{clearTimeout(timer);c.flying--}
+ }
+ // Nhận trạng thái mới. Gói về sai thứ tự thì bỏ.
+ function take(c,r,sent,got){
+  predict.sync(sent,got,r.now,r.wait);
+  if(r.now<c.heard)return;
+  c.heard=r.now;c.id=r.id;c.room=r.room;c.server=r.now;
+  if(r.room.status==='race'){
+   // Bộ dự đoán chạy trên bản sao: c.room chỉ đổi trạng thái khi máy chủ xác nhận.
+   predict.accept(JSON.parse(JSON.stringify(r.room)),r.log||[],r.id,got);
+   if(c.screen!=='race'+r.room.round){ride(c);pump(c)}
+  }else{
+   if(race?.online||c.screen.startsWith('race'))stopRide();
+   roomView(c);if(!c.waiting)schedule(c,1400)
+  }
  }
  function schedule(c,delay){
   clearTimeout(c.timer);
@@ -78,21 +99,21 @@ const net=(()=>{
  }
  async function send(action,extra={}){
   const c=session;if(!c)return;
+  if(action==='sync'&&c.room?.status==='race'){pump(c);return}
   if(c.waiting){if(action!=='sync')c.queue=[action,extra];return}
   clearTimeout(c.timer);c.waiting=true;
-  const start=performance.now(),taps=latched;
-  latched=0;c.controller=new AbortController();
-  const timeout=setTimeout(()=>c.controller.abort(),c.room?.status==='race'?2900:6500);
+  const start=performance.now();
+  c.controller=new AbortController();
+  const timeout=setTimeout(()=>c.controller.abort(),6500);
   let res,r;
   try{
-   c.lastBits=bits()|taps;
-   res=await post(c,{action,id:c.id,racing:c.room?.status==='race',round:c.room?.round,seq:++c.seq,keys:c.lastBits,...extra});
+   res=await post(c,{action,id:c.id,round:c.room?.round,...extra});
    if(res.status>=500)throw Error();
    r=await res.json();
    if(!r.room&&!r.error)throw Error()
   }catch{
    if(c!==session)return;
-   latched|=taps;c.errors++;c.waiting=false;
+   c.errors++;c.waiting=false;
    if(!c.room){note('Không kết nối được. Kiểm tra mạng rồi thử lại.');session=null;return}
    if(c.errors===1)note('Mất kết nối · Đang thử lại…');
    schedule(c,Math.min(1800,220*c.errors));return
@@ -104,23 +125,12 @@ const net=(()=>{
    if([403,404].includes(res.status)){save(c.code,null);close(false);toast(r.error);return}
    toast(r.error);schedule(c,600);return
   }
-  const now=performance.now(),rtt=now-start;
   if(!c.room){history.replaceState(null,'',link(c.code));save(c.code,c.token)}
   if(c.errors){note('');toast('Đã kết nối lại');c.errors=0}
-  c.id=r.id;c.room=r.room;c.server=r.now;
-  c.seq=Math.max(c.seq,mine(r.room,c.id)?.seq||0);
-  const ms=r.now-now+Math.min(rtt/2,650);
-  offset=!received||Math.abs(offset-ms)>600?ms:offset*.8+ms*.2;received=now;
-  const racing=r.room.status==='race';
-  if(racing){
-   prediction=JSON.parse(JSON.stringify(r.room));
-   if(c.screen!=='race'+r.room.round)ride(c);
-  }else{
-   if(race?.online||c.screen.startsWith('race'))stopRide();
-   roomView(c)
-  }
+  take(c,r,start,performance.now());
+  if(c!==session)return;
   if(c.queue){const q=c.queue;c.queue=null;send(...q)}
-  else schedule(c,racing?Math.max(12,145-rtt):r.room.status==='result'?1400:840)
+  else if(c.room.status!=='race')schedule(c,c.room.status==='result'?1400:840)
  }
  function roomView(c){
   if(c.room.status!=='race')window.view3d?.warm(0);
@@ -179,7 +189,7 @@ const net=(()=>{
   raceScreen.classList.add('online');$('#rankbox span').textContent='/'+c.room.players.length;
   $('#race [data-do=pause]').setAttribute('aria-label','Tuỳ chọn trận đua');
   hud.combo.hidden=hud.challenge.hidden=callout.hidden=true;
-  count.hidden=true;view='countdown';race.p.x=mine(c.room,c.id).x;beginDrive();stamp=performance.now();notice=shake=flash=0;countTick=0;
+  count.hidden=true;view='countdown';race.p.x=mine(c.room,c.id).x;seen={hurt:0,hits:0,boost:false,ouchAt:0};beginDrive();stamp=performance.now();notice=shake=flash=0;countTick=0;
   sizeGame();
   try{setupArt()}catch{close();toast('Máy này không mở được đồ họa 3D.');return}
   stamp=performance.now();frameId=requestAnimationFrame(frame)
@@ -191,33 +201,20 @@ const net=(()=>{
    $('#race [data-do=pause]').setAttribute('aria-label','Tạm dừng');
    raceScreen.hidden=true;lobby.hidden=false;race=null
   }
-  visual.clear();latched=0;confirming=false;received=0
+  predict.reset();latched=0;confirming=false
  }
  function frame(now){
   const c=session;if(!c||c.room.status!=='race'||!race?.online)return;
-  const dt=Math.min(.12,Math.max(0,(now-stamp)/1000)),s=prediction,id=c.id;
-  stamp=now;
-  const time=now+offset,delay=Math.ceil((s.start-time)/1000),me=mine(s,id),age=now-received;
-  if(me.fall&&race.aim!==null)race.aim=clamp(me.x,-4.7,4.7);
-  me.keys=bits()|latched;if(touchMode&&(me.keys&63)!==(c.lastBits&63))change();me.last=time;
-  RoadNet.advance(s,Math.min(time,received+offset+1900));
-  const order=RoadNet.sorted(s);
-  race.time=s.tick/60;race.cars=s.cars;race.rank=order.indexOf(me)+1;
+  const dt=Math.min(.12,Math.max(0,(now-stamp)/1000)),id=c.id;stamp=now;
+  if(race.p.fall&&race.aim!==null)race.aim=clamp(race.p.x,-4.7,4.7);
+  const f=predict.frame(now,dt,bits()|latched),s=f.state,visual=f.players,me=mine(s,id),age=f.age;if(now>latchEnd)latched=0;
+  const time=f.time,delay=Math.ceil((s.start-time)/1000),order=RoadNet.sorted(s);
+  race.time=s.tick/60;race.cars=f.cars;race.rank=order.indexOf(me)+1;
   const alpha=1-Math.exp(-dt*19);
-  for(const q of s.players){
-   const prev=visual.get(q.id);
-   const a={...q};
-   if(prev&&!q.done&&Math.abs(q.z-prev.z)<15){
-    a.x=prev.x+(q.x-prev.x)*alpha;
-    a.z=prev.z+(q.z-prev.z)*alpha;
-    if(q.id===id){
-     if(q.hurt>prev.hurt+.15)signal('ouch',q.side);
-     if(q.hits>prev.hits)signal('hit',q.side);
-     if(q.boost&&!prev.boost)fx('boost')
-    }
-   }
-   visual.set(q.id,a)
-  }
+  // Dự đoán có thể sửa lại một va chạm: chỉ báo mỗi việc một lần.
+  if(me.hurt>.2&&now-seen.ouchAt>700){seen.ouchAt=now;signal('ouch',me.side)}
+  if(me.hits>seen.hits){seen.hits=me.hits;signal('hit',me.side)}
+  if(me.boost&&!seen.boost)fx('boost');seen.boost=me.boost;
   race.p=visual.get(id);
   race.rivals=Array.from(visual.values()).filter(p=>p.id!==id&&!p.out&&!p.done);
   race.boss=race.rivals.slice().sort((a,b)=>abs(a.z-me.z)-abs(b.z-me.z))[0]||me;
@@ -265,7 +262,6 @@ const net=(()=>{
  const code=new URLSearchParams(location.search).get('room')?.toUpperCase();
  if(code&&/^[A-Z2-9]{6}$/.test(code))open(code);
  return {tap(k){
-  latched|=slots[k]||0;
-  change()
- },back,change}
+  latched|=slots[k]||0;latchEnd=performance.now()+45
+ },back}
 })();

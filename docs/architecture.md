@@ -14,7 +14,7 @@ The original V4 (9dfe2b4) is the baseline. This change groups source by ownershi
 
 - Track additions: content + track assets. Current track IDs, thumbnails and page count still assume the original ten tracks. Migrate to stable IDs and verify old saves before adding chặng 11.
 - Bikes and kit: content + garage + progression. The existing wallet is local; preserve buiDuong.save.1 and receipts. Online rewards must eventually be server-authoritative.
-- Network: features/online, shared/simulation and server/rooms. Current transport is HTTPS polling. The protocol is still V4. Future WebSocket experiments should have separate measurement and a rollback.
+- Network: features/online, shared/simulation and server/rooms. Current transport is HTTPS polling. Since 5.3 each packet carries timestamped input events; race snapshots are a checkpoint 700 ms in the past plus the input log after it, replayed by `RoadNet.replay` on both sides. Future WebSocket experiments should have separate measurement and a rollback.
 - Platform: store, audio and controls are the first integration boundary. Web today; native projects can be added when building for Android/iOS. Do not confuse a source move with native integration.
 - UI: keep rendering and layout from changing race state directly where possible. Split explicit contracts before introducing dynamic module loading.
 

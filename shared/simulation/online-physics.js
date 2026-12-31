@@ -64,6 +64,18 @@ const RoadNet=(()=>{
    }
   }
  }
+ // Nhật ký thao tác: [thời điểm, id, số thứ tự, phím]. Máy chủ và mọi máy chơi phát lại
+ // cùng một nhật ký từ cùng một mốc nên ra cùng một kết quả, dù gói tin đến trễ.
+ const windowMs=700;
+ function replay(s,log,to){
+  for(const [at,id,seq,keys] of log.slice().sort((a,b)=>a[0]-b[0])){
+   if(at>to)break;
+   advance(s,at);
+   const p=s.players.find(p=>p.id===id);
+   if(p&&seq>p.seq&&!p.left){p.keys=keys;p.seq=seq;p.last=Math.max(p.last,at)}
+  }
+  advance(s,to)
+ }
  const sorted=s=>s.players.slice().sort((a,b)=>(a.finish||Infinity)-(b.finish||Infinity)||Number(a.out)-Number(b.out)||b.z-a.z||a.id-b.id);
- return {advance,grid,sorted,colors,length}
+ return {advance,replay,windowMs,grid,sorted,colors,length}
 })();

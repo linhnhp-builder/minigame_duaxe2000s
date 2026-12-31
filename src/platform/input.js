@@ -1,6 +1,6 @@
 const actions=['left','right','brake','boost','hit'],keys={},held=new Set(),codeMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake',ShiftLeft:'boost',ShiftRight:'boost',ArrowUp:'boost',KeyW:'boost',Space:'hit',KeyF:'hit'};
 function readInput(){
- for(const act of actions){const down=held.has(act);if(keys[act]!==down){keys[act]=down;if(race?.online)net.change()}}
+ for(const act of actions){const down=held.has(act);keys[act]=down}
 }
 // --- Lái một ngón (hoặc giữ chuột): kéo ngang ở bất kỳ đâu, xe đi theo ngón tay và giữ làn khi nhấc tay ---
 let touchMode=!!window.matchMedia?.('(pointer:coarse)')?.matches,finger=null,dragHints=3;
@@ -19,7 +19,6 @@ raceScreen.addEventListener('pointermove',e=>{
  const dx=e.clientX-finger.x;if(!dx)return;finger.x=e.clientX;
  race.aim=clamp((race.aim??race.p.x)+dx*metersPerPixel(),-4.7,4.7);
  if(!dragHint.hidden&&view==='racing')dragHint.hidden=true;
- if(race.online)net.change()
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])raceScreen.addEventListener(type,e=>{if(finger?.id===e.pointerId)finger=null});
 function beginDrive(){
