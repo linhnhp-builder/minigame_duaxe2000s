@@ -6,9 +6,10 @@ const {Race,kits}=new Function(src+';return {Race,kits}')();
 function active(){
  const r=new Race(0,0,[0,0,0]);r.rivals.forEach(a=>a.z=100);r.cars=[];const a=r.rivals[0];a.z=.2;a.x=1.2;return r;
 }
-let r=active(),o=r.rivals[0];o.wind=.4;r.p.energy=0;r.evade();assert.equal(o.wind,0);r.hit();assert.equal(r.counters,1);assert(r.p.energy>=30);assert.equal(r.kos,1);r.evade();assert.equal(r.evades,1);
+let r=active(),o=r.rivals[0];r.nextEvent=1e9;r.p.energy=0;r.p.v=o.v=40;o.home=o.goal=o.x;o.brain=9;o.wind=1/60;r.p.x=-1.2;r.step(1/60,{});assert.equal(r.evades,1,'lách ra là né được');assert.equal(r.p.life,100);assert(r.p.energy>=18);r.p.x=0;r.p.energy=0;o.x=1.2;o.z=r.p.z+.2;r.hit();assert.equal(r.counters,1);assert(r.p.energy>=30);assert.equal(r.kos,1);
 r=active();r.hit();r.p.cd=0;r.rivals[0].safe=0;r.hit();assert.equal(r.kicks,1);assert.equal(r.bestCombo,2);assert.equal(r.kos,1);r.harm(5,1);assert.equal(r.combo,0);
-r=active();r.evade();r.harm(20,1,true);assert.equal(r.p.life,80);assert(r.p.fall)
+r=active();o=r.rivals[0];r.nextEvent=1e9;r.p.v=o.v=40;o.wind=1/60;r.step(1/60,{});assert(r.p.life<100,'đứng yên thì trúng đòn');
+r=active();r.harm(20,1,true);assert.equal(r.p.life,80);assert(r.p.fall)
 for(let kit=1;kit<kits.length;kit++){
  const r=new Race(1,0,[0,0,0],()=>{},1,false,1,kit);const plain=active().spec;
  assert(r.spec.v>plain.v||r.spec.cap>plain.cap||r.spec.armor>plain.armor)
@@ -24,7 +25,7 @@ const fresh={cash:600,level:1,bike:1,bought:[true,true,false],mods:[1,2,0],recor
 const storage={getItem(){return saved},setItem(k,v){saved=v}};
 function tab(){
  let dom={addEventListener(){},classList:{toggle(){}},parentElement:{setAttribute(){}},style:{}},doc={addEventListener(k,f){this[k]=f},body:1};
- const ctrls=['left','right','brake','boost','hit','dodge'].map(act=>({dataset:{act},classList:{toggle(){}},setPointerCapture(){}}));
+ const ctrls=['left','right','brake','boost','hit'].map(act=>({dataset:{act},classList:{toggle(){}},setPointerCapture(){}}));
  return new Function('localStorage','window','document','$','$$','drawIcons','setTimeout','navigator','impact','burst',src+'\n'+app+';return {data,settle,controls,keys,resetKeys,results,play:r=>{race=r;view="racing"},click:k=>document.click({target:{closest:()=>({dataset:{do:k}})}})}')(storage,{addEventListener(){}},doc,()=>dom,x=>x==='#touch button'?ctrls:[],()=>{},()=>{},{},()=>{},()=>{});
 }
 const a=tab();assert.equal(a.data.cash,600);assert.equal(a.data.bike,1);assert.deepEqual(a.data.mods,[1,2,0]);assert.equal(a.data.kit,0);

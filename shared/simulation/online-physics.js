@@ -41,8 +41,10 @@ const RoadNet=(()=>{
     if(!p.energy)p.block=1.7;
     const cap=brake?9:dirt?24:43+(p.boost?14:0)+(draft?1.45:0);
     p.v+=bound(cap-p.v,-dt*(brake?32:dirt?22:10),dt*(15-.115*p.v+(p.boost?9:0)));
-    p.vx+=(steer*6.65-bend*p.v*p.v*.10-p.vx)*(p.hurt>.21?.05:.18);
-    p.lean+=(steer*.89+bend*92-p.lean)*.125;
+    // Bit 6: lái cảm ứng, bit 7-12 là vị trí ngang ngón tay chỉ tới.
+    const drag=k&64&&!steer,slide=drag?bound((((k>>7)&63)/63*9.6-4.8-p.x)*6,-7.4,7.4):steer*6.65-bend*p.v*p.v*.10;
+    p.vx+=(slide-p.vx)*(p.hurt>.21?.05:.18);
+    p.lean+=((drag?bound(p.vx/7,-1,1):steer)*.89+bend*92-p.lean)*.125;
     p.x=bound(p.x+p.vx*dt,-6.1,6.1);p.z+=p.v*dt;
     if(p.z>=length){
      p.finish=Math.round((s.tick/60-(p.z-length)/p.v)*1000);p.z=length;p.done=true;

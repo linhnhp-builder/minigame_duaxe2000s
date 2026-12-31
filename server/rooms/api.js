@@ -52,7 +52,7 @@ async function roomApi(req,db,ctx){
    s.players=s.players.map(({id,name,last})=>({id,name,last,ready:false}));
    s.status='lobby';delete s.cars;delete s.standings
   }else if(s.status==='race'&&action==='sync'&&b.round===s.round&&Number.isSafeInteger(b.seq)&&b.seq>p.seq){
-   p.seq=b.seq;p.keys=(b.keys|0)&63
+   p.seq=b.seq;p.keys=(b.keys|0)&8191
   }
   const update=Object.keys(s.secrets).length?
     db.prepare('UPDATE rooms SET state=?,rev=rev+1,expires=? WHERE code=? AND rev=?').bind(JSON.stringify(s),now+hour,code,row.rev):

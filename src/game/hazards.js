@@ -49,7 +49,6 @@ const hazardRules={
    if(!h.len||p.z>h.z+h.len||p.z<h.z)continue;
    if(h.kind==='emp'){
     if(Math.abs(p.x-laneAt(h.open))<1.2)continue;
-    if(p.evade){h.used=true;continue}
     if(!h.used){h.used=true;this.charge(-34);p.block=Math.max(p.block,1.5);p.hurt=.2;this.signal('emp')}
     continue
    }
@@ -87,7 +86,11 @@ const hazardRules={
   }
   if(this.wind){
    const w=this.wind;w.age+=dt;
-   if(w.age>1&&!p.fall)p.x=clamp(p.x+w.dir*w.push*Math.sin(Math.min(1,(w.age-1)/2.1)*Math.PI)*dt,-5.5,5.5);
+   if(w.age>1&&!p.fall){
+    const gust=w.dir*w.push*Math.sin(Math.min(1,(w.age-1)/2.1)*Math.PI)*dt;p.x=clamp(p.x+gust,-5.5,5.5);
+    // Gió đẩy cả đích lái, nên người chơi cảm ứng cũng phải kéo ngược lại.
+    if(this.aim!==null)this.aim=clamp(this.aim+gust,-4.9,4.9)
+   }
    if(w.age>3.1)this.wind=null
   }
   if(this.time>this.nextStrike&&near&&!p.fall){

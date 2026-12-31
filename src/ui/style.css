@@ -292,13 +292,9 @@ kbd{position:absolute;font-size:14px;bottom:-25px;text-shadow:0 1px 4px black,0 
 #rivalHUD .face{width:35px;border-radius:5px}
 #challenge,#combo{padding:7px 11px;left:50%;transform:translateX(-50%);white-space:nowrap;top:calc(var(--t) + clamp(44px,7.7vh,65px) + 9px);color:var(--sun);border-bottom:2px solid var(--sun)}
 #combo{color:#6ff8ff;top:calc(var(--t) + clamp(44px,7.7vh,65px) + 9px);left:auto;right:var(--r);transform:none;border-color:var(--blue)}
-#touch button[data-act=dodge]{position:absolute;font-size:clamp(17px,4.5vmin,23px);right:calc(var(--pad)*1.28);bottom:calc(var(--pad)*1.13);width:calc(var(--pad)*.88);height:calc(var(--pad)*.88);background:#304166}
 #touch button[data-act=boost]{right:calc(var(--pad)*.07);bottom:calc(var(--pad)*1.29)}
-#touch button[data-act=dodge].ready{background:#ff3625;outline:3px solid var(--sun)}
-#touch button[data-act=dodge].empty{opacity:.5}
 #touch button[data-act=hit].counter{background:#fa9527;outline:4px solid #40edff}
-#touch button[data-act=dodge].down{background:#068b94}
-#touch button[data-act=dodge] kbd,#touch button[data-act=boost] kbd{bottom:auto;top:-22px}
+#touch button[data-act=boost] kbd{bottom:auto;top:-22px}
 #callout{top:30%;font-size:clamp(19px,4.35vmin,37px)}
 @media(orientation:portrait){
  #rivalHUD{top:calc(var(--t) + clamp(46px,6.8vh,65px) + 10px);left:auto;right:var(--r);font-size:16px}
@@ -306,7 +302,6 @@ kbd{position:absolute;font-size:14px;bottom:-25px;text-shadow:0 1px 4px black,0 
  #challenge{top:calc(var(--t) + clamp(46px,6.8vh,65px) + 56px);font-size:16px}
  #combo{top:53%;left:var(--l);right:auto;font-size:16px}
  #callout{top:max(28%,171px);min-width:92%}
- #touch button[data-act=dodge]{right:calc(var(--pad)*1.16);bottom:calc(var(--pad)*1.15)}
 }
 @media(max-width:365px){
  .kitRow .face,.lamp{width:32px}.kitRow{padding:7px;gap:5px}.kitInfo{gap:6px}

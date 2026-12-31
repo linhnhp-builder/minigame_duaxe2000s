@@ -21,21 +21,21 @@
   const S=R3.stage,t=R3.time;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,0,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
   const f=r.fall||0;let roll=-clamp(r.lean||0,-1.2,1.2)*.52+(r.hurt>0?sin(t*46)*.09:0),y=0,yaw=0;
   if(f>0){const k=Math.min(1,f*2.4);roll=-r.side*1.38*k;y=.12*k;yaw=r.side*sin(f*3)*.5;if(Math.random()<.8&&r.v>4)for(let j=0;j<3;j++)R3.spark(p.x+(Math.random()-.5),.1,p.z+(Math.random()-.5),(Math.random()-.5)*5,Math.random()*4,2+Math.random()*4,.4,R3.sparkCol,.2)}
-  o.lean.rotation.set(own?(race?.zoom||0)*.045:0,yaw,roll,'YXZ');o.lean.position.y=y+(reduced?0:sin(t*31+i*2)*.006*Math.min(1,(r.v||0)/30));
-  o.rider.position.set(0,r.evade?-.16*sin(r.evade/.42*PI):0,r.evade?.05:0);o.rider.rotation.x=r.evade?-.28*sin(r.evade/.42*PI):r.boost?-.06:0;
+  o.lean.rotation.set(own?(race?.zoom||0)*.045:0,yaw,roll,'YXZ');o.lean.position.y=y+(reduced||R3.calm?0:sin(t*31+i*2)*.006*Math.min(1,(r.v||0)/30));
+  o.rider.rotation.x=r.boost?-.06:0;
   const hit=!f&&r.hit>.01,s=r.side<0?'L':'R',P=o.parts;
   if(hit!==o.hit||hit&&(o.hs!==s||o.hk!==!!r.kick)){
    o.hit=hit;o.hs=s;o.hk=!!r.kick;for(const k in P)P[k].visible=false;
    if(!hit)P.full.visible=true;else{P.core.visible=true;const a=r.kick?'leg':'arm';for(const k of ['armL','armR','legL','legR'])P[k].visible=k!==a+s;P[(r.kick?'kick':'punch')+s].visible=true}
   }
   if(hit){const k=sin(r.hit/.31*PI),m=P[(r.kick?'kick':'punch')+s];m.scale.set(.55+.45*k,1,1);o.rider.rotation.y=(r.side<0?1:-1)*k*.22}else o.rider.rotation.y=0;
-  o.mat.userData.power.value=(r.safe>.4&&!f&&Math.floor(t*12)%2?.25:1)*power;
-  o.under.material.uniforms.k.value=(own?.55:.42)*(r.boost?1.35:1);
+  o.mat.userData.power.value=(R3.calm?.72:1)*(r.safe>.4&&!f&&Math.floor(t*12)%2?.25:1)*power;
+  o.under.material.uniforms.k.value=(own?.55:.42)*(R3.calm?.6:1)*(r.boost?1.35:1);
   const c=cos(p.h),n=sin(p.h),L=roll*-1.2,bx=p.x-n*1.35+c*L,bz=p.z+c*1.35+n*L;
   R3.glowAt(bx,1.28*(f?.4:1),bz,tail,r.v<20&&own?1.1:.5,own?.8:1.15);
   if(!own||R3.lobby)R3.glowAt(p.x+n*1.25,1.08,p.z-c*1.25,white,.55,1.2);
   if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
-  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,r.boost?2.2:1.5);
+  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,(r.boost?2.2:1.5)*(R3.calm?.45:1));
   return p
  }
  function carMesh(o){
@@ -48,6 +48,7 @@
   if(R3.ready)return true;if(!R3.init())return false;
   R3.setupScene();R3.setupFx();R3.sparkCol=R3.col('#ffb84a');riderGeo=R3.riderGeo();
   for(const k of ['punchL','punchR','kickL','kickR'])riderGeo[k].computeBoundingSphere();
+  if(R3.calm)R3.mProp.userData.power.value=.7;
   R3.ready=true;sizeGame();return true
  };
  R3.applyTier=()=>{R3.U.mirrorOn.value=R3.tier>0?1:0};
@@ -120,11 +121,11 @@
   poseBike(me,pl,0,dt,{own:true});me.mark.visible=me.tag.visible=me.crown.visible=false;
   const target=r.target?.();let i=1;
   for(const o of r.rivals){
-   const b=getBike(i),d=o.z-z,see=d>-14&&d<230;b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
+   const b=getBike(i),d=o.z-z,see=d<230&&(d>-2.4||d<-9&&d>-14);b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
    const k=(r.online?'o'+o.id:o.boss?'b'+r.level:'r'+o.id);
    if(b.key!==k){b.key=k;b.tagKey='';if(r.online)dress(b,0,onlineColors()[o.id],onlineColors()[o.id]);else if(o.boss)dress(b,2,leaders[r.level][3],leaders[r.level][3]);else dress(b,o.id%3===2?1:0,rivalPaint[o.id%6],['#ff3d9a','#ffd02e','#7dff8a'][o.id%3])}
    poseBike(b,o,i,dt);
-   const wind=o.wind>0,aim=target===o,sz=clamp(.055*Math.max(9,abs(d)+6),.62,2.4);b.mark.visible=!o.fall&&(wind||aim);b.mark.material=wind?F.icons.wind:F.icons.hit;b.mark.scale.setScalar(sz*(wind?1.12+.16*sin(R3.time*24):1));b.mark.position.set(0,2.05+sz*.5,0);
+   const wind=o.wind>0,aim=target===o,sz=clamp(.055*Math.max(9,abs(d)+6),.62,2.4);b.mark.visible=!o.fall&&(wind||aim&&!touchMode);b.mark.material=wind?F.icons.wind:F.icons.hit;b.mark.scale.setScalar(sz*(wind?1.12+.16*sin(R3.time*24):1));b.mark.position.set(0,2.05+sz*.5,0);
    const tk=r.online?o.name+Math.ceil(o.life/5):o.boss?'L'+o.life:'';
    if(tk&&b.tagKey!==tk){b.tagKey=tk;b.tag.material.map?.dispose();b.tag.material.map=r.online?R3.nameTag(o.name,onlineColors()[o.id],o.life):R3.lifeTag(Math.ceil(o.life),[4,9].includes(r.level)?4:3,leaders[r.level][3]);b.tag.material.needsUpdate=true}
    b.tag.visible=!!tk&&d<80&&!o.fall;if(b.tag.visible){const w=r.online?clamp(.17*(abs(d)+7),1.5,6):sz*1.3;b.tag.scale.set(w,w*(r.online?.28:.25),1);b.tag.position.y=2.1+(b.mark.visible?sz*1.05:0)+w*.1}
@@ -150,12 +151,12 @@
   flyers(z,dt);R3.sparkStep(dt);
   // Camera đuổi
   const C=R3.camera,zoom=reduced?0:r.zoom,port=R3.portrait;cam.x=cam.init?mix(cam.x,pl.x,1-Math.exp(-dt*7)):pl.x;cam.roll=cam.init?mix(cam.roll,pl.lean||0,1-Math.exp(-dt*5)):0;cam.init=true;
-  C.aspect=R3.W/R3.H;C.fov=(port?72:C.aspect<1.5?62:56)+zoom*13+clamp(pl.v/60,0,1)*4;
-  const back=(port?6.9:5.7)-zoom*.9,hgt=(port?3.35:2.45)-zoom*.25;S.path.at(z-back,cam.x*(port?.86:.78),hgt,p);S.path.at(z+15,cam.x*(port?.62:.45),port?.55:1.05,q);
-  const sh=shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*.055);C.updateProjectionMatrix();
+  C.aspect=R3.W/R3.H;C.fov=(port?(R3.calm?66:72):C.aspect<1.5?62:56)+zoom*(R3.calm?4:13)+clamp(pl.v/60,0,1)*(R3.calm?1:4);
+  const back=(port?6.9:5.7)-zoom*(R3.calm?.2:.9),hgt=(port?3.35:2.45)-zoom*.25;S.path.at(z-back,cam.x*(port?.86:.78),hgt,p);S.path.at(z+15,cam.x*(port?.62:.45),port?.55:1.05,q);
+  const sh=R3.calm?0:shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*(R3.calm?.012:.055));C.updateProjectionMatrix();
   F.rain.material.uniforms.vel.value.set(sin(p.h)*pl.v,0,-cos(p.h)*pl.v);
   U.rider.value.set(pl.x,z+1.2,pl.fall?.2:1,clamp((pl.vx||0)*.05,-.3,.3));
-  const u=R3.mFinal.uniforms;u.hurt.value=reduced?flash*.8:flash*2.6;u.boost.value=R3.tier===0?0:zoom;u.ab.value=.0012+zoom*.004;u.dim.value=1;
+  const u=R3.mFinal.uniforms;u.hurt.value=reduced||R3.calm?flash*.9:flash*2.6;u.boost.value=R3.tier===0||R3.calm?0:zoom;u.ab.value=.0012+zoom*.004;u.dim.value=1;
   draw()
  };
 

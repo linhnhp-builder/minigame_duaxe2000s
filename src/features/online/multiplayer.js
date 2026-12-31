@@ -1,6 +1,6 @@
 'use strict';
 const net=(()=>{
- const opts={exit:'netExit'},slots={left:1,right:2,brake:4,boost:8,hit:16,dodge:32};
+ const opts={exit:'netExit'},slots={left:1,right:2,brake:4,boost:8,hit:16};
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)));
  const mint=()=>random(16).map(v=>v.toString(16).padStart(2,'0')).join('');
  const get=k=>{try{return sessionStorage.getItem('bd4.'+k)}catch{return null}};
@@ -8,7 +8,12 @@ const net=(()=>{
  const base=location.origin+location.pathname,link=c=>base+'?room='+c;
  let session=null,latched=0,prediction,offset=0,received=0,stamp=0,visual=new Map(),confirming=false;
  const mine=(s,id)=>s.players.find(p=>p.id===id);
- const bits=()=>Object.keys(slots).reduce((n,k)=>keys[k]?n|slots[k]:n,0);
+ const bits=()=>{
+  const drag=touchMode&&race?.online&&race.aim!==null,k=drag?touchAssist(race,keys):keys;
+  let n=Object.keys(slots).reduce((n,b)=>k[b]?n|slots[b]:n,0);
+  if(drag)n|=64|Math.round(clamp((race.aim+4.8)/9.6,0,1)*63)<<7;
+  return n
+ };
  function qr(c,url){
   const q=new RoomQR(-1,0);q.addData(url);q.make();
   const n=q.getModuleCount(),scale=8;c.width=c.height=(n+8)*scale;
@@ -65,7 +70,7 @@ const net=(()=>{
    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),2900);
    post({...c,controller:abort},{action:'sync',racing:true,id:c.id,seq:++c.seq,round:c.room.round,keys:next})
     .catch(()=>{}).finally(()=>{clearTimeout(timer);c.pending--})
-  },12)
+  },touchMode?45:12)
  }
  function schedule(c,delay){
   clearTimeout(c.timer);
@@ -174,7 +179,7 @@ const net=(()=>{
   raceScreen.classList.add('online');$('#rankbox span').textContent='/'+c.room.players.length;
   $('#race [data-do=pause]').setAttribute('aria-label','Tuỳ chọn trận đua');
   hud.combo.hidden=hud.challenge.hidden=callout.hidden=true;
-  count.hidden=true;view='countdown';stamp=performance.now();notice=shake=flash=0;countTick=0;
+  count.hidden=true;view='countdown';race.p.x=mine(c.room,c.id).x;beginDrive();stamp=performance.now();notice=shake=flash=0;countTick=0;
   sizeGame();
   try{setupArt()}catch{close();toast('Máy này không mở được đồ họa 3D.');return}
   stamp=performance.now();frameId=requestAnimationFrame(frame)
@@ -193,7 +198,8 @@ const net=(()=>{
   const dt=Math.min(.12,Math.max(0,(now-stamp)/1000)),s=prediction,id=c.id;
   stamp=now;
   const time=now+offset,delay=Math.ceil((s.start-time)/1000),me=mine(s,id),age=now-received;
-  me.keys=bits()|latched;me.last=time;
+  if(me.fall&&race.aim!==null)race.aim=clamp(me.x,-4.7,4.7);
+  me.keys=bits()|latched;if(touchMode&&(me.keys&63)!==(c.lastBits&63))change();me.last=time;
   RoadNet.advance(s,Math.min(time,received+offset+1900));
   const order=RoadNet.sorted(s);
   race.time=s.tick/60;race.cars=s.cars;race.rank=order.indexOf(me)+1;
@@ -219,7 +225,7 @@ const net=(()=>{
   if(delay!==countTick&&delay>=0){
    countTick=delay;count.hidden=delay<=0;
    if(delay>0){count.innerHTML='<small>Biển Nha Trang · '+s.players.length+' xe</small>'+delay;fx('tick')}
-   else{fx('go');showText('Xuất phát!',.8)}
+   else{fx('go');showText('Xuất phát!',.8);setTimeout(()=>dragHint.hidden=true,2600)}
   }
   if(delay<=0)count.hidden=true;
   notice=Math.max(0,notice-dt);if(!notice)callout.hidden=true;
@@ -227,7 +233,7 @@ const net=(()=>{
   adaptResolution(dt);render(race,dt);drawHUD();engineSound(!confirming&&!me.done&&!me.out&&!document.hidden);
   const other=race.boss,gap=Math.round(other.z-me.z);
   textSet(hud.gap,other===me?'Chặng cuối':other.name+' · '+(Math.abs(gap)<3?'Sát bên':(gap>0?'+':'−')+Math.abs(gap)+' m'));
-  const msg=age>1900?'Đang nối lại…':me.out?'Bỏ cuộc · Đợi kết quả':me.done?'Đã về đích · Chờ kết quả':s.stop<5400?'Còn '+Math.max(0,Math.ceil((s.stop-s.tick)/60))+' giây':abs(me.x)>5?'Trở lại mặt đường':'';
+  const msg=age>1900?'Đang nối lại…':me.out?'Bỏ cuộc · Đợi kết quả':me.done?'Đã về đích · Chờ kết quả':s.stop<5400?'Còn '+Math.max(0,Math.ceil((s.stop-s.tick)/60))+' giây':abs(me.x)>5&&!touchMode?'Trở lại mặt đường':'';
   hud.challenge.hidden=!msg;if(msg)textSet(hud.challenge,msg);
   frameId=requestAnimationFrame(frame)
  }

@@ -39,9 +39,16 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 - **Quá tải**: chế độ thứ tư trong `src/content/tracks.js`, mở khi về top 3 mức Khó của chính chặng đó.
 - Chỉnh số xong chạy `VERBOSE=1 RUNS=20 node tests/balance.test.cjs` để xem bot thắng bao nhiêu phần trăm ở từng chặng.
 
+## Điều khiển
+
+- **Cảm ứng**: kéo một ngón trái/phải ở bất kỳ đâu (`race.aim` là vị trí ngang ngón tay chỉ tới, xem `src/platform/input.js`). Không có nút bấm: `src/game/touch-assist.js` tự đánh khi áp sát và tự bật nitro khi đầy bình, đường trống.
+- **Bàn phím**: ←/→ lái, Space đánh, Shift nitro, ↓ phanh.
+- **Né**: không có nút. Lách ra khi đối thủ hiện dấu đỏ thì được 18 nitro và phản công.
+- **Online**: vị trí ngón tay gửi chung trong trường `keys` (bit 6 và bit 7–12).
+
 ## Đồ họa
 
-Ba mức chất lượng tự chọn theo máy và tự hạ khi dưới 38 FPS. Ép mức bằng `?q=0`, `?q=1`, `?q=2`. Cần WebGL2.
+Ba mức chất lượng tự chọn theo máy và tự hạ khi dưới 38 FPS. Ép mức bằng `?q=0`, `?q=1`, `?q=2`. Màn cảm ứng dùng chế độ dịu mắt (`R3.calm`): không quang sai, rung hay nhòe tốc độ, và khi máy yếu thì bỏ phản chiếu trước, giữ độ nét sau cùng. Cần WebGL2.
 Đổi cảnh hoặc màu thì chụp lại ảnh chặng bằng `scripts/capture-thumbs.cjs`. File three.js rút gọn được tạo từ `src/game/render/vendor/three-entry.js` bằng esbuild (`--format=iife --global-name=THREE --minify`).
 
 Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.

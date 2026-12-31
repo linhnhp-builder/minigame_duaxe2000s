@@ -4,7 +4,7 @@ async function syncRace(db,b,ctx){
   "UPDATE rooms SET state=json_insert(state,'$.inputs[#]',json_array(?,?,?,?)),rev=rev+1 "+
   "WHERE code=? AND expires>? AND json_extract(state,'$.status')='race' "+
   "AND json_extract(state,'$.round')=? AND json_extract(state,?)=? RETURNING state,rev"
- ).bind(now,id,seq,(b.keys|0)&63,code,now,round,'$.secrets."'+id+'"',token).first();
+ ).bind(now,id,seq,(b.keys|0)&8191,code,now,round,'$.secrets."'+id+'"',token).first();
  if(!row)return null;
  const s=JSON.parse(row.state),n=s.inputs.length;
  simulate(s,now);

@@ -18,14 +18,16 @@ function signal(kind,dir){
   vol.gain.exponentialRampToValueAtTime(.001,t+1.3);siren.start(t);siren.stop(t+1.35)
  }
  if(hazardText(kind,dir))return;
- if(kind==='dodge'){showText('Né đẹp! Đánh ngay',.85);return}
+ if(kind==='dodge'){showText('Né đẹp! +18 nitro',.85);return}
  if(kind==='fail'){showText('Trượt thử thách',.72);return}
  if(kind==='clear'){showText('Hoàn thành! +15 nitro',.84);return}
  if(kind==='kick'||kind==='counter'||kind==='hit'||kind==='ko'||kind==='ouch'||kind==='crash'){
   let bad=kind==='ouch'||kind==='crash';impact(dir,bad);
   if(navigator.vibrate&&bad)try{navigator.vibrate(38)}catch(e){}
-  if(!bad&&navigator.vibrate)try{navigator.vibrate(kind==='ko'?32:14)}catch(e){}
+  if(!bad&&navigator.vibrate&&(!touchMode||kind==='ko'))try{navigator.vibrate(kind==='ko'?32:14)}catch(e){}
   if(!bad&&race?.kos&&race.rivals.some(r=>r.fall>1.49))burst(race,dir);
+  // Trên cảm ứng xe tự đánh liên tục: chỉ báo việc đáng chú ý.
+  if(touchMode&&(kind==='hit'||kind==='kick'))return;
   showText(({kick:'Đá trúng '+race.lastHit+'!',counter:'Phản công! +30 nitro',hit:'Đánh trúng!',ko:'Hạ '+race.lastHit+'!',ouch:'Mất thăng bằng!',crash:'Va chạm!'})[kind],kind==='hit'?.44:.85)
  }else if(kind==='near')showText('Lách sát! +13 nitro',.62)
 }
@@ -50,7 +52,7 @@ async function startRace(level,difficulty){
  if(view!=='loading')return;
   race=new Race(level,data.bike,data.mods,signal,difficulty,trial,Math.floor(Math.random()*2147483647),data.kit,data.records[level]?.byMode?.[difficulty]?.time);
  $('#rivalHUD').firstElementChild.style.backgroundPosition=(level%5*25)+'% '+(level<5?0:100)+'%';$('#rivalHUD').style.setProperty('--glow',leaders[level][3]);$('#challenge').hidden=$('#combo').hidden=alertBox.hidden=true;alertLeft=0;lobby.hidden=true;raceScreen.hidden=false;particle.length=0;shake=flash=notice=acc=0;
- callout.hidden=true;leftTime=2.7;countTick=0;count.hidden=false;sizeGame();
+ callout.hidden=true;leftTime=2.7;countTick=0;count.hidden=false;sizeGame();beginDrive();
  try{setupArt();render(race,0)}catch(e){console.error(e);home();toast('Máy này không mở được đồ họa 3D. Hãy thử trình duyệt khác.');return}
  const law=roadLaws[level];showAlert(law.icon,law.name+' · '+law.tip,4.6,'law');
  resume();if(document.hidden)pause()

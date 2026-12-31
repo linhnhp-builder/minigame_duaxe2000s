@@ -24,8 +24,8 @@
  }
  R3.Path=Path;
  // Uniform dùng chung cho đất, nước, đường, nhà.
- const U=R3.U={time:R3.uTime,fogC:{value:new T.Color()},fogD:{value:.005},nA:{value:new T.Color()},nB:{value:new T.Color()},mirror:{value:null},mirrorM:{value:new T.Matrix4()},mirrorOn:{value:1},rider:{value:new T.Vector4()},wet:{value:.8},horC:{value:new T.Color()},zenC:{value:new T.Color()},bolt:{value:0},finish:{value:0},noise:{value:null},glowPow:{value:1}};
- const head=`uniform float time,fogD,mirrorOn,wet,bolt,finish,glowPow;uniform vec3 fogC,nA,nB,horC,zenC;uniform sampler2D mirror,noise;uniform vec4 rider;varying vec3 wp;varying vec2 r2;varying vec4 mp;`+R3.glsl+`
+ const U=R3.U={time:R3.uTime,fogC:{value:new T.Color()},fogD:{value:.005},nA:{value:new T.Color()},nB:{value:new T.Color()},mirror:{value:null},mirrorM:{value:new T.Matrix4()},mirrorOn:{value:1},rider:{value:new T.Vector4()},wet:{value:.8},horC:{value:new T.Color()},zenC:{value:new T.Color()},bolt:{value:0},finish:{value:0},noise:{value:null},glowPow:{value:1},calm:{value:0}};
+ const head=`uniform float time,fogD,mirrorOn,wet,bolt,finish,glowPow,calm;uniform vec3 fogC,nA,nB,horC,zenC;uniform sampler2D mirror,noise;uniform vec4 rider;varying vec3 wp;varying vec2 r2;varying vec4 mp;`+R3.glsl+`
   vec3 fogged(vec3 c,float d){float f=1.-exp(-fogD*fogD*d*d);return mix(c,fogC*(1.+bolt*1.4),f);}
   vec3 mirrored(vec2 n,float lod){vec2 q=mp.xy/mp.w+n;return textureLod(mirror,q,lod).rgb;}`;
  const surfVS=`attribute vec2 rd;uniform mat4 mirrorM;varying vec3 wp;varying vec2 r2;varying vec4 mp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;r2=rd;mp=mirrorM*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -46,7 +46,8 @@
   vec3 base=mix(vec3(.020,.022,.032),vec3(.040,.042,.055),n2.g)*(.65+.6*n1.b);base*=1.-puddle*.55;
   float tyre=exp(-pow((ax-1.26)/.34,2.))+exp(-pow((ax-3.78)/.34,2.));base*=1.-.28*tyre;
   float seam=smoothstep(.06,.0,abs(fract(z/22.+n1.b*.02)-.5)*22.-.02)*.4;base*=1.-seam;
-  float wear=.45+.55*smoothstep(.25,.6,n2.r);
+  // Dịu mắt: vũng nước ít hơn, phản chiếu mềm và đều, vạch kẻ rõ hơn.
+  puddle*=1.-calm*.55;float wear=.45+.55*smoothstep(.25,.6,n2.r);
   float dash=1.-smoothstep(5.-az,5.+az,mod(z,9.));
   #define LN(c,w) (1.-smoothstep(w-aa,w+aa,abs(x-(c))))
   float white=(LN(-2.52,.075)+LN(2.52,.075))*dash,edge=LN(-5.12,.07)+LN(5.12,.07),yel=LN(-.12,.05)+LN(.12,.05);
@@ -65,10 +66,11 @@
   light+=spill*1.1;
   vec3 c=(base*wear+paint*wear)*light*2.6;
   vec3 view=normalize(cameraPosition-wp);float fr=.045+.955*pow(1.-max(view.y,0.),4.2);
-  vec2 rip=(n2.rg-.5)*mix(.030,.008,puddle)+vec2(sin(z*2.+time*3.),cos(x*3.-time*2.))*.0012*puddle;
-  vec3 ref=mirrorOn>.5?mirrored(rip,mix(3.6,.7,puddle)):mix(horC,fogC,.5)*.6+spill*.7;
-  c+=ref*fr*mix(.34+.35*wet,1.15,puddle)*(1.-rumble*.6);
-  c+=goal*wear*.6+paint*edge*0.;c+=(nB*step(x,0.)+nA*step(0.,x))*(LN(-6.12,.05)+LN(6.12,.05))*2.6;
+  vec2 rip=(n2.rg-.5)*mix(.030,.008,puddle)*(1.-calm*.6)+vec2(sin(z*2.+time*3.),cos(x*3.-time*2.))*.0012*puddle;
+  vec3 ref=mirrorOn>.5?mirrored(rip,mix(3.6,mix(.7,2.6,calm),puddle)):mix(horC,fogC,.5)*.6+spill*.7;
+  c+=ref*fr*mix(.34+.35*wet,1.15,puddle)*(1.-rumble*.6)*(1.-calm*.42);
+  c+=paint*wear*calm*.35;
+  c+=goal*wear*.6+paint*edge*0.;c+=(nB*step(x,0.)+nA*step(0.,x))*(LN(-6.12,.05)+LN(6.12,.05))*mix(2.6,1.5,calm);
   gl_FragColor=vec4(fogged(c,d),1.);}`;
  const landFS=(grid,dune)=>`uniform vec3 lA,lB;void main(){
   float d=distance(wp,cameraPosition);float n=texture2D(noise,wp.xz*.021).r,m=texture2D(noise,wp.xz*.16).g;
@@ -94,7 +96,7 @@
    float on=step(.60-.2*sd.z,h2(id+sd.xy*91.));float block=step(.42,h2(floor(id/vec2(3.,5.))+sd.yz*37.));
    float win=smoothstep(.12,.12+fw+.01,f.x)*smoothstep(.12,.12+fw+.01,1.-f.x)*smoothstep(.2,.2+fw+.01,f.y)*smoothstep(.18,.18+fw+.01,1.-f.y);
    float k=h2(id*1.7+sd.zx*11.);vec3 lit=k<.55?vec3(1.,.66,.34):k<.8?mix(vec3(.4,.85,1.),nA,.5):mix(vec3(1.,.4,.7),nB,.5);
-   float fade=smoothstep(.40,.12,fw);c+=lit*mix(.13,win*on*block*(.45+1.5*h2(id+3.)),fade)*glowPow;
+   float fade=smoothstep(.40,.12,fw);c+=lit*mix(.13,win*on*block*(.45+1.5*h2(id+3.)),fade)*glowPow*(1.-calm*.45);
    c+=vec3(.02,.03,.05)*win*(1.-on);
    float ed=min(u+w*.5,w*.5-u);c+=mix(nA,nB,step(.5,sd.x))*(1.-smoothstep(.10,.22,ed))*step(.62,sd.w)*2.4*(.6+.4*sin(time*1.5+y*.12-sd.y*9.));
    float band=abs(fract(y/(18.+sd.z*16.))-.5)*(18.+sd.z*16.);c+=mix(nB,nA,step(.5,sd.y))*(1.-smoothstep(.12,.3,band))*step(.7,sd.y)*2.2;
@@ -160,7 +162,7 @@
   noiseTex();R3.makeSigns();
   const old=R3.stage;if(old){R3.scene.remove(old.root);old.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.own)o.geometry.dispose()});old.env.dispose()}
   const th=R3.themes[level],path=new Path(race),root=new T.Group(),S=R3.stage={level,th,path,root,chunks:[],len:race.stage.len};R3.scene.add(root);
-  U.fogC.value.set(th.fog);U.fogD.value=th.fogD;U.nA.value.set(th.a);U.nB.value.set(th.b);U.horC.value.set(th.hor);U.zenC.value.set(th.zen);U.wet.value=th.wet;U.finish.value=race.stage.len;U.glowPow.value=[4,7].includes(level)?1.15:.8;
+  U.fogC.value.set(th.fog);U.fogD.value=th.fogD;U.nA.value.set(th.a);U.nB.value.set(th.b);U.horC.value.set(th.hor);U.zenC.value.set(th.zen);U.wet.value=th.wet;U.finish.value=race.stage.len;U.calm.value=R3.calm?1:0;U.glowPow.value=[4,7].includes(level)?1.15:.8;
   R3.scene.fog=new T.FogExp2(th.fog,th.fogD);S.env=envFor(th);R3.scene.environment=S.env.texture;R3.scene.environmentIntensity=1.15*th.amb;
   R3.sun.color.set(th.sun[3]).lerp(R3.col(th.hor),.4);R3.sun.intensity=1.5*th.amb;R3.sun.position.set(sin(th.sun[0])*40,18+th.sun[1]*40,-cos(th.sun[0])*40);R3.hemi.color.set(th.hor);R3.hemi.groundColor.set(th.zen);R3.hemi.intensity=.75*th.amb;
   R3.sky.material.uniforms.t.value=bakeSky(th).texture;R3.mFinal.uniforms.lift.value.set(th.b).lerp(R3.col(th.zen),.5);

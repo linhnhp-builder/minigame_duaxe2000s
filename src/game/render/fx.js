@@ -27,9 +27,9 @@
   for(let i=0;i<n;i++){const a=[R()*36,R()*18,R()*44];rp.set([...a,...a],i*6);re[i*2+1]=1}
   const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3));rg.setAttribute('e',new T.BufferAttribute(re,1));
   const wrap='vec3 b=vec3(36.,18.,44.);vec3 w=mod(p-cam+b*.5,b)-b*.5+cam;';
-  F.rain=new T.LineSegments(rg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:R3.uTime,cam:{value:V(0,0,0)},vel:{value:V(0,0,0)},c:{value:R3.col('#9fc4ff')}},
+  F.rain=new T.LineSegments(rg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:R3.uTime,cam:{value:V(0,0,0)},vel:{value:V(0,0,0)},c:{value:R3.col('#9fc4ff')},op:{value:R3.calm?.45:1}},
    vertexShader:`attribute float e;uniform float time;uniform vec3 cam,vel;varying float a;void main(){vec3 p=position+vec3(1.4,-24.,0.)*time;${wrap}w+=e*(vec3(.05,-.85,0.)-vel*.016);vec4 m=viewMatrix*vec4(w,1.);a=(1.-e)*.9*smoothstep(26.,4.,-m.z);gl_Position=projectionMatrix*m;}`,
-   fragmentShader:'uniform vec3 c;varying float a;void main(){gl_FragColor=vec4(c*a*.34,1.);}'}));F.rain.frustumCulled=false;F.rain.layers.set(1);s.add(F.rain);
+   fragmentShader:'uniform vec3 c;uniform float op;varying float a;void main(){gl_FragColor=vec4(c*a*.34*op,1.);}'}));F.rain.frustumCulled=false;F.rain.layers.set(1);s.add(F.rain);
   const dg=new T.BufferGeometry(),dp=new Float32Array(n*3),ds=new Float32Array(n);for(let i=0;i<n;i++){dp.set([R()*36,R()*18,R()*44],i*3);ds[i]=R()}dg.setAttribute('position',new T.BufferAttribute(dp,3));dg.setAttribute('s',new T.BufferAttribute(ds,1));
   F.dust=new T.Points(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:R3.uTime,cam:{value:V(0,0,0)},c:{value:R3.col('#fff')},fall:{value:V(0,-1,0)},size:{value:.1},h:{value:800},pet:{value:0},op:{value:1}},
    vertexShader:`attribute float s;uniform float time,size,h;uniform vec3 cam,fall;varying float a,k;void main(){vec3 p=position+fall*time*(.6+s*.8)+vec3(sin(time*1.3+s*40.),cos(time+s*20.)*.4,cos(time*.9+s*30.))*.6;${wrap}vec4 m=viewMatrix*vec4(w,1.);k=s;a=smoothstep(24.,8.,-m.z)*smoothstep(.6,2.5,-m.z);gl_PointSize=size*(.5+s)*h/max(.5,-m.z);gl_Position=projectionMatrix*m;}`,
@@ -49,7 +49,7 @@
  };
  R3.weather=kind=>{
   const F=R3.fx,d=F.dust.material.uniforms,cfg={mist:['#9fd8e8',[.6,.1,0],.05,.22,0],sand:['#ffb36a',[16,-.6,2],.09,.42,0],petal:['#ff9fcf',[1.6,-1.3,.4],.16,.95,1],ember:['#ffb04a',[.8,1.0,0],.055,.85,0],rain:['#b8d4ff',[0,-1,0],.03,.18,0]}[kind];
-  F.rain.visible=kind==='rain';d.c.value.set(cfg[0]).multiplyScalar(kind==='ember'?2.4:1);d.fall.value.set(...cfg[1]);d.size.value=cfg[2];d.op.value=cfg[3];d.pet.value=cfg[4]
+  F.rain.visible=kind==='rain';d.c.value.set(cfg[0]).multiplyScalar(kind==='ember'?2.4:1);d.fall.value.set(...cfg[1]);d.size.value=cfg[2];d.op.value=cfg[3]*(R3.calm?.5:1);d.pet.value=cfg[4]
  };
  let gi=0;
  R3.glowReset=()=>{gi=0};

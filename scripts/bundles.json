@@ -99,6 +99,7 @@
     "src/content/rewards-and-kits.js",
     "src/game/race-rules.js",
     "src/game/hazards.js",
-    "src/game/solo-race.js"
+    "src/game/solo-race.js",
+    "src/game/touch-assist.js"
   ]
 }

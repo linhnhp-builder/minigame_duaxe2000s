@@ -14,12 +14,17 @@ function home(){
 function help(){
  const how=(k,title,desc)=>'<div class="helpLine">'+ic(k)+'<div><h4>'+title+'</h4><p>'+desc+'</p></div></div>';
  dialog('help','Cách chơi',
-  how('steering','Giữ trái / phải','Xe tự lên ga. Giữ nút để lái, thả để chạy thẳng. Trên máy tính dùng ← và →.')+
-  how('brake','Phanh','Giữ nút phanh hoặc phím ↓ để giảm tốc. Tam giác vàng báo ô tô đang chắn đường.')+
-  how('fist','Ra đòn','Chạm nút đấm hoặc phím cách khi có dấu vàng. Chạm tiếp để đá và nối combo. Giữ để tự đấm chậm hơn.')+
-  how('shield','Né và phản công','Khi có dấu đỏ, chạm Né (E) rồi đánh trong 1,2 giây. Phản công trúng nạp 30 nitro. Vẫn phải lái tránh ô tô.')+
+  (touchMode?
+   how('steering','Kéo ngón tay để lái','Đặt ngón tay ở bất kỳ đâu rồi kéo trái, phải. Nhấc tay thì xe giữ làn. Tam giác vàng báo ô tô đang chắn đường.')+
+   how('fist','Tự đánh khi áp sát','Lái sát đối thủ, xe tự ra đòn. Đánh liên tục để lên combo.')+
+   how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Kéo xe lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
+   how('bolt','Nitro tự bật','Đầy bình và đường trống là xe tự tăng tốc. Bám đuôi, lách sát ô tô và đánh trúng để đầy nhanh hơn.'):
+   how('steering','Lái','Xe tự lên ga. Dùng ← và → hoặc A, D.')+
+   how('brake','Phanh','Giữ phím ↓ để giảm tốc. Tam giác vàng báo ô tô đang chắn đường.')+
+   how('fist','Ra đòn','Nhấn phím cách khi có dấu vàng. Nhấn tiếp để đá và nối combo. Giữ để tự đấm chậm hơn.')+
+   how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Lái lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
+   how('bolt','Tăng tốc','Giữ Shift. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.'))+
   how('flag','Đấu thủ lĩnh','Về trước xe có vương miện trong Đua giải để nhận bộ đèn. Đổi bộ đèn trong Gara.')+
-  how('bolt','Tăng tốc','Giữ nút sét hoặc Shift. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.')+
   how('laser','Luật đường','Mỗi chặng có bẫy riêng: nước, laser, sét, lửa, drone, đá. Dải xanh lá trên đường là bàn tăng tốc.')+
   how('heat','Truy nã','Đánh, lách sát và giữ nitro làm tăng mức truy nã. Mức cao được thưởng thêm xu nhưng đối thủ hung hơn và drone kéo tới.')+
   how('cup','Mở chặng','Đua giải có xu khi về đích và mở chặng nếu vào top 3. Đua thử có xu cho top 3. Đổi xu trong gara.')+

@@ -56,13 +56,21 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
   await Promise.all(pages.slice(0,4).map(async (p,i)=>{try{await p.locator('#race').waitFor({state:'visible',timeout:25000});console.log('Race visible',i)}catch(e){console.error('Race not visible',i,(await p.locator('body').innerText()).slice(0,600),errors);throw e}}));
   for(const p of pages.slice(0,4)){
     await p.waitForFunction(()=>parseInt(document.querySelector('#speed').textContent,10)>0,null,{timeout:25000});
-    for(const button of await p.locator('#touch button').all()){
-      assert(await button.isVisible(),'touch control visible');const box=await button.boundingBox();assert(box.width>=38&&box.height>=38);
-    }
+    assert(!await p.locator('#touch').isVisible(),'no on-screen buttons on touch devices');
   }
-  async function tap(p,action){await p.locator('[data-act="'+action+'"]').tap()}
-  await Promise.all(pages.slice(0,4).map((p,i)=>tap(p,['boost','left','hit','dodge'][i])));
-  await tap(host,'right');await tap(host,'brake');
+  // Một ngón kéo ngang: xe phải đi theo cả hai chiều.
+  async function drag(p,dx){
+   const cdp=await p.context().newCDPSession(p),v=p.viewportSize(),y=v.height*.72;let x=v.width*.5-dx/2;
+   const send=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
+   await send('touchStart',[{x,y}]);for(let i=0;i<8;i++){x+=dx/8;await send('touchMove',[{x,y}]);await delay(25)}
+   await send('touchEnd',[]);await cdp.detach()
+  }
+  await Promise.all(pages.slice(0,4).map(async(p,i)=>{
+   const dir=i%2?1:-1,at=()=>p.evaluate(()=>race?.aim);
+   await drag(p,dir*110);const a=await at();assert(a*dir>.8,'drag moves the target: '+a);
+   await p.waitForFunction(([a,dir])=>race&&(race.p.fall>0||Math.abs(race.p.x-a)<1.1),[a,dir],{timeout:15000});
+   await drag(p,-dir*110);const b=await at();assert((a-b)*dir>.8,'drag back: '+b)
+  }));
   await contexts[1].setOffline(true);await delay(4000);await contexts[1].setOffline(false);
   await pages[1].reload({waitUntil:'domcontentloaded'});
   await pages[1].locator('#race').waitFor({state:'visible',timeout:25000});
@@ -76,7 +84,7 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
   await pages[1].waitForFunction(()=>!!document.querySelector('[data-do=netStart]'));
   for(const p of pages.slice(1,4))await act(p,'netExit').tap();
   assert.deepEqual(errors,[]);
-  console.log('PASS: 4 mobile sizes, QR, invite, full room, touch controls, outage/reload, shared standings, rematch, host migration');
+  console.log('PASS: 4 mobile sizes, QR, invite, full room, one-finger drag steering, outage/reload, shared standings, rematch, host migration');
   console.log(result[0]);
  } finally {await browser?.close();server?.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
