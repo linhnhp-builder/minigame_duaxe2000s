@@ -1,11 +1,25 @@
-# Release checklist
+# Kiểm tra trước khi ra bản
 
-- [ ] npm test passes
-- [ ] Portrait and landscape playtest on physical Android/iOS
-- [ ] Verify old progress, payouts and garage upgrades
-- [ ] Test 2, 3, 4 players, fifth-player rejection, refresh and rematch
-- [ ] Check build size, first load, frame rate and network latency
-- [ ] Keep production rollback version and preserve protocol compatibility
-- [ ] For native: create platform project, configure app identifiers and signing outside source control, prepare icon/screenshots/privacy/store metadata, test signed builds and submit
+## Mỗi bản web
 
-No Android or iOS project is created in this foundation-only change. Web runtime and public V4 release remain unchanged until a deployment is explicitly performed.
+Máy tự kiểm tra (`npm test` và GitHub Actions):
+- [ ] Luật chơi, thưởng, xu, bảng xếp hạng, độ lắc khi đua nhóm, quy định thiết kế
+- [ ] Chơi thử trên 6 cỡ màn hình với Chrome, Safari, Firefox
+- [ ] Sau khi lên trang thật: 4 máy đua chung một phòng
+
+Người kiểm tra trên điện thoại thật:
+- [ ] iPhone và Android, màn dọc và màn ngang: có tiếng, không giật, không nóng máy bất thường
+- [ ] Kỷ lục, xu và xe cũ còn nguyên
+- [ ] Phòng 2, 3, 4 người; người thứ 5 bị từ chối; tải lại trang vẫn vào lại được; đua ván hai
+- [ ] Có bảng dữ liệu mới thì đã chạy SQL trong `drizzle/` trên D1 trước khi đẩy code
+- [ ] Cập nhật trạng thái trong `docs/ROADMAP.md`
+
+Có lỗi nặng thì vào Cloudflare Pages, mở bản chạy tốt gần nhất và chọn quay lại bản đó.
+
+## Riêng bản app (giai đoạn 5)
+
+- [ ] Mã ứng dụng và chữ ký để ngoài repo
+- [ ] Icon, ảnh giới thiệu, trang quyền riêng tư
+- [ ] Thử bản đã ký trên máy thật rồi mới nộp
+
+Hiện chưa có dự án Android hay iOS.

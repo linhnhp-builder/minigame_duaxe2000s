@@ -1,6 +1,6 @@
-# Foundation v4.0.1
+# Architecture (5.3)
 
-The original V4 (9dfe2b4) is the baseline. This change groups source by ownership and keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
+The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
 
 ## Feature workflow
 
@@ -8,7 +8,7 @@ The original V4 (9dfe2b4) is the baseline. This change groups source by ownershi
 2. Identify the owning folder. Separate content, simulation rules and UI.
 3. Create a short branch from main, make a small change and update its tests.
 4. Run npm test. Inspect both mobile orientations and test two to four players, including refresh, leave and rematch, when networking changes.
-5. Review the diff and test results, then merge. Web deployment and store releases are separate from a source push.
+5. Review the diff and test results, then merge. A push to `main` deploys the web build automatically once `npm test` passes on Cloudflare. Store releases are separate.
 
 ## Ownership and migration
 
@@ -18,14 +18,16 @@ The original V4 (9dfe2b4) is the baseline. This change groups source by ownershi
 - Platform: store, audio and controls are the first integration boundary. Web today; native projects can be added when building for Android/iOS. Do not confuse a source move with native integration.
 - UI: keep rendering and layout from changing race state directly where possible. Split explicit contracts before introducing dynamic module loading.
 
-## Next milestones
+## Technical groundwork by phase
 
-1. Measure mobile load, FPS, memory and synchronization. Load assets by demand and preserve preloading in room waiting time.
-2. Extract typed/explicit interfaces, reduce shared global state, then implement lazy-loading. Keep generated browser URLs compatible where needed.
-3. Add stable content IDs with tested save migration; preserve solo payouts and replay behavior.
-4. Evaluate real-time WebSocket transport based on test data. Ship native wrappers after mobile gameplay is verified.
+Priorities and gates live in [ROADMAP.md](ROADMAP.md). What each phase needs from the code:
 
-The build uses the existing Workers configuration; it does not auto-deploy. Production data is never copied to the repository. Local dev rooms are ephemeral. Do not commit secrets or personal data. Do not publish Native project placeholders as functional builds.
+1. Phase 2: anonymous counters for race start, finish and next-day return; real-device FPS and first-load numbers. Today's first load is about 0.9 MB.
+2. Phase 4: stable content IDs with a tested save migration before chặng 11; server-simulated hazards before online races leave Nha Trang.
+3. Phase 5: native wrapper, offline solo play, platform store and audio integration.
+4. Only if measured need appears: WebSocket transport, ES modules with lazy loading. In December 2026 the round trip from Vietnam was about 105 ms, so transport was not the cause of shaking.
+
+Cloudflare Pages builds and deploys `main` automatically. Production data is never copied to the repository. Local dev rooms are ephemeral. Do not commit secrets or personal data. Do not publish Native project placeholders as functional builds.
 
 ## V5 renderer contract
 

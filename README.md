@@ -66,7 +66,7 @@ Nét trước hết: luôn vẽ theo điểm ảnh thật của màn hình (màn
 Khi trung vị dưới 45 FPS: bỏ phản chiếu trước (tier 2→1), sau đó mới giảm 15% độ nét mỗi bước, có sàn; nếu giảm mà không mượt hơn thì trả lại. Ép mức bằng `?q=0|1|2`. `?fx=1` bật lại hiệu ứng điện ảnh để quay clip. Cần WebGL2.
 Đổi cảnh hoặc màu thì chụp lại ảnh chặng bằng `scripts/capture-thumbs.cjs`. File three.js rút gọn được tạo từ `src/game/render/vendor/three-entry.js` bằng esbuild (`--format=iife --global-name=THREE --minify`).
 
-Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.
+Read [Roadmap](docs/ROADMAP.md), [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.
 
 The production-specific hosting binding is excluded from this public repository. Local build and tests require no deployment credentials. Configure the target hosting environment separately before publishing.
 
