@@ -81,7 +81,7 @@ const results=[];
   await check('Có tiếng máy khi đua, và tự mở lại sau khi hệ thống ngắt tiếng',async()=>{
    const level=()=>page.evaluate(async()=>{const a=ac.createAnalyser();a.fftSize=8192;master.connect(a);await new Promise(r=>setTimeout(r,500));const b=new Float32Array(8192);a.getFloatTimeDomainData(b);master.disconnect(a);return [ac.state,Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length)]});
    let r=await level();assert.equal(r[0],'running');assert(r[1]>.01,'quá nhỏ '+r[1]);
-   await page.evaluate(()=>ac.suspend());assert.equal(await page.evaluate(()=>ac.state),'suspended');await drag(30);await page.waitForFunction(()=>ac?.state==='running',null,{timeout:8000});
+   await page.evaluate(()=>ac.suspend());assert.equal(await page.evaluate(()=>ac.state),'suspended');await drag(30);await page.waitForFunction(()=>ac?.state==='running',null,{timeout:20000});
    return 'mức '+(20*Math.log10(r[1])).toFixed(0)+' dB'
   });
   await check('Lách ra khi đối thủ ra đòn: né được, +nitro, đứng yên thì trúng',async()=>{

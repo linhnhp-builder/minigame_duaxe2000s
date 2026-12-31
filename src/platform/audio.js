@@ -25,19 +25,17 @@ function claimSpeaker(){
   silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silent.loop=true
  }catch{}
 }
-let waking=0,rebuilt=0;
+let askedAt=0,rebuilt=0;
 function initAudio(){
  if(!data.sound)return;
  try{
+  // Đã xin mở lại hơn 2,5 giây mà vẫn kẹt thì dựng mới, tối đa ba lần để máy không có loa khỏi dựng mãi.
+  if(ac&&ac.state!=='running'&&askedAt&&performance.now()-askedAt>2500&&rebuilt<3){rebuilt++;askedAt=0;ac.close().catch(()=>{});ac=null}
   if(!ac||ac.state==='closed'){claimSpeaker();ac=new (window.AudioContext||window.webkitAudioContext)();buildSound()}
   silent?.play().catch(()=>{});
   // iOS còn có trạng thái "interrupted" sau cuộc gọi, khóa màn hình hoặc chuyển ứng dụng.
-  if(ac.state!=='running'){
-   const it=ac;it.resume().catch(()=>{});clearTimeout(waking);
-   waking=setTimeout(()=>{if(ac!==it||it.state==='running'){rebuilt=0;return}
-    // Kẹt thì dựng lại ở cú chạm sau, tối đa ba lần để máy không có loa khỏi dựng mãi.
-    if(!document.hidden&&rebuilt<3){rebuilt++;it.close().catch(()=>{});ac=null}},1200)
-  }
+  if(ac.state==='running'){askedAt=rebuilt=0;return}
+  askedAt=askedAt||performance.now();ac.resume().then(()=>{askedAt=rebuilt=0}).catch(()=>{})
  }catch(e){ac=null}
 }
 // Mọi cú chạm đều mở lại tiếng, kể cả kéo ngón tay lúc đang đua.
