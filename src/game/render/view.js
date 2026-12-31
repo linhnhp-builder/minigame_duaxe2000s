@@ -97,8 +97,15 @@
   for(let i=0;i<46;i++){const a=i*2.4;R3.spark(p.x,p.y,p.z,cos(a)*(4+i%5*2),2+i%6*1.4,sin(a)*(4+i%5)-(r.p.v||0)*.7,.4+i%4*.12,i%2?R3.sparkCol:R3.col('#ff3d6a'),.4)}
  };
  const onlineColors=()=>RoadNet.colors;
+ // Máy không có GPU: chỉ vẽ khi luồng chính còn rảnh, để lái và mạng luôn được ưu tiên.
+ let owed=0,drawn=0,cost=0;
  window.render=(r,dt)=>{
-  if(!R3.boot())return;ensureStage(r);R3.lobby=false;R3.glowReset();
+  if(!R3.boot())return;
+  if(R3.soft&&R3.race===r&&dt>0){owed+=dt;const now=performance.now();if(now-drawn<Math.min(400,cost*2.5))return;dt=Math.min(.25,owed);owed=0;const t=now;paint(r,dt);R3.gl.getContext().finish();drawn=performance.now();cost=drawn-t;return}
+  paint(r,dt)
+ };
+ const paint=(r,dt)=>{
+  ensureStage(r);R3.lobby=false;R3.glowReset();
   const S=R3.stage,pl=r.p,z=pl.z,U=R3.U,F=R3.fx;common(dt,z);
   shake=Math.max(0,shake-dt*2.6);flash=Math.max(0,flash-dt);
   // Người chơi
