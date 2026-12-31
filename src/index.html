@@ -6,8 +6,20 @@
 <meta name="theme-color" content="#06070d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Bụi Đường • Neon • Đua cùng bạn</title>
-<meta name="description" content="Rủ 2–4 người đua trực tiếp ở Nha Trang hoặc một mình chinh phục 10 chặng đua. Game đua mô tô 3D chơi bằng cảm ứng hoặc bàn phím.">
+<title>Xé Gió • Đua mô tô neon, rủ bạn đua ngay</title>
+<meta name="description" content="Phóng mô tô xé gió giữa phố neon. Rủ bạn đua 2–4 người, mở link là chơi ngay, không cần cài.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Xé Gió">
+<meta property="og:url" content="https://bui-duong.pages.dev/">
+<meta property="og:title" content="Xé Gió: dám đua không?">
+<meta property="og:description" content="Phóng mô tô xé gió giữa phố neon. Rủ bạn đua 2–4 người, mở link là chơi ngay, không cần cài.">
+<meta property="og:image" content="https://bui-duong.pages.dev/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tay đua mô tô lao giữa phố neon, chữ Xé Gió">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Xé Gió">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="chakra-latin-700i.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -15,7 +27,7 @@
 <body>
 <main id="game">
  <canvas id="world" aria-hidden="true"></canvas>
- <section id="lobby" aria-label="Bụi Đường">
+ <section id="lobby" aria-label="Xé Gió">
   <div id="poster"></div>
   <div id="homeTop" class="topline">
     <button class="balance" data-do="garage" aria-label="Tiền thưởng và gara"><i data-icon="coin"></i><span id="cash">0</span></button>
@@ -25,7 +37,7 @@
     </div>
   </div>
   <div class="mainMenu">
-    <h1 aria-label="Bụi Đường"><canvas width="1300" height="720" id="logo"></canvas></h1>
+    <h1 aria-label="Xé Gió"><canvas width="1300" height="720" id="logo"></canvas></h1>
     <nav aria-label="Menu chính">
       <button class="play primary" data-do="start"><i data-icon="play"></i><b>Đua đơn</b></button>
       <button class="friends" data-do="netOpen"><i data-icon="friends"></i><b>Đua cùng bạn</b><span>2–4</span></button>

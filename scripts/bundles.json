@@ -69,6 +69,9 @@
   "thumbs.webp": [
     "src/assets/tracks/thumbs.webp"
   ],
+  "thumb.jpg": [
+    "src/assets/menu/thumb.jpg"
+  ],
   "icon.png": [
     "src/assets/menu/icon.png"
   ],

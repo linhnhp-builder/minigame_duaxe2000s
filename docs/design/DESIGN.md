@@ -1,4 +1,4 @@
-# Bụi Đường · Quy định thiết kế và art
+# Xé Gió · Quy định thiết kế và art
 
 Mọi thứ tạo ra cho game (màn hình, icon, chặng mới, banner, video, bài đăng) phải theo file này. Người hay AI đều áp dụng như nhau.
 

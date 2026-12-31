@@ -28,3 +28,7 @@ const vars=Object.fromEntries([...css.matchAll(/--(sun|blue|pink|red|line|paper)
 const themes=text('src/game/render/themes.js');for(const m of themes.matchAll(/hor:'(#\w+)'.*?\ba:'(#\w+)',b:'(#\w+)'/g))if(!guide.includes(m[2]+' · '+m[3]+' | '+m[1]))fail.push('Bảng màu chặng trong DESIGN.md chưa cập nhật: '+m[2]);
 assert.deepEqual([...new Set(fail)],[],'Trái quy định thiết kế, xem docs/design/DESIGN.md');
 console.log('PASS brand:',allowed.size,'màu,',known.size,'icon,',ui.length,'file giao diện');
+// Tên game và thẻ xem trước khi chia sẻ link.
+const page=text('src/index.html');
+for(const t of ['og:title','og:description','og:image','twitter:card'])assert.ok(page.includes(t),'Thiếu thẻ chia sẻ '+t);
+for(const [p,s] of ui)assert.ok(!/Bụi Đường/i.test(s),'Còn tên cũ trong '+p);

@@ -171,7 +171,7 @@ const net=(()=>{
  }
  async function invite(share){
   const url=link(session.code);
-  if(share&&navigator.share)try{await navigator.share({title:'Bụi Đường',text:'Đua Nha Trang cùng mình nhé! Mã '+session.code,url});return}catch(e){if(e.name==='AbortError')return}
+  if(share&&navigator.share)try{await navigator.share({title:'Xé Gió',text:'Vào đua Xé Gió với mình ở Nha Trang! Mã phòng '+session.code,url});return}catch(e){if(e.name==='AbortError')return}
   try{
    const el=$('#netLink');el.focus({preventScroll:true});el.select();
    if(!document.execCommand('copy'))await navigator.clipboard.writeText(url);

@@ -23,6 +23,6 @@ export default { async fetch(req,env,ctx) {
 `);
 writeFileSync(dir+'/_routes.json',JSON.stringify({version:1,include:['/api/room','/api/score'],exclude:[]}));
 writeFileSync(dir+'/_headers','/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Cache-Control: no-cache\n');
-writeFileSync(dir+'/404.html','<!doctype html><html lang="vi"><meta charset="utf-8"><title>Không tìm thấy</title><p>Không tìm thấy trang. <a href="/">Về Bụi Đường</a></p></html>');
+writeFileSync(dir+'/404.html','<!doctype html><html lang="vi"><meta charset="utf-8"><title>Không tìm thấy</title><p>Không tìm thấy trang. <a href="/">Về Xé Gió</a></p></html>');
 writeFileSync(dir+'/version.json',JSON.stringify({commit:process.env.CF_PAGES_COMMIT_SHA || 'local',version:JSON.parse(read('package.json')).version}));
 console.log('Cloudflare Pages output:',dir);
