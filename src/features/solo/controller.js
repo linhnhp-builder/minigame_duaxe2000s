@@ -2,7 +2,7 @@ function pause(){
  if(race?.online)return;
  if(view!=='racing'&&view!=='countdown')return;
  active=false;cancelAnimationFrame(frameId);engineSound(false);resetKeys();
- dialog('pauseMenu','Tạm dừng','<p>'+race.stage.name+' · '+race.mode.name+' · '+Math.max(0,Math.ceil(race.stage.len-race.p.z))+' m tới đích</p>'+btn('resume','Tiếp tục','play')+btn('retry','Đua lại','replay','dark')+btn('menu','Trang chính','home','dark'),{exit:'resume',sound:true})
+ dialog('pauseMenu','Tạm dừng','<p>'+race.stage.name+' · '+race.mode.name+' · '+Math.max(0,Math.ceil(race.stage.len-race.p.z))+' m tới đích</p>'+lawCard(race.level)+btn('resume','Tiếp tục','play')+btn('retry','Đua lại','replay','dark')+btn('menu','Trang chính','home','dark'),{exit:'resume',sound:true})
 }
 function resume(){
  initAudio();hideOverlay();view=leftTime>0?'countdown':'racing';active=true;lastFrame=performance.now();frameId=requestAnimationFrame(loop)
@@ -17,6 +17,7 @@ function signal(kind,dir){
   for(let i=0;i<6;i++)siren.frequency.linearRampToValueAtTime(i%2?540:860,t+i*.21);
   vol.gain.exponentialRampToValueAtTime(.001,t+1.3);siren.start(t);siren.stop(t+1.35)
  }
+ if(hazardText(kind,dir))return;
  if(kind==='dodge'){showText('Né đẹp! Đánh ngay',.85);return}
  if(kind==='fail'){showText('Trượt thử thách',.72);return}
  if(kind==='clear'){showText('Hoàn thành! +15 nitro',.84);return}
@@ -28,6 +29,17 @@ function signal(kind,dir){
   showText(({kick:'Đá trúng '+race.lastHit+'!',counter:'Phản công! +30 nitro',hit:'Đánh trúng!',ko:'Hạ '+race.lastHit+'!',ouch:'Mất thăng bằng!',crash:'Va chạm!'})[kind],kind==='hit'?.44:.85)
  }else if(kind==='near')showText('Lách sát! +13 nitro',.62)
 }
+// Lời báo của luật đường: ngắn, nói thẳng việc cần làm.
+const alertBox=$('#alert');let alertLeft=0;
+function showAlert(icon,text,time=1.5,tone=''){alertBox.className=tone;alertBox.firstElementChild.dataset.icon=icon;alertBox.lastElementChild.textContent=text;drawIcons(alertBox);alertBox.hidden=false;alertLeft=time}
+function hazardText(kind,dir){
+ if(kind==='heat'){showAlert('heat','Truy nã mức '+dir+' · Thưởng +'+12*dir,1.7,'hot');return true}
+ if(kind==='wind'){showAlert('wind',dir<0?'Gió giật sang trái · Ghì phải':'Gió giật sang phải · Ghì trái',2.1,'warn');return true}
+ if(kind==='lock'){showAlert(race.strikes.at(-1)?.skin==='rock'?'rock':race.strikes.at(-1)?.skin==='drone'?'drone':'bolt','Đang bị nhắm · Đổi làn',1.3,'bad');return true}
+ if(kind==='strike')return true;
+ const text={slip:'Đường ngập · Xe trượt',sand:'Cát lún · Giảm tốc',emp:'Dính xung điện · Mất nitro',pad:'Tăng tốc! +20 nitro'}[kind];
+ if(!text)return false;showText(text,.8);return true
+}
 async function startRace(level,difficulty){
  refreshSave();
  const trial=!isOpen(level);
@@ -36,8 +48,10 @@ async function startRace(level,difficulty){
  if(!trial){data.level=level;persist()}
  await preload;
  if(view!=='loading')return;
- try{setupArt()}catch(e){console.error(e);home();toast('Không tải được hình ảnh. Hãy tải lại trang.');return}
- race=new Race(level,data.bike,data.mods,signal,difficulty,trial,Math.floor(Math.random()*2147483647),data.kit,data.records[level]?.byMode?.[difficulty]?.time);
- $('#rivalHUD').firstElementChild.style.backgroundPosition=(level%5*25)+'% '+(level<5?0:100)+'%';$('#rivalHUD').style.setProperty('--glow',leaders[level][3]);$('#challenge').hidden=$('#combo').hidden=true;lobby.hidden=true;raceScreen.hidden=false;particle.length=0;shake=flash=notice=acc=0;
- callout.hidden=true;leftTime=2.7;countTick=0;count.hidden=false;sizeGame();resume();if(document.hidden)pause()
+  race=new Race(level,data.bike,data.mods,signal,difficulty,trial,Math.floor(Math.random()*2147483647),data.kit,data.records[level]?.byMode?.[difficulty]?.time);
+ $('#rivalHUD').firstElementChild.style.backgroundPosition=(level%5*25)+'% '+(level<5?0:100)+'%';$('#rivalHUD').style.setProperty('--glow',leaders[level][3]);$('#challenge').hidden=$('#combo').hidden=alertBox.hidden=true;alertLeft=0;lobby.hidden=true;raceScreen.hidden=false;particle.length=0;shake=flash=notice=acc=0;
+ callout.hidden=true;leftTime=2.7;countTick=0;count.hidden=false;sizeGame();
+ try{setupArt();render(race,0)}catch(e){console.error(e);home();toast('Máy này không mở được đồ họa 3D. Hãy thử trình duyệt khác.');return}
+ const law=roadLaws[level];showAlert(law.icon,law.name+' · '+law.tip,4.6,'law');
+ resume();if(document.hidden)pause()
 }

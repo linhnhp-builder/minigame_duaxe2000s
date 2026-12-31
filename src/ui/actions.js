@@ -8,7 +8,7 @@ document.addEventListener('click',e=>{
  if(k==='start')pickMode(data.level);
  if(k==='routes')tracks();
  if(k.startsWith('page'))tracks(n);
- if(k.startsWith('mode')&&view==='difficulty')startRace(selected,n);
+ if(k.startsWith('mode')&&view==='difficulty'&&modeOpen(selected,n))startRace(selected,n);
  if(k==='retry')pickMode(race.level);
  if(k==='next')pickMode(race.level+1);
  if(k==='pause')pause();
@@ -40,4 +40,5 @@ document.addEventListener('click',e=>{
 });
 overlay.addEventListener('click',e=>{if(e.target===overlay&&view!=='pauseMenu'&&!view.startsWith('net'))home()});
 syncSound();displayWallet();
+if(typeof R3!=='undefined')R3.startLobby();
 if(!canSave)toast('Tiến trình chỉ được giữ trong phiên này.');

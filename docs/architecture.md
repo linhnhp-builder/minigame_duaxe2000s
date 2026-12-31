@@ -26,3 +26,7 @@ The original V4 (9dfe2b4) is the baseline. This change groups source by ownershi
 4. Evaluate real-time WebSocket transport based on test data. Ship native wrappers after mobile gameplay is verified.
 
 The build uses the existing Workers configuration; it does not auto-deploy. Production data is never copied to the repository. Local dev rooms are ephemeral. Do not commit secrets or personal data. Do not publish Native project placeholders as functional builds.
+
+## V5 renderer contract
+
+`render.js` is built from `src/game/render/*.js`. The rest of the game only calls `setupArt()`, `sizeGame()`, `adaptResolution(dt)`, `render(race, dt)`, `impact()`, `burst()` and `R3.startLobby()`. The renderer reads race state and never writes it. Track geometry is integrated from `race.bend(z)`, so visuals always match the simulation. Online races set `race.hazards = []`; hazards must not be added there until the server simulates them.

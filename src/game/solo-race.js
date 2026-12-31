@@ -24,6 +24,7 @@ class Race{
   const names=['Minh Chớp','An Gió','Mây Tím','Tùng Rêu','Khoa Lam','Sơn Lửa',leaders[level][0]];
   for(let r of this.rivals)r.name=names[r.id];
   this.boss=this.rivals[6];Object.assign(this.boss,{boss:true,life:level===4||level===9?4:3,pace:this.stage.pace+1.96});
+  this.initHazards(seed);
   this.cars=[];let z=155;
   for(let i=0;z<this.stage.len+300;i++){
    let lane=(i===0?(rand()<.5?1:2):Math.floor(rand()*4)),front=lane===0||lane===1&&rand()>.42;
@@ -56,7 +57,7 @@ class Race{
   const p=this.p;if(p.safe>0||p.fall>0||(!fall&&p.evade))return;
   this.tapBuffer=this.combo=this.chain=0;
   p.life=Math.max(0,p.life-amount*this.mode.damage*(1-this.spec.armor));p.hurt=.4;p.vx=dir*5.6;p.v*=fall?.45:.75;
-  p.safe=fall?2.4:1.15;
+  p.safe=fall?2.4:1.15;this.addHeat(fall?-1:-.4);
   if(p.life<=0||fall){p.fall=1.14;p.side=dir;p.hit=0;p.boost=false}
   this.signal(fall?'crash':'ouch',dir);
  }
@@ -81,6 +82,7 @@ class Race{
   this.lastHit=r.name;this.hits++;this.charge(held?7:15);if(this.combo>1)this.style+=Math.min(this.combo,5)*2;
   if(counter){this.counters++;this.charge(30);this.style+=25;p.counter=p.evade=0}
   if(!r.life){r.fall=1.5;r.v*=.52;r.side=p.side;r.safe=2.2;this.kos++;this.charge(12)}
+  this.addHeat(!r.life?.62:.3);
   this.signal(counter?'counter':!r.life?'ko':p.kick?'kick':'hit',p.side)
  }
  eventStep(dt){
@@ -95,7 +97,7 @@ class Race{
    if(type==='pass'&&this.rivals.filter(a=>!a.done&&a.z>p.z&&a.z-p.z<60).length<2)type='rush';
    if(type==='rush'&&!this.rivals.some(a=>!a.done&&!a.fall&&Math.abs(a.z-p.z)<55))type='block';
    if(type===this.lastEvent)type='chase';
-   this.lastEvent=type;this.nextEvent=this.time+10+this.rand()*4.8;
+   this.lastEvent=type;this.nextEvent=this.time+10+this.rand()*4.8-this.heatLevel()*.7;
    const e=this.event={type,id:++this.eventId,age:0,life:p.life,side:this.rand()<.5?-1:1,passed:new Set(),start:p.z};
    if(type==='block'){
     let x=p.x<0?-1.26:1.26;
@@ -120,7 +122,7 @@ class Race{
   }
   if(e.age>=6||e.failed||e.passed.size>=2){
    const clear=!e.failed&&(e.type==='pass'?e.passed.size>=2:p.life>=e.life);
-   if(clear){this.eventWins++;this.style+=20;this.charge(15)}
+   if(clear){this.eventWins++;this.style+=20;this.charge(15);this.addHeat(.35)}
    this.event=null;this.signal(clear?'clear':'fail')
   }
  }
@@ -136,7 +138,8 @@ class Race{
   if(keys.dodge&&!this.dodgeHeld)this.evade();this.dodgeHeld=keys.dodge;
   const steer=(keys.right?1:0)-(keys.left?1:0),brake=!!keys.brake;
   const curve=this.bend(p.z),dirt=Math.abs(p.x)>5.04;
-  p.block=Math.max(0,p.block-dt);
+  p.block=Math.max(0,p.block-dt);p.surge=Math.max(0,(p.surge||0)-dt);
+  const ground=this.surface(dt),lastZ=p.z;p.grip=ground.grip;
   const canBoost=!!(keys.boost&&!brake&&!p.fall&&!p.block&&p.energy>0);
   if(canBoost&&!p.boost)this.signal('boost');
   p.boost=canBoost;
@@ -147,11 +150,11 @@ class Race{
   this.drafting=drafting;
   if(p.fall){p.v=Math.max(5,p.v-11*dt);p.vx*=Math.exp(-dt*5);p.lean*=.93}
   else{
-   let cap=brake?9:dirt?s.v*.57:s.v+(canBoost?14:0)+(drafting?1.45:0);
+   let cap=brake?9:dirt?s.v*.57:s.v*ground.cap+(canBoost?14:0)+(drafting?1.45:0)+(p.surge?8:0);
    if(p.v<cap)p.v=Math.min(cap,p.v+dt*(s.force*(1-.38*p.v/s.v)+(canBoost?9:0)));
    else p.v=Math.max(cap,p.v-dt*(brake?32:dirt?22:10));
    let drift=curve*p.v*p.v*(.103+Math.min(level,5)*.007)*this.mode.steer;
-   p.vx=mix(p.vx,steer*(4.6+Math.min(p.v/20,1)*2.5)-drift,1-Math.exp(-dt*(p.hurt>.21?3:12)));
+   p.vx=mix(p.vx,steer*(4.6+Math.min(p.v/20,1)*2.5)-drift,1-Math.exp(-dt*(p.hurt>.21?3:12*ground.grip)));
    p.lean=mix(p.lean,steer*.89+curve*92,1-Math.exp(-dt*8));
    if(this.tapBuffer&&!p.cd){this.hit(false);this.tapBuffer=0}else if(keys.hit)this.hit(this.attackHeld);
   }
@@ -161,11 +164,12 @@ class Race{
   if(this.time>3&&Math.abs(p.x)>5.37&&p.safe<=0&&p.v>26){
    let dir=-Math.sign(p.x);this.harm(8,dir);p.x+=dir*.48
   }
+  this.hazardStep(dt,lastZ);
   for(let o of this.cars){
    let last=o.z-p.z+p.v*dt;o.z+=o.v*dt;let dz=o.z-p.z;
    if(!o.passed&&last>0&&dz<=0){
     o.passed=true;let dx=Math.abs(o.x-p.x);
-    if(dx<2.03&&dx>1.14&&!p.safe&&!p.fall){this.dodges++;this.charge(13);this.signal('near')}
+    if(dx<2.03&&dx>1.14&&!p.safe&&!p.fall){this.dodges++;this.charge(13);this.addHeat(.2);this.signal('near')}
    }
    if(Math.abs(dz)<2.17&&Math.abs(o.x-p.x)<1.12&&!o.hits.has(8)){
     o.hits.add(8);this.harm(o.front?31:25,p.x>o.x?1:-1,true)
@@ -181,7 +185,7 @@ class Race{
    if(close){r.goal=clamp(p.x+(dx>0?1.26:-1.26),-4.2,4.2);r.brain=.25}
    if(r.brain<=0){
     r.brain=1.1+this.rng()*1.9;
-    r.goal=Math.abs(gap)<11&&this.rng()<this.mode.pressure?clamp(p.x+(dx>0?1.13:-1.13),-4.25,4.25):clamp(r.home+(this.rng()-.5)*4,-4.25,4.25);
+    r.goal=Math.abs(gap)<11&&this.rng()<this.mode.pressure+this.heatLevel()*.05?clamp(p.x+(dx>0?1.13:-1.13),-4.25,4.25):clamp(r.home+(this.rng()-.5)*4,-4.25,4.25);
    }
    let target=r.goal+Math.sin(this.time*1.52+r.phase)*.32;
    for(let car of this.cars){
@@ -193,6 +197,12 @@ class Race{
     if(Math.abs(d)<1.8&&Math.abs(car.x-r.x)<1.17&&!car.hits.has(r.id)){
      r.v*=.72;r.stun=.33;car.hits.add(r.id)
     }
+   }
+   // Đối thủ cũng phải tránh rào chắn và chọn nửa đường an toàn trước cổng.
+   for(let h of this.hazards){
+    const d=h.z-r.z;if(d>42)break;if(d<0)continue;
+    if(h.kind==='block'&&Math.abs(h.x-r.x)<1.7)target=h.x+(h.x>2?-1:h.x<-2?1:Math.sign(r.x-h.x)||1)*2.2;
+    if((h.kind==='laser'||h.kind==='fire')&&target*h.side>-.8)target=-h.side*(1.3+r.id%2*2.3)
    }
    for(let a of this.rivals)if(a!==r&&Math.abs(a.z-r.z)<3&&Math.abs(a.x-r.x)<1.07)target+=Math.sign(r.x-a.x||a.id-r.id)*1.7;
    let aim=clamp((target-r.x)*2.3,-3.85,3.85);
@@ -218,7 +228,7 @@ class Race{
    if(r.wind>0){
     r.wind=Math.max(0,r.wind-dt);
     if(!r.wind){
-     r.hit=.29;r.side=dx>0?-1:1;r.cd=2.6+this.rng()*1.5;
+     r.hit=.29;r.side=dx>0?-1:1;r.cd=(2.6+this.rng()*1.5)*(1-this.heatLevel()*.07);
      if(Math.abs(dx)<1.95&&Math.abs(gap)<2.8)this.harm(12+Math.min(level,6),r.side)
     }
    }else if(!r.cd&&!p.safe&&Math.abs(dx)<1.8&&Math.abs(gap)<2.8)r.wind=this.mode.attack*(r.boss&&(level===2||level===8)?.78:1);
@@ -240,3 +250,4 @@ class Race{
   }
  }
 }
+Object.assign(Race.prototype,hazardRules);

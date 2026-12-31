@@ -167,15 +167,16 @@ const net=(()=>{
   c.screen='race'+c.room.round;
   await preload;
   if(c!==session||c.room.status!=='race')return;
-  try{setupArt()}catch{close();toast('Thiếu hình ảnh. Vui lòng tải lại trang.');return}
-  resetKeys();hideOverlay();lobby.hidden=true;raceScreen.hidden=false;
+   resetKeys();hideOverlay();lobby.hidden=true;raceScreen.hidden=false;
   race=new Race(0,0,[0,0,0],signal,1,true,0);
-  race.online=true;race.spec.cap=100;race.event=null;race.rivals=[];race.zoom=0;
+  race.online=true;race.hazards=[];race.heat=0;alertBox.hidden=true;race.spec.cap=100;race.event=null;race.rivals=[];race.zoom=0;
   raceScreen.classList.add('online');$('#rankbox span').textContent='/'+c.room.players.length;
   $('#race [data-do=pause]').setAttribute('aria-label','Tuỳ chọn trận đua');
   hud.combo.hidden=hud.challenge.hidden=callout.hidden=true;
   count.hidden=true;view='countdown';stamp=performance.now();notice=shake=flash=0;countTick=0;
-  sizeGame();frameId=requestAnimationFrame(frame)
+  sizeGame();
+  try{setupArt()}catch{close();toast('Máy này không mở được đồ họa 3D.');return}
+  stamp=performance.now();frameId=requestAnimationFrame(frame)
  }
  function stopRide(){
   if(race?.online){

@@ -9,7 +9,7 @@ const dir = 'dist/pages';
 rmSync(dir,{recursive:true,force:true});
 mkdirSync(dir,{recursive:true});
 for (const [name, files] of Object.entries(manifest)) {
-  if (!/^[A-Za-z0-9_-]+\.[a-z]+$/.test(name)) throw Error('Invalid asset');
+  if (!/^[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(name)) throw Error('Invalid asset');
   writeFileSync(dir+'/'+name,Buffer.concat(files.map(p=>readFileSync(p))));
 }
 const modules=['shared/simulation/online-physics.js','server/rooms/state.js','server/rooms/sync.js','server/rooms/api.js'];

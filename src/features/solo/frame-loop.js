@@ -13,6 +13,7 @@ function loop(now){
    else callout.hidden=true
   }
  }
+ if(alertLeft>0){alertLeft-=dt;if(alertLeft<=0)alertBox.hidden=true}
  if(race.over)settle(race);else adaptResolution(dt);
  render(race,dt);drawHUD();engineSound(true);
  if(race.over){active=false;engineSound(false);resetKeys();results();return}

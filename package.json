@@ -1,6 +1,6 @@
 {
   "name": "bui-duong",
-  "version": "4.0.2",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node tests/build.test.mjs && node tests/solo.test.cjs && node tests/economy.test.cjs && node tests/multiplayer.test.mjs",
+    "test": "node scripts/build.mjs && node tests/build.test.mjs && node tests/solo.test.cjs && node tests/economy.test.cjs && node tests/hazards.test.cjs && node tests/balance.test.cjs && node tests/multiplayer.test.mjs",
     "dev": "node scripts/build.mjs && node scripts/dev.mjs",
     "build:pages": "node scripts/build-pages.mjs"
   }

@@ -1,4 +1,4 @@
-let hud={};for(let id of ['rank','speed','remaining','hp','boost','progress','gap','challenge','combo'])hud[id]=$('#'+id);
+let hud={};for(let id of ['rank','speed','remaining','hp','boost','progress','gap','challenge','combo','heat'])hud[id]=$('#'+id);
 function textSet(n,s){if(n.textContent!==s)n.textContent=s}
 function drawHUD(){
  const r=race,p=r.p;
@@ -7,6 +7,7 @@ function drawHUD(){
  const threat=r.rivals.some(o=>o.wind>0&&!o.done&&Math.abs(o.z-p.z)<4);
  controls[4].classList.toggle('ready',!!r.target());controls[4].classList.toggle('counter',p.counter>0);
  controls[5].classList.toggle('ready',threat&&!p.evadeCD);controls[5].classList.toggle('empty',!!p.evadeCD);
+ const heat=r.online?0:r.heatLevel();if(hud.heat.dataset.level!==String(heat)){hud.heat.dataset.level=heat;for(let i=0;i<5;i++)hud.heat.lastElementChild.children[i].className=i<heat?'on':''}
  const gap=Math.round(r.boss.z-p.z);
  textSet(hud.gap,leaders[r.level][0]+' · '+(r.boss.done?'Đã về đích':r.boss.fall?'Đang ngã':Math.abs(gap)<3?'Sát bên':(gap>0?'Trước ':'Sau ')+Math.abs(gap)+' m'));
  const e=r.event;

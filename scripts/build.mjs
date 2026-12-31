@@ -5,12 +5,12 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
 const manifest = JSON.parse(read('scripts/bundles.json', 'utf8'));
-const types = {js:'text/javascript; charset=utf-8',css:'text/css',html:'text/html; charset=utf-8',webp:'image/webp',txt:'text/plain',ttf:'font/ttf'};
+const types = {js:'text/javascript; charset=utf-8',css:'text/css',html:'text/html; charset=utf-8',webp:'image/webp',txt:'text/plain',ttf:'font/ttf',woff2:'font/woff2',png:'image/png'};
 const assets = {};
 // Keep the V4 URL and script order stable. These are build inputs, never raw server files.
 for (const [name, files] of Object.entries(manifest)) {
   const mime = types[extname(name).slice(1)];
-  if (!mime || !/^[A-Za-z0-9_-]+\.[a-z]+$/.test(name)) throw Error('Invalid public asset: '+name);
+  if (!mime || !/^[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(name)) throw Error('Invalid public asset: '+name);
   for (const file of files) {
     const absolute = resolve(file);
     if (!absolute.startsWith(resolve('src')+'/') && !absolute.startsWith(resolve('shared')+'/')) throw Error('Invalid browser source: '+file);

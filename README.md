@@ -1,7 +1,7 @@
-# Bụi Đường · V4
+# Bụi Đường · V5 Neon
 Mobile-first Vietnamese arcade motorcycle racer with solo and 2–4 player online rooms.
 
-This foundation refactor retains the V4 runtime. No dependencies to install for web development. Node.js 24+ is required.
+V5 replaces the 2D sprite renderer with a real-time 3D one (three.js, vendored) and gives each track its own hazard. Save data, wallet, room API and online physics are unchanged from V4. No dependencies to install for web development. Node.js 24+ is required.
 
 ```sh
 npm test
@@ -14,7 +14,8 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 
 | Location | Responsibility |
 |---|---|
-| src/game/ | Solo simulation, rendering, runtime state |
+| src/game/ | Solo simulation, hazards and heat (hazards.js), runtime state |
+| src/game/render/ | 3D renderer: core (quality, post), mesh, models, themes, signs, props, world, fx, view |
 | src/content/ | Tracks, difficulty, bike and kit catalog |
 | src/features/solo/ | Track selection, race lifecycle, results |
 | src/features/garage/ | Garage and upgrade presentation |
@@ -30,6 +31,18 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 | tests/ | Build contracts, solo, economy and room regression |
 | release/ | Release and mobile readiness |
 | docs/ | Architecture and development guide |
+
+## Độ khó riêng
+
+- **Luật đường**: `src/content/hazards.js` khai báo bẫy của từng chặng (loại, khoảng cách, gió, sét). Luật chạy ở `src/game/hazards.js`.
+- **Truy nã 0–5**: tăng khi đánh, lách sát, giữ nitro; mỗi mức mới cộng xu, đổi lại đối thủ hung hơn, từ mức 3 có drone.
+- **Quá tải**: chế độ thứ tư trong `src/content/tracks.js`, mở khi về top 3 mức Khó của chính chặng đó.
+- Chỉnh số xong chạy `VERBOSE=1 RUNS=20 node tests/balance.test.cjs` để xem bot thắng bao nhiêu phần trăm ở từng chặng.
+
+## Đồ họa
+
+Ba mức chất lượng tự chọn theo máy và tự hạ khi dưới 38 FPS. Ép mức bằng `?q=0`, `?q=1`, `?q=2`. Cần WebGL2.
+Đổi cảnh hoặc màu thì chụp lại ảnh chặng bằng `scripts/capture-thumbs.cjs`. File three.js rút gọn được tạo từ `src/game/render/vendor/three-entry.js` bằng esbuild (`--format=iife --global-name=THREE --minify`).
 
 Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.
 

@@ -15,7 +15,7 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
    assert(ready,'Expected Cloudflare commit did not become live');
    console.log('Verified production commit:',process.env.EXPECTED_COMMIT);
   }else for(let n=0;n<50;n++){try{if((await fetch(url)).ok)break}catch{}await delay(200)}
-  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   const names=['Linh QA','Binh QA','An QA','Minh QA'];
   const pages=[],contexts=[],errors=[];
   const sizes=[{width:390,height:844},{width:360,height:800},{width:844,height:390},{width:412,height:915}];

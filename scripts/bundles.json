@@ -2,8 +2,22 @@
   "art.js": [
     "src/ui/art.js"
   ],
+  "three.js": [
+    "src/game/render/vendor/three.js"
+  ],
+  "THREE-LICENSE.txt": [
+    "src/game/render/vendor/THREE-LICENSE.txt"
+  ],
   "render.js": [
-    "src/game/renderer.js"
+    "src/game/render/core.js",
+    "src/game/render/mesh.js",
+    "src/game/render/models.js",
+    "src/game/render/themes.js",
+    "src/game/render/signs.js",
+    "src/game/render/props.js",
+    "src/game/render/world.js",
+    "src/game/render/fx.js",
+    "src/game/render/view.js"
   ],
   "multiplayer.js": [
     "src/features/online/multiplayer.js"
@@ -15,7 +29,8 @@
     "src/features/online/vendor/qr.js"
   ],
   "style.css": [
-    "src/ui/style.css"
+    "src/ui/style.css",
+    "src/ui/neon.css"
   ],
   "index.html": [
     "src/index.html"
@@ -29,29 +44,35 @@
   "barlow.ttf": [
     "src/assets/fonts/barlow.ttf"
   ],
-  "cover.webp": [
-    "src/assets/menu/cover.webp"
+  "chakra-latin-500.woff2": [
+    "src/assets/fonts/chakra-latin-500.woff2"
   ],
-  "pocket.webp": [
-    "src/assets/menu/pocket.webp"
+  "chakra-latin-700.woff2": [
+    "src/assets/fonts/chakra-latin-700.woff2"
   ],
-  "garage.webp": [
-    "src/assets/bikes/garage.webp"
+  "chakra-latin-700i.woff2": [
+    "src/assets/fonts/chakra-latin-700i.woff2"
   ],
-  "rider.webp": [
-    "src/assets/bikes/rider.webp"
+  "chakra-vietnamese-500.woff2": [
+    "src/assets/fonts/chakra-vietnamese-500.woff2"
   ],
-  "enemy.webp": [
-    "src/assets/bikes/enemy.webp"
+  "chakra-vietnamese-700.woff2": [
+    "src/assets/fonts/chakra-vietnamese-700.woff2"
+  ],
+  "chakra-vietnamese-700i.woff2": [
+    "src/assets/fonts/chakra-vietnamese-700i.woff2"
+  ],
+  "Chakra-OFL.txt": [
+    "src/assets/fonts/Chakra-OFL.txt"
+  ],
+  "thumbs.webp": [
+    "src/assets/tracks/thumbs.webp"
+  ],
+  "icon.png": [
+    "src/assets/menu/icon.png"
   ],
   "faces.webp": [
     "src/assets/tracks/faces.webp"
-  ],
-  "routes.webp": [
-    "src/assets/tracks/routes.webp"
-  ],
-  "sky.webp": [
-    "src/assets/tracks/sky.webp"
   ],
   "app.js": [
     "src/features/progression/save.js",
@@ -74,8 +95,10 @@
     "src/content/tracks.js",
     "src/content/bikes.js",
     "src/game/math-and-stats.js",
+    "src/content/hazards.js",
     "src/content/rewards-and-kits.js",
     "src/game/race-rules.js",
+    "src/game/hazards.js",
     "src/game/solo-race.js"
   ]
 }

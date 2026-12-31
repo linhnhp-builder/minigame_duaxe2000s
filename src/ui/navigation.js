@@ -20,6 +20,8 @@ function help(){
   how('shield','Né và phản công','Khi có dấu đỏ, chạm Né (E) rồi đánh trong 1,2 giây. Phản công trúng nạp 30 nitro. Vẫn phải lái tránh ô tô.')+
   how('flag','Đấu thủ lĩnh','Về trước xe có vương miện trong Đua giải để nhận bộ đèn. Đổi bộ đèn trong Gara.')+
   how('bolt','Tăng tốc','Giữ nút sét hoặc Shift. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.')+
+  how('laser','Luật đường','Mỗi chặng có bẫy riêng: nước, laser, sét, lửa, drone, đá. Dải xanh lá trên đường là bàn tăng tốc.')+
+  how('heat','Truy nã','Đánh, lách sát và giữ nitro làm tăng mức truy nã. Mức cao được thưởng thêm xu nhưng đối thủ hung hơn và drone kéo tới.')+
   how('cup','Mở chặng','Đua giải có xu khi về đích và mở chặng nếu vào top 3. Đua thử có xu cho top 3. Đổi xu trong gara.')+
   btn('start','Vào đua','play'),{wide:true})
 }

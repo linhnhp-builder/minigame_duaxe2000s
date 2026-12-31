@@ -6,8 +6,7 @@ function previews(){
  preload.then(()=>{for(let c of canvases){
   if(!c.isConnected)continue;
   let g=c.getContext('2d'),i=Number(c.dataset.view);
-  if(i<5)g.drawImage(pictures.sky,0,0,680,220);
-  else g.drawImage(pictures.routes,0,sceneY[i-5]+2,1024,302,0,0,680,220);
+  const im=pictures.thumbs;if(im?.width)g.drawImage(im,(i%2)*680,Math.floor(i/2)*220,680,220,0,0,680,220);
  }})
 }
 function tracks(page=Math.floor(selected/5)){
@@ -20,6 +19,11 @@ function tracks(page=Math.floor(selected/5)){
  dialog('tracks','Chặng đua','<div class="switcher">'+tabs+'</div><div class="list">'+rows+'</div><small>Chạm để chọn chặng. Về top 3 trong giải để mở chặng kế tiếp.</small>',{wide:true});
  previews()
 }
+function lawCard(i){
+ const l=roadLaws[i];
+ return '<div class="lawCard">'+ic(l.icon)+'<div><b>'+l.name+'</b><small>'+l.tip+'</small></div><span class="danger" aria-label="Nguy hiểm '+l.danger+' trên 5">'+[1,2,3,4,5].map(n=>'<s class="'+(n<=l.danger?'on':'')+'"></s>').join('')+'</span></div>'
+}
+const modeOpen=(level,j)=>j<3||data.records[level]?.byMode?.[2]?.rank<=3;
 function face(i){return '<span class="face" style="background-position:'+((i%5)*25)+'% '+(i<5?0:100)+'%"></span>'}
 function leaderCard(i,trial){
  const [name,tactic,prize,color]=leaders[i];
@@ -30,8 +34,8 @@ function pickMode(level){
  const trial=!isOpen(level),rec=data.records[level],history=rec?.byMode||[null,rec,null];
  const rows=modes.map((m,j)=>{
   let best=history[j];
-  return '<button data-do="mode'+j+'" class="mode m'+j+'"><span class="stripes"><s></s><s></s><s></s></span><span class="modeCopy"><b>'+m.name+'</b><small>'+m.desc+'</small>'+(best?'<small class="record">Kỷ lục · '+timeFmt(best.time)+'</small>':'')+'</span>'+(trial?'<span class="payout trialPay"><small>Hạng 1</small><b>'+ic('coin')+cashFmt(rewardFor({done:true,trial:true,rank:1,mode:m}))+'</b></span>':'<span class="payout">'+ic('coin')+'×'+m.prize.toLocaleString('vi-VN',{minimumFractionDigits:1})+'</span>')+'</button>'
+  return '<button data-do="mode'+j+'" class="mode m'+j+(modeOpen(level,j)?'':' shut')+'" '+(modeOpen(level,j)?'':'disabled')+'><span class="stripes"><s></s><s></s><s></s><s></s></span><span class="modeCopy"><b>'+m.name+'</b><small>'+(modeOpen(level,j)?m.desc:'Về top 3 mức Khó ở chặng này để mở')+'</small>'+(best?'<small class="record">Kỷ lục · '+timeFmt(best.time)+'</small>':'')+'</span>'+(trial?'<span class="payout trialPay"><small>Hạng 1</small><b>'+ic('coin')+cashFmt(rewardFor({done:true,trial:true,rank:1,mode:m}))+'</b></span>':'<span class="payout">'+ic('coin')+'×'+m.prize.toLocaleString('vi-VN',{minimumFractionDigits:1})+'</span>')+'</button>'
  }).join('');
- dialog('difficulty','Chọn độ khó','<button class="routeBanner" data-do="routes">'+stageArt(level)+'<span><b>'+stages[level].name+'</b><small>'+(trial?'Đua thử':'Chặng '+routeNumber(level))+' · '+km(level)+'</small></span><em>Đổi chặng</em></button>'+leaderCard(level,trial)+'<div class="options">'+rows+'</div><small>'+(trial?'Đua thử có xu cho top 3, không ghi kỷ lục. Về top 3 chặng '+routeNumber(level-1)+' để mở khóa.':'Chạm liên tiếp để đấm, đá. Thấy dấu đỏ, chạm Né rồi đánh để phản công.')+'</small>',{wide:true});
+ dialog('difficulty','Chọn độ khó','<button class="routeBanner" data-do="routes">'+stageArt(level)+'<span><b>'+stages[level].name+'</b><small>'+(trial?'Đua thử':'Chặng '+routeNumber(level))+' · '+km(level)+'</small></span><em>Đổi chặng</em></button>'+lawCard(level)+leaderCard(level,trial)+'<div class="options">'+rows+'</div><small>'+(trial?'Đua thử có xu cho top 3, không ghi kỷ lục. Về top 3 chặng '+routeNumber(level-1)+' để mở khóa.':'Chạm liên tiếp để đấm, đá. Thấy dấu đỏ, chạm Né rồi đánh để phản công.')+'</small>',{wide:true});
  previews()
 }

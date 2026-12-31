@@ -19,7 +19,7 @@ async function call(i,action,options={},status=200){
  assert(!body.includes('secrets')&&!body.includes(token(0)));
  return JSON.parse(body)
 }
-for(const f of ['/','/physics.js','/multiplayer.js','/qr.js','/rider.webp','/pocket.webp','/style.css']){
+for(const f of ['/','/physics.js','/multiplayer.js','/qr.js','/three.js','/render.js','/thumbs.webp','/icon.png','/style.css']){
  const res=await worker.fetch(new Request(url+f));assert.equal(res.status,200);assert((await res.arrayBuffer()).byteLength>500)
 }
 await call(0,'create');
