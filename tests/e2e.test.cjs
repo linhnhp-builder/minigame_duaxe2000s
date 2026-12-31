@@ -66,9 +66,9 @@ const results=[];
    for(const t of s){const layers=t==='none'?[]:t.split(/,(?![^(]*\))/);assert(layers.length<=1,'nhiều lớp bóng: '+t);assert(/^none|rgba?\(0, 0, 0/.test(t),'bóng có màu: '+t)}
   });
   await go('start');await go('mode0');await page.waitForFunction(()=>view==='countdown'||view==='racing',null,{timeout:60000});
-  await check('Không còn nút trên màn hình, có hướng dẫn lái',async()=>{
-   assert.equal(await page.locator('#race button:visible').count(),1);
-   const t=await page.evaluate(()=>dragHint.hidden?'':dragHint.textContent);assert(t.includes(d.touch?'Kéo ngón tay':'để lái'),'hướng dẫn: '+t);return t.trim().slice(0,40)
+  await check('Chỉ có nút Phóng và tạm dừng, có hướng dẫn lái',async()=>{
+   assert.equal(await page.locator('#race button:visible').count(),2);const q=await page.locator('#dash').boundingBox();assert(q.width>=80&&q.height>=80&&q.x+q.width<=d.w&&q.y+q.height<=d.h,'nút Phóng sai chỗ '+JSON.stringify(q));
+   const t=await page.evaluate(()=>dragHint.hidden?'':dragHint.textContent);assert(t.includes(d.touch?'Kéo một ngón':'để lái'),'hướng dẫn: '+t);return t.trim().slice(0,40)
   });
   await page.waitForFunction(()=>view==='racing'&&race.p.v>12,null,{timeout:60000});
   await check('Lái: xe đi theo '+(d.touch?'ngón tay':'chuột và phím ← →'),async()=>{
@@ -88,14 +88,25 @@ const results=[];
    const r=await page.evaluate(()=>{const f=dx=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);const o=r.rivals[0];r.p.v=o.v=40;r.p.energy=0;o.z=.2;o.x=1.2;o.goal=o.home=1.2;o.brain=9;o.wind=1/60;r.p.x=1.2-dx;r.step(1/60,{});return [r.evades,Math.round(r.p.energy),r.p.life]};return [f(2.6),f(1.2)]});
    assert.equal(r[0][0],1);assert(r[0][1]>=18);assert.equal(r[0][2],100);assert(r[1][2]<100);return '+'+r[0][1]+' nitro'
   });
-  if(d.touch)await check('Tự đánh khi áp sát, tự bật nitro khi đầy bình',async()=>{
-   const r=await page.evaluate(()=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);r.p.v=40;r.p.energy=100;const o=r.rivals[0];o.z=1;o.x=1.3;o.v=40;r.aim=0;let b=0;for(let i=0;i<40;i++){r.step(1/60,touchAssist(r,{}));b+=r.p.boost}return [r.hits,b]});assert(r[0]>0,'không tự đánh');assert(r[1]>0,'không tự bật nitro');return r[0]+' đòn'
+  await check('Giữ nút Phóng: vượt hẳn tốc độ thường, vẫn lái được, thả ra thì thôi',async()=>{
+   await page.evaluate(()=>{race.p.life=100;race.p.fall=0;race.p.energy=race.spec.cap;race.p.block=0;race.cars=[];race.hazards=[];race.nextEvent=1e9;race.rivals.forEach((r,i)=>r.z=race.p.z+300+i*9)});
+   const b=await page.locator('#dash').boundingBox(),at={x:b.x+b.width/2,y:b.y+b.height/2};let up;
+   if(d.touch&&engine==='chromium'){const c=await ctx.newCDPSession(page),s=(type,p)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:p}),f={x:d.w*.4,y:d.h*.6,id:2},h={...at,id:1};await s('touchStart',[h]);await s('touchStart',[h,f]);const a=await page.evaluate(()=>race.aim);await s('touchMove',[h,{...f,x:f.x-d.w*.2}]);assert(await page.evaluate(a=>race.aim<a-.5,a),'giữ nút thì không lái được');up=async()=>{await s('touchEnd',[]);await c.detach()}}
+   else{await page.mouse.move(at.x,at.y);await page.mouse.down();up=()=>page.mouse.up()}
+   await page.waitForFunction(()=>race.p.boost&&race.p.v>race.spec.v+12,null,{timeout:40000});const v=await page.evaluate(()=>race.p.v*3.6);await up();await page.waitForFunction(()=>!race.p.boost,null,{timeout:20000});return Math.round(v)+' km/h'
+  });
+  await check('Đấm đá có nhịp: chạm mới tính, ở xa thì đá, có người lái đủ khớp',async()=>{
+   const r=await page.evaluate(()=>{const f=dx=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);const o=r.rivals[0];r.p.v=o.v=40;r.p.x=-.6;o.z=.2;o.x=r.p.x+dx;o.goal=o.home=o.x;o.brain=9;o.cd=9;r.hit();const now=r.hits;for(let i=0;i<14;i++)r.step(1/60,{});return [now,r.hits,r.p.kick]};return [f(1.3),f(2.1),R3.packReady.has('common'),!!R3.models.common?.rider.attributes.skinIndex]});
+   assert.deepEqual(r,[[0,1,false],[0,1,true],true,true])
+  });
+  if(d.touch)await check('Tự đánh khi áp sát, không tự phóng thay người chơi',async()=>{
+   const r=await page.evaluate(()=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);r.p.v=40;r.p.energy=100;const o=r.rivals[0];o.z=1;o.x=1.3;o.v=40;r.aim=0;let b=0;for(let i=0;i<40;i++){r.step(1/60,touchAssist(r,{}));b+=r.p.boost}return [r.hits,b]});assert(r[0]>0,'không tự đánh');assert.equal(r[1],0,'tự phóng');return r[0]+' đòn'
   });
   await check('HUD: các ô không đè nhau, không ra ngoài màn',async()=>{
    const r=await page.evaluate(async()=>{
     active=false;cancelAnimationFrame(frameId);const show=(s,t)=>{const e=document.querySelector(s);e.hidden=false;if(t)e.textContent=t};
     dragHint.hidden=true;count.hidden=true;show('#challenge','Bị áp sát · Lách ra · 6s');showAlert('drone','Đang bị nhắm · Đổi làn',9,'bad');show('#callout','Hoàn thành! +15 nitro');show('#combo','Combo ×8');hud.gap.textContent='Linh Thông · Trước 128 m';await new Promise(r=>setTimeout(r,350));
-    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#challenge','#alert','#callout','#combo','#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
+    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#challenge','#alert','#callout','#combo','#dash','#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
     for(const a of b)if(a[1]<-1||a[3]>innerWidth+1||a[2]<-1||a[4]>innerHeight+1)bad.push(a[0]+' ra ngoài');
     for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const A=b[i],B=b[j];if(Math.min(A[3],B[3])-Math.max(A[1],B[1])>2&&Math.min(A[4],B[4])-Math.max(A[2],B[2])>2)bad.push(A[0]+' đè '+B[0])}return bad});
    await shot('hud');assert(!r.length,r.join(', '))
@@ -107,7 +118,7 @@ const results=[];
     for(let l=0;l<10;l++){await startRace(l,0);active=false;cancelAnimationFrame(frameId);race.p.z=420;race.rivals.forEach((r,i)=>r.z=425+i*6);R3.soft=false;sizeGame();const full=world.width/innerWidth;R3.soft=soft;sizeGame();render(race,.016);R3.soft=false;render(race,.016);R3.soft=soft;g.drawImage(world,0,0,48,48);const p=g.getImageData(0,0,48,48).data;let s=0,q=0;for(let i=0;i<p.length;i+=4){const v=p[i]+p[i+1]+p[i+2];s+=v;q+=v*v}const n=p.length/4;rows.push([full,Math.sqrt(q/n-(s/n)**2)])}
     count.hidden=true;return rows});
    const want=Math.min(d.touch?2.25:2,Math.max(1.5,d.dpr));for(const [i,[full,sd]] of r.entries()){assert(full>=Math.min(want,Math.sqrt(4200000/(d.w*d.h)))-.05,'chặng '+(i+1)+' chỉ vẽ '+full.toFixed(2)+'x');assert(sd>25,'chặng '+(i+1)+' hình trống '+sd)}
-   assert.deepEqual(errors,[]);return 'vẽ '+r[0][0].toFixed(2)+'x'
+   assert.deepEqual(await page.evaluate(()=>[...Array(10).keys()].filter(i=>!R3.packReady.has('world-'+i))),[],'thiếu model');assert.deepEqual(errors,[]);return 'vẽ '+r[0][0].toFixed(2)+'x'
   });
   await check('Tạm dừng rồi chơi tiếp',async()=>{
    await page.reload();await page.waitForFunction(()=>document.body.classList.contains('live'),null,{timeout:60000});await go('start');await go('mode0');await page.waitForFunction(()=>view==='racing',null,{timeout:60000});await go('pause');const t=await page.evaluate(()=>race.time);await delay(500);assert.equal(await page.evaluate(()=>race.time),t);await go('resume');await page.waitForFunction(t=>race.time>t+.3,t)

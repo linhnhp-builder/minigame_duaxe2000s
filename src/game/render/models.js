@@ -55,7 +55,7 @@
   if(style===2)for(const s of [-1,1])M.panel([[-.50,.50],[-.10,.70],[.34,.66],[.10,.52]],.05,paint,{bevel:.012,at:xf(s*.27,0,0,0,0,s*-.2)}).tube([[s*.3,.52,-.44],[s*.31,.68,.32]],[.008,.008],neon(3.4),5);
   return M.build()
  };
- // Người lái: chi tách rời để đấm / đá mà không cần skeleton.
+ // Người lái dự phòng khi gói Blender chưa tải được. Bản chính nằm ở rider.js.
  const suit={c:'#ffffff',r:.55,m:.12,t:1},cloth={c:'#12141d',r:.78},pad={c:'#242938',r:.38,m:.45};
  const arm=(M,s,A,B,C)=>{
   M.tube([A,[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],B],[[.078,.085],[.072,.076],[.056,.058]],suit,12);
@@ -72,7 +72,7 @@
   M.tube([[H[0]+s*.095,H[1],H[2]],[(H[0]+K[0])/2+s*.092,(H[1]+K[1])/2,(H[2]+K[2])/2],[K[0]+s*.068,K[1],K[2]]],[.008,.01,.008],neon(1.8),5)
  };
  R3.riderGeo=()=>{
-  const out={},one=f=>{const M=new Mesher();f(M);return M.build()};
+  const one=f=>{const M=new Mesher();f(M);return M.build()};
   const S=s=>[s*.225,1.40,-.12],hip=s=>[s*.12,.98,.34];
   const core=M=>{
    M.tube([[0,.95,.44],[0,1.02,.33],[0,1.18,.17],[0,1.34,.0],[0,1.43,-.12],[0,1.47,-.2]],[[.14,.10],[.175,.13],[.175,.135],[.225,.145],[.20,.11],[.075,.075]],suit,18);
@@ -87,13 +87,7 @@
    M.box(.13,.014,.012,0,1.515,-.118,red(3),.3)
   };
   const L=s=>M=>leg(M,s,hip(s),[s*.265,.80,-.12],[s*.215,.42,.24]),A=s=>M=>arm(M,s,S(s),[s*.385,1.20,-.24],[s*.345,1.055,-.42]);
-  out.full=one(M=>{core(M);for(const s of [-1,1]){L(s)(M);A(s)(M)}});
-  out.core=one(core);out.armL=one(A(-1));out.armR=one(A(1));out.legL=one(L(-1));out.legR=one(L(1));
-  for(const s of [-1,1]){
-   out['punch'+(s<0?'L':'R')]=one(M=>{arm(M,s,S(s),[s*.60,1.40,-.16],[s*.98,1.42,-.20]);M.ball(.075,s*1.02,1.42,-.20,neon(2.6),1.1,.9,.9,10)});
-   out['kick'+(s<0?'L':'R')]=one(M=>{leg(M,s,hip(s),[s*.52,1.02,.16],[s*1.02,.98,.10]);M.ball(.07,s*1.08,.96,.04,neon(2.6),1,1.2,1.4,10)})
-  }
-  return out
+  return one(M=>{core(M);for(const s of [-1,1]){L(s)(M);A(s)(M)}})
  };
  // Ô tô: 0 sedan nêm, 1 bán tải bọc giáp, 2 van giao hàng, 3 tuần tra
  R3.carGeo=kind=>{

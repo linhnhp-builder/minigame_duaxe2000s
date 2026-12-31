@@ -32,15 +32,19 @@ const RoadNet=(()=>{
     for(const key of ['cd','hit','safe','hurt','evade','evadeCD','fall','block'])if(p[key])p[key]=Math.max(0,p[key]-dt);
     if(p.fall){p.vx*=.9;p.z+=p.v*dt;continue}
     if(k&32&&!p.evadeCD){p.evade=.42;p.evadeCD=1.6}
-    if(k&16&&!p.cd&&!p.wind){p.wind=.24;p.cd=.84}
+    if(k&16&&!p.cd&&!p.wind){
+     p.wind=.2;p.cd=.84;p.kick=!p.kick;
+     const near=s.players.filter(q=>q!==p&&!q.out&&!q.done&&Math.abs(q.z-p.z)<5).sort((a,b)=>Math.abs(a.z-p.z)-Math.abs(b.z-p.z)||a.id-b.id)[0];
+     if(near)p.side=near.x<p.x?-1:1
+    }
     const steer=Number(!!(k&2))-Number(!!(k&1)),brake=k&4,dirt=Math.abs(p.x)>5.04,z=p.z;
     const bend=.0039*Math.min(1,z/110)*(.67*Math.sin(z/88)+.47*Math.sin(z/52.6)+.27*Math.cos(z/128));
     const draft=s.players.some(q=>!q.out&&!q.done&&q.z>z+2&&q.z<z+16&&Math.abs(p.x-q.x)<1);
-    p.boost=!!(k&8&&!brake&&!p.block&&p.energy>0);
-    p.energy=bound(p.energy+(p.boost?-25:draft?11:2.65)*dt,0,100);
+    const rush=!!(k&8&&!brake&&!p.block&&p.energy>0);if(rush&&!p.boost)p.v+=dash.kick;p.boost=rush;
+    p.energy=bound(p.energy+(p.boost?-dash.drain:draft?dash.draft:dash.regen)*dt,0,100);
     if(!p.energy)p.block=1.7;
-    const cap=brake?9:dirt?24:43+(p.boost?14:0)+(draft?1.45:0);
-    p.v+=bound(cap-p.v,-dt*(brake?32:dirt?22:10),dt*(15-.115*p.v+(p.boost?9:0)));
+    const cap=brake?9:dirt?24:43+(p.boost?dash.push:0)+(draft?1.45:0);
+    p.v+=bound(cap-p.v,-dt*(brake?32:dirt?22:10),dt*(15-.115*p.v+(p.boost?dash.force:0)));
     // Bit 6: lái cảm ứng, bit 7-12 là vị trí ngang ngón tay chỉ tới.
     const drag=k&64&&!steer,slide=drag?bound((((k>>7)&63)/63*9.6-4.8-p.x)*6,-7.4,7.4):steer*6.65-bend*p.v*p.v*.10;
     p.vx+=(slide-p.vx)*(p.hurt>.21?.05:.18);
@@ -55,7 +59,7 @@ const RoadNet=(()=>{
    for(const p of s.players)if(!p.out&&!p.done&&p.wind>0&&(p.wind=Math.max(0,p.wind-dt))===0){
     const q=s.players.filter(q=>p!==q&&!q.out&&!q.done&&!q.safe&&!q.evade&&Math.abs(q.x-p.x)<2.5&&q.z-p.z<4.5&&q.z-p.z>-2.25)
      .sort((a,b)=>Math.abs(a.z-p.z)-Math.abs(b.z-p.z))[0];
-    p.hit=.31;p.kick=!p.kick;
+    p.hit=p.kick?moves.kick.back:moves.punch.back;
     if(q){p.side=q.x<p.x?-1:1;harm(q,p.side,false);p.hits++;p.energy=Math.min(100,p.energy+18)}
    }
    if(s.tick>=s.stop||s.players.every(p=>p.done||p.out)){

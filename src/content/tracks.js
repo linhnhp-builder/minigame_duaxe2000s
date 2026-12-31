@@ -12,8 +12,8 @@ const stages=[
  {name:'Đèo Mã Pí Lèng',len:4200,pace:55.2,density:138,div:1.65}
 ];
 const modes=[
- {name:'Dễ',traffic:1.33,speed:.931,damage:.63,steer:.78,attack:.90,pressure:.43,prize:.8,hazard:.62,heat:0,desc:'Ít ô tô, đối thủ chậm, xe bền hơn'},
- {name:'Vừa',traffic:1,speed:1,damage:1,steer:1,attack:.63,pressure:.72,prize:1,hazard:1,heat:0,desc:'Tốc độ và va chạm tiêu chuẩn'},
- {name:'Khó',traffic:.79,speed:1.054,damage:1.28,steer:1.13,attack:.42,pressure:.91,prize:1.4,hazard:1.3,heat:0,desc:'Đông xe, đối thủ nhanh và hay ra đòn'},
- {name:'Quá tải',traffic:.7,speed:1.075,damage:1.42,steer:1.18,attack:.36,pressure:.97,prize:2,hazard:1.6,heat:2,desc:'Truy nã mức 2 từ vạch xuất phát, bẫy dày gấp rưỡi'}
+ {name:'Dễ',chase:1,dash:16,traffic:1.33,speed:.931,damage:.63,steer:.78,attack:.90,pressure:.43,prize:.8,hazard:.62,heat:0,desc:'Ít ô tô, đối thủ chậm, xe bền hơn'},
+ {name:'Vừa',chase:1.075,dash:11,traffic:1,speed:1,damage:1,steer:1,attack:.63,pressure:.72,prize:1,hazard:1,heat:0,desc:'Tốc độ và va chạm tiêu chuẩn'},
+ {name:'Khó',chase:1.13,dash:8,traffic:.79,speed:1.054,damage:1.28,steer:1.13,attack:.42,pressure:.91,prize:1.4,hazard:1.3,heat:0,desc:'Đông xe, đối thủ nhanh và hay ra đòn'},
+ {name:'Quá tải',chase:1.13,dash:7,traffic:.7,speed:1.075,damage:1.42,steer:1.18,attack:.36,pressure:.97,prize:2,hazard:1.6,heat:2,desc:'Truy nã mức 2 từ vạch xuất phát, bẫy dày gấp rưỡi'}
 ];

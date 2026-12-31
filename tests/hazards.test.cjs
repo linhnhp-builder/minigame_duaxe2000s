@@ -32,8 +32,7 @@ r=fresh(0,3);assert.equal(r.heatLevel(),2);r.addHeat(-9);assert.equal(r.heatLeve
 r=fresh(9);r.aim=3;run(r,1.2);assert(Math.abs(r.p.x-3)<.35,'tới vị trí ngón tay '+r.p.x);r.p.v=50;run(r,4);assert(Math.abs(r.p.x-3)<.6,'giữ làn trong cua '+r.p.x);
 r=fresh(2);r.aim=0;r.wind={age:0,dir:1,push:3};run(r,3.2);assert(r.aim>1&&r.p.x>.8,'phải kéo ngược gió');
 r=fresh();r.aim=3;run(r,.5,{left:true});assert(r.p.x<-.5);
-// Trợ lái cảm ứng: tự đánh khi áp sát, chỉ bật nitro khi đầy bình và đường trống
-r=fresh();r.p.energy=100;assert(touchAssist(r,{}).boost);r.p.energy=2;assert(!touchAssist(r,{}).boost);
-r=fresh();r.p.energy=100;r.cars=[{x:0,z:r.p.z+30,v:14}];assert(!touchAssist(r,{}).boost);
+// Trợ lái cảm ứng: tự đánh khi áp sát, chỉ phóng khi người chơi giữ nút
+r=fresh();r.p.energy=100;assert(!touchAssist(r,{}).boost);assert(touchAssist(r,{boost:true}).boost);
 r=fresh();assert(!touchAssist(r,{}).hit);Object.assign(r.rivals[0],{x:1.3,z:r.p.z+1});assert(touchAssist(r,{}).hit);
 console.log('PASS hazards: 10 luật, 200 bố cục có khoảng thở, 5 loại bẫy, sét, gió, truy nã');

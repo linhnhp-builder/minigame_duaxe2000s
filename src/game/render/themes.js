@@ -1,15 +1,38 @@
-// Bảng màu và cảnh quan từng chặng. a/b là hai màu neon chủ đạo, sun = [phương vị, độ cao, bán kính, màu, sọc].
+// Mỗi chặng là một nơi và một thời khắc riêng.
+// a/b: hai màu neon · sun: [phương vị, độ cao, bán kính, màu, sọc] · sky/gnd: ánh sáng trời và hắt từ đất (giữ màu thật của vật)
+// key: [phương vị, độ cao, màu, cường độ] nguồn sáng chính · road: màu mặt đường · dust: bụi phủ [màu, mức] · neon: độ mạnh đèn viền đường
+// rail/lamp: lan can và cột đèn · land: kiểu đất (xem landFS) · low: cao độ mặt nước hoặc đất nền
 R3.themes=[
- {zen:'#0a0a2c',mid:'#5a1a6e',hor:'#ff5f8f',fog:'#5b2452',fogD:.0044,a:'#24e8ff',b:'#ff3d9a',sun:[.16,.10,.15,'#ffb347',1],ridge:'coast',base:'water',land:'#2a2030',land2:'#4a2f45',wet:.75,weather:'mist',amb:1},
- {zen:'#04121c',mid:'#0d3a45',hor:'#35b6a0',fog:'#1c4a4c',fogD:.0092,a:'#4dffb8',b:'#c05cff',sun:[-.35,.24,.06,'#d9fff2',0],ridge:'mount',base:'land',land:'#0c1f1b',land2:'#17382c',wet:.6,weather:'mist',amb:.9},
- {zen:'#1c0a1e',mid:'#8a2a1c',hor:'#ff9a3c',fog:'#8a3a1e',fogD:.0058,a:'#ffd02e',b:'#ff4a2a',sun:[-.12,.13,.2,'#ffd98a',1],ridge:'dune',base:'land',land:'#5a2413',land2:'#9a4a22',wet:.22,weather:'sand',amb:1.15},
- {zen:'#050914',mid:'#16283f',hor:'#4c7ea6',fog:'#22374c',fogD:.0068,a:'#58b7ff',b:'#ff5a4a',sun:[.5,.32,.035,'#cfe6ff',0],ridge:'mount',base:'water',land:'#101a22',land2:'#1d2f38',wet:1,weather:'rain',amb:.85},
- {zen:'#070616',mid:'#2a1050',hor:'#e0368f',fog:'#33164e',fogD:.0052,a:'#22eaff',b:'#ff2f8e',sun:[.3,.42,.05,'#ffd9ef',0],ridge:'city',base:'land',land:'#0b0a14',land2:'#15131f',wet:1,weather:'rain',amb:1},
- {zen:'#030b1c',mid:'#0d3352',hor:'#2fc4c0',fog:'#12404f',fogD:.0050,a:'#38fff0',b:'#8f6bff',sun:[-.2,.26,.10,'#e6fbff',0],ridge:'karst',base:'water',land:'#0c1c20',land2:'#16322f',wet:.8,weather:'mist',amb:.95},
- {zen:'#120a2a',mid:'#7a3a3a',hor:'#ffc04d',fog:'#6e4426',fogD:.0050,a:'#ffdc3a',b:'#5dff9b',sun:[.22,.09,.17,'#ffe9a8',1],ridge:'karst',base:'land',land:'#16301a',land2:'#2f5a20',wet:.45,weather:'ember',grid:1,amb:1.1},
- {zen:'#04081f',mid:'#142a6a',hor:'#ff9a3a',fog:'#22305e',fogD:.0046,a:'#ffc02e',b:'#3f8cff',sun:[-.4,.34,.05,'#fff1cf',0],ridge:'city',base:'water',land:'#0c1020',land2:'#141a30',wet:.85,weather:'ember',amb:1},
- {zen:'#150a30',mid:'#6a2a7a',hor:'#ff8fb8',fog:'#5e2f62',fogD:.0062,a:'#ff7ad1',b:'#7dffb0',sun:[.1,.15,.12,'#ffe0ec',0],ridge:'mount',base:'land',land:'#12301f',land2:'#23583a',wet:.4,weather:'petal',amb:1.05},
- {zen:'#080410',mid:'#3a0d22',hor:'#d6322e',fog:'#3e141f',fogD:.0066,a:'#ff3b3b',b:'#57d6ff',sun:[.06,.2,.17,'#ff5a3c',1],ridge:'mount',base:'land',land:'#1a1016',land2:'#33202a',wet:.55,weather:'ember',amb:.95}
+ // Nha Trang: hoàng hôn trên biển
+ {zen:'#2b1c55',mid:'#b04a86',hor:'#ff9a6a',fog:'#c9728a',fogD:.0030,a:'#24e8ff',b:'#ff3d9a',sun:[-.42,.10,.15,'#ffd27a',0],ridge:'coast',base:'water',ground:'beach',land:'#d9b98c',land2:'#f0d9ae',low:-1.25,wet:.35,weather:'mist',amb:1.15,
+  sky:'#c9b4d6',gnd:'#8a6a62',key:[-.9,.5,'#ffc58a',1.5],road:['#3a3844','#56525e'],dust:['#d9b98c',.35],neon:.45,rail:'balus',lamp:'lamplotus'},
+ // Đà Lạt: đêm sương trong rừng thông
+ {zen:'#0a2030',mid:'#1f5560',hor:'#7fb8b0',fog:'#5d9090',fogD:.0082,a:'#4dffb8',b:'#c05cff',sun:[-.35,.30,.05,'#f2fff8',0],ridge:'mount',base:'land',ground:'forest',land:'#24452c',land2:'#4a6a38',low:-.3,wet:.7,weather:'mist',amb:.9,
+  sky:'#8fb0b4',gnd:'#2c3a34',key:[.8,.8,'#dff2ff',.75],road:['#262c30','#3c4446'],dust:['#5a4a2c',.45],neon:.25,rail:'woodfence',lamp:'lampold'},
+ // Mũi Né: nắng cuối ngày trên đồi cát đỏ
+ {zen:'#3a4a8a',mid:'#e08a5a',hor:'#ffd08a',fog:'#eeb07a',fogD:.0034,a:'#ffd02e',b:'#ff4a2a',sun:[-.12,.12,.13,'#fff0b8',0],ridge:'dune',base:'land',ground:'sand',land:'#c4602e',land2:'#eb9a55',low:-.6,wet:0,weather:'sand',amb:1.5,
+  sky:'#e2c6b0',gnd:'#b06a44',key:[-1.1,.42,'#ffd9a0',1.9],road:['#6a5a54','#867268'],dust:['#d9834a',1],neon:.12,rail:'coc',lamp:'lampwood'},
+ // Hải Vân: giông trên đèo, biển sâu bên trái
+ {zen:'#141c26',mid:'#3a4a58',hor:'#93a8b4',fog:'#7c909c',fogD:.0046,a:'#58b7ff',b:'#ff5a4a',sun:[.5,.32,.02,'#dfe9f2',0],ridge:'mount',base:'water',ground:'cliff',land:'#3f5a3a',land2:'#6a7266',low:-26,wet:1,weather:'rain',amb:1.15,
+  sky:'#a6b6c0',gnd:'#3c4640',key:[-.6,.9,'#dbe8f0',.7],road:['#2c3136','#474e54'],dust:['#4a5040',.2],neon:.15,rail:'guard',lamp:'none'},
+ // Sài Gòn: nửa đêm, mưa vừa tạnh
+ {zen:'#070616',mid:'#2a1050',hor:'#e0368f',fog:'#33164e',fogD:.0046,a:'#22eaff',b:'#ff2f8e',sun:[.3,.42,.05,'#ffd9ef',0],ridge:'city',base:'land',ground:'pave',land:'#1a1826',land2:'#2a2636',low:-.32,wet:1,weather:'rain',amb:1,
+  sky:'#7a74a8',gnd:'#4a2c50',key:[.7,.7,'#c9b8ff',.55],road:['#15161e','#26272f'],dust:['#15161e',0],neon:1,rail:'neon',lamp:'lamp'},
+ // Hạ Long: bình minh ngọc bích trên vịnh
+ {zen:'#2a7a9a',mid:'#7fd0cc',hor:'#e6f6dc',fog:'#b4e2da',fogD:.0036,a:'#38fff0',b:'#8f6bff',sun:[-.3,.20,.07,'#ffffff',0],ridge:'karst',base:'water',ground:'none',land:'#2c5a58',land2:'#4a807a',low:-7,wet:.3,weather:'mist',amb:1.45,
+  sky:'#cfe8e6',gnd:'#5a9a92',key:[.9,.6,'#fff6dc',1.25],road:['#525c62','#6e7a7e'],dust:['#525c62',0],neon:.35,rail:'white',lamp:'lamplotus'},
+ // Ninh Bình: nắng vàng trên đồng lúa
+ {zen:'#4a86b8',mid:'#c8cf9a',hor:'#ffe9a0',fog:'#ece2b4',fogD:.0032,a:'#ffdc3a',b:'#5dff9b',sun:[.3,.14,.08,'#fffbe0',0],ridge:'karst',base:'land',ground:'rice',land:'#7a9a2c',land2:'#e0b83a',low:-.75,wet:.1,weather:'none',amb:1.6,
+  sky:'#e4e6e0',gnd:'#868a5a',key:[-.8,.55,'#ffeeb0',1.7],road:['#625e58','#807a70'],dust:['#a08c60',.35],neon:.08,rail:'coc',lamp:'lampwood'},
+ // Đà Nẵng: đêm xanh thẳm, rồng vàng trên sông Hàn
+ {zen:'#050a2c',mid:'#12307c',hor:'#3f7ad0',fog:'#1c3a7a',fogD:.0030,a:'#ffc02e',b:'#3f8cff',sun:[-.5,.40,.04,'#fff1cf',0],ridge:'city',base:'water',ground:'none',land:'#0c1020',land2:'#141a30',low:-9,wet:.8,weather:'ember',amb:1.1,
+  sky:'#7f98d0',gnd:'#4a4060',key:[.7,.8,'#ffe2b0',.9],road:['#1c2234','#303850'],dust:['#1c2234',0],neon:.9,rail:'bridge',lamp:'lamplotus'},
+ // Mộc Châu: sáng sớm hồng, đồi chè và hoa mận
+ {zen:'#6a78c0',mid:'#e0a8cc',hor:'#ffe0dc',fog:'#ecc6d4',fogD:.0046,a:'#ff7ad1',b:'#7dffb0',sun:[.25,.16,.07,'#fffaf0',0],ridge:'mount',base:'land',ground:'tea',land:'#2f6a24',land2:'#8cc84a',low:-.6,wet:.2,weather:'petal',amb:1.5,
+  sky:'#e6d6e2',gnd:'#6a8a52',key:[.9,.55,'#fff0dc',1.35],road:['#5c5654','#7a7270'],dust:['#9a7452',.55],neon:.1,rail:'woodfence',lamp:'lampwood'},
+ // Mã Pí Lèng: hoàng hôn đỏ trên hẻm vực, sông Nho Quế xanh ngọc
+ {zen:'#241a44',mid:'#8a3a52',hor:'#ff8a5a',fog:'#94606e',fogD:.0030,a:'#ff3b3b',b:'#57d6ff',sun:[.10,.16,.10,'#ffd0a0',0],ridge:'mount',base:'water',ground:'canyon',land:'#5a5860',land2:'#8a8680',low:-31,river:'#18e0c4',wet:.15,weather:'ember',amb:1.15,
+  sky:'#b8a2b4',gnd:'#5c4650',key:[-.9,.5,'#ffb48a',1.35],road:['#443f44','#5e585a'],dust:['#7a6a5c',.5],neon:.12,rail:'coc',lamp:'none'}
 ];
 R3.glsl=`
  float h1(float n){return fract(sin(n)*43758.5453);}

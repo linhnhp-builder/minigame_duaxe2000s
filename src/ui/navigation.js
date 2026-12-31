@@ -16,14 +16,14 @@ function help(){
  dialog('help','Cách chơi',
   (touchMode?
    how('steering','Kéo ngón tay để lái','Đặt ngón tay ở bất kỳ đâu rồi kéo trái, phải. Nhấc tay thì xe giữ làn. Tam giác vàng báo ô tô đang chắn đường.')+
-   how('fist','Tự đánh khi áp sát','Lái sát đối thủ, xe tự ra đòn. Đánh liên tục để lên combo.')+
+   how('fist','Tự đấm đá khi áp sát','Lái sát đối thủ, xe tự ra đòn: gần thì đấm, xa hơn thì đứng lên đạp. Đánh liên tục để lên combo.')+
    how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Kéo xe lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
-   how('bolt','Nitro tự bật','Đầy bình và đường trống là xe tự tăng tốc. Bám đuôi, lách sát ô tô và đánh trúng để đầy nhanh hơn.'):
+   how('bolt','Giữ nút Phóng','Giữ nút góc phải để tăng tốc, thả ra để dành nitro. Bám đuôi, lách sát ô tô và đánh trúng để đầy nhanh hơn.'):
    how('steering','Lái','Xe tự lên ga. Dùng ← và → hoặc A, D. Có thể giữ chuột kéo trái, phải.')+
    how('brake','Phanh','Giữ phím ↓ để giảm tốc. Tam giác vàng báo ô tô đang chắn đường.')+
-   how('fist','Ra đòn','Nhấn phím cách khi có dấu vàng. Nhấn tiếp để đá và nối combo. Giữ để tự đấm chậm hơn.')+
+   how('fist','Ra đòn','Nhấn phím cách khi có dấu vàng. Nhấn tiếp để đứng lên đạp và nối combo. Giữ để tự đấm chậm hơn.')+
    how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Lái lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
-   how('bolt','Tăng tốc','Giữ Shift. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.'))+
+   how('bolt','Phóng','Giữ Shift hoặc phím ↑. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.'))+
   how('flag','Đấu thủ lĩnh','Về trước xe có vương miện trong Đua giải để nhận bộ đèn. Đổi bộ đèn trong Gara.')+
   how('laser','Luật đường','Mỗi chặng có bẫy riêng: nước, laser, sét, lửa, drone, đá. Dải xanh lá trên đường là bàn tăng tốc.')+
   how('heat','Truy nã','Đánh, lách sát và giữ nitro làm tăng mức truy nã. Mức cao được thưởng thêm xu nhưng đối thủ hung hơn và drone kéo tới.')+

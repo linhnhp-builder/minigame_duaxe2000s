@@ -1,7 +1,14 @@
 let hud={};for(let id of ['rank','speed','remaining','hp','boost','progress','gap','challenge','combo','heat'])hud[id]=$('#'+id);
 function textSet(n,s){if(n.textContent!==s)n.textContent=s}
+let dashFill=-1,dashMode='';
+function drawDash(r,p){
+ const fill=Math.round(p.energy/r.spec.cap*50)/50,mode=p.boost?'on':p.block||p.energy<4?'off':fill>=.6?'full':'';
+ if(fill!==dashFill){dashFill=fill;dashBtn.style.setProperty('--fill',fill)}
+ if(mode!==dashMode){dashMode=mode;dashBtn.className=mode}
+ raceScreen.classList.toggle('dashing',!!p.boost)
+}
 function drawHUD(){
- const r=race,p=r.p;
+ const r=race,p=r.p;drawDash(r,p);
  textSet(hud.rank,String(r.rank));textSet(hud.speed,String(Math.round(p.v*3.6)));textSet(hud.remaining,Math.max(0,Math.ceil(r.stage.len-p.z))+' m');
  hud.hp.style.transform='scaleX('+p.life/100+')';hud.boost.style.transform='scaleX('+p.energy/r.spec.cap+')';hud.progress.style.transform='scaleX('+Math.min(1,p.z/r.stage.len)+')';
  const heat=r.online?0:r.heatLevel();if(hud.heat.dataset.level!==String(heat)){hud.heat.dataset.level=heat;for(let i=0;i<5;i++)hud.heat.lastElementChild.children[i].className=i<heat?'on':''}

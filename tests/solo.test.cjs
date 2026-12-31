@@ -6,9 +6,14 @@ const {Race,kits}=new Function(src+';return {Race,kits}')();
 function active(){
  const r=new Race(0,0,[0,0,0]);r.rivals.forEach(a=>a.z=100);r.cars=[];const a=r.rivals[0];a.z=.2;a.x=1.2;return r;
 }
-let r=active(),o=r.rivals[0];r.nextEvent=1e9;r.p.energy=0;r.p.v=o.v=40;o.home=o.goal=o.x;o.brain=9;o.wind=1/60;r.p.x=-1.2;r.step(1/60,{});assert.equal(r.evades,1,'lách ra là né được');assert.equal(r.p.life,100);assert(r.p.energy>=18);r.p.x=0;r.p.energy=0;o.x=1.2;o.z=r.p.z+.2;r.hit();assert.equal(r.counters,1);assert(r.p.energy>=30);assert.equal(r.kos,1);
-r=active();r.hit();r.p.cd=0;r.rivals[0].safe=0;r.hit();assert.equal(r.kicks,1);assert.equal(r.bestCombo,2);assert.equal(r.kos,1);r.harm(5,1);assert.equal(r.combo,0);
+let r=active(),o=r.rivals[0];r.nextEvent=1e9;r.p.energy=0;r.p.v=o.v=40;o.home=o.goal=o.x;o.brain=9;o.wind=1/60;r.p.x=-1.2;r.step(1/60,{});assert.equal(r.evades,1,'lách ra là né được');assert.equal(r.p.life,100);assert(r.p.energy>=18);r.p.x=0;r.p.energy=0;o.x=1.2;o.z=r.p.z+.2;r.hit();assert.equal(r.counters,0,'chưa chạm thì chưa tính');r.land();assert.equal(r.counters,1);assert(r.p.energy>=30);assert.equal(r.kos,1);
+r=active();r.hit();r.land();r.p.cd=0;r.rivals[0].safe=0;r.hit();r.land();assert.equal(r.kicks,1);assert.equal(r.bestCombo,2);assert.equal(r.kos,1);r.harm(5,1);assert.equal(r.combo,0);
 r=active();o=r.rivals[0];r.nextEvent=1e9;r.p.v=o.v=40;o.wind=1/60;r.step(1/60,{});assert(r.p.life<100,'đứng yên thì trúng đòn');
+// Đòn có lấy đà: chạm sau một nhịp, đối thủ chạy khỏi tầm thì trượt
+r=active();o=r.rivals[0];r.nextEvent=1e9;r.p.v=o.v=40;o.goal=o.home=1.2;o.brain=9;r.hit();for(let i=0;i<4;i++)r.step(1/60,{});assert.equal(r.hits,0);for(let i=0;i<4;i++)r.step(1/60,{});assert.equal(r.hits,1);
+r=active();r.hit();r.rivals[0].z=60;r.land();assert.equal(r.hits,0);
+// Phóng: vượt hẳn tốc độ thường, hết bình thì thôi
+r=active();r.nextEvent=1e9;r.hazards=[];r.rivals.forEach(a=>a.z=900);r.p.v=r.spec.v;for(let i=0;i<90;i++)r.step(1/60,{boost:true});assert(r.p.v>r.spec.v+22,'phóng '+r.p.v);for(let i=0;i<240;i++)r.step(1/60,{boost:true});assert(!r.p.boost&&r.p.v<r.spec.v+22);
 r=active();r.harm(20,1,true);assert.equal(r.p.life,80);assert(r.p.fall)
 for(let kit=1;kit<kits.length;kit++){
  const r=new Race(1,0,[0,0,0],()=>{},1,false,1,kit);const plain=active().spec;

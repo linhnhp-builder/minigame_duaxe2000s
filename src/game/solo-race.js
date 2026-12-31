@@ -7,10 +7,10 @@ class Race{
   this.nextEvent=8;this.event=null;this.rand=randomStream((777+seed+level*73)*137);this.queue=[];
   this.tapBuffer=0;this.eventId=0;this.zoom=0;this.eventWins=0;
   const def=this.stage,pace=Math.min(def.pace,this.spec.v*(difficulty===0?1.058:trial?1.0:1.16));
-  this.stage={...def,pace:pace*this.mode.speed,density:def.density*this.mode.traffic};
+  this.stage={...def,pace:pace*this.mode.speed*this.mode.chase,density:def.density*this.mode.traffic};
   this.time=0;this.rank=8;this.hits=0;this.kos=0;this.dodges=0;this.total=0;this.done=false;this.over=false;
   const rand=this.rng=randomStream(5226+level*67+seed);
-  this.p={x:0,z:0,v:0,vx:0,life:100,energy:this.spec.cap*.78,lean:0,hit:0,side:1,hurt:0,safe:0,fall:0,boost:false,cd:0,block:0,counter:0,kick:false};
+  this.p={x:0,z:0,v:0,vx:0,life:100,energy:this.spec.cap*.78,lean:0,hit:0,wind:0,side:1,hurt:0,safe:0,fall:0,boost:false,cd:0,block:0,counter:0,kick:false};
   this.road=[];let prev=0;
   for(let i=0;i<this.stage.len+640;i++){
    let k=this.bend(i);prev+=k;this.road.push(prev);
@@ -58,7 +58,7 @@ class Race{
   this.tapBuffer=this.combo=this.chain=0;
   p.life=Math.max(0,p.life-amount*this.mode.damage*(1-this.spec.armor));p.hurt=.4;p.vx=dir*5.6;p.v*=fall?.45:.75;
   p.safe=fall?2.4:1.15;this.addHeat(fall?-1:-.4);
-  if(p.life<=0||fall){p.fall=1.14;p.side=dir;p.hit=0;p.boost=false}
+  if(p.life<=0||fall){p.fall=1.14;p.side=dir;p.hit=p.wind=0;this.strike=null;p.boost=false}
   this.signal(fall?'crash':'ouch',dir);
  }
  // Né bằng lái: đối thủ vung tay mà mình đã lách ra thì được nạp nitro và mở phản công.
@@ -66,16 +66,22 @@ class Race{
   const p=this.p;this.evades++;p.counter=1.4;p.cd=0;this.counterTarget=r;this.charge(18);this.style+=8;this.signal('dodge')
  }
  hit(held=false){
-  const p=this.p;if(p.cd>0||p.fall>0||this.over)return;
+  const p=this.p;if(p.cd>0||p.fall>0||p.wind>0||this.over)return;
   const counter=p.counter>0&&attackRange(this.counterTarget,p);
   const r=counter?this.counterTarget:this.target();
   p.side=r?Math.sign(r.x-p.x)||1:(p.lean<-.05?-1:1);
-  p.kick=!!counter||(!held&&this.chain>0&&this.combo%2===1);
-  p.cd=held?.76:.43;p.hit=.31;
-  if(!r){this.signal('miss');return}
+  // Đối thủ ở xa tay thì đá, ở gần thì đấm; trong combo thì đấm đá xen kẽ.
+  p.kick=!!counter||!!r&&Math.abs(r.x-p.x)>1.75||this.chain>0&&this.combo%2===1;
+  const move=p.kick?moves.kick:moves.punch;
+  p.cd=(held?.76:.43)+move.wind;p.wind=move.wind;p.hit=0;this.strike={r,counter,held};this.signal('swing')
+ }
+ // Tay hoặc chân chạm tới nơi: lúc này mới tính trúng hay trượt.
+ land(){
+  const p=this.p,{r,counter,held}=this.strike||{};this.strike=null;p.wind=0;p.hit=p.kick?moves.kick.back:moves.punch.back;
+  if(!r||r.done||r.fall>0||r.safe>0||Math.abs(r.x-p.x)>3.1||Math.abs(r.z-p.z)>5.6){this.signal('miss');return}
   this.combo=Math.min(8,this.combo+1);this.chain=2.4;this.bestCombo=Math.max(this.bestCombo,this.combo);
   if(p.kick)this.kicks++;
-  r.hurt=.33;r.stun=.34;r.safe=.38;r.wind=0;r.life=Math.max(0,r.life-(counter?2:1));r.vx=p.side*(p.kick?4.5:2.85);r.v*=p.kick?.86:.94;r.cd=r.boss&&this.level===6?.65:2.4;
+  r.hurt=.33;r.stun=.34;r.safe=.38;r.wind=0;r.life=Math.max(0,r.life-(counter?2:1));r.vx=p.side*(p.kick?5.4:2.85);r.v*=p.kick?.86:.94;r.cd=r.boss&&this.level===6?.65:2.4;
   this.lastHit=r.name;this.hits++;this.charge(held?7:15);if(this.combo>1)this.style+=Math.min(this.combo,5)*2;
   if(counter){this.counters++;this.charge(30);this.style+=25;p.counter=0}
   if(!r.life){r.fall=1.5;r.v*=.52;r.side=p.side;r.safe=2.2;this.kos++;this.charge(12)}
@@ -128,6 +134,7 @@ class Race{
   this.time+=dt;
   const p=this.p,s=this.spec,level=this.level;
   for(let m of [p,...this.rivals])for(let k of ['hit','safe','hurt','cd','fall'])m[k]=Math.max(0,m[k]-dt);
+  if(p.wind>0&&(p.wind=Math.max(0,p.wind-dt))===0)this.land();
   if(p.life<=0){if(!p.fall){this.over=true;this.signal('end')}return}
   p.counter=Math.max(0,p.counter-dt);
   this.chain=Math.max(0,this.chain-dt);if(!this.chain)this.combo=0;
@@ -137,17 +144,17 @@ class Race{
   p.block=Math.max(0,p.block-dt);p.surge=Math.max(0,(p.surge||0)-dt);
   const ground=this.surface(dt),lastZ=p.z;p.grip=ground.grip;
   const canBoost=!!(keys.boost&&!brake&&!p.fall&&!p.block&&p.energy>0);
-  if(canBoost&&!p.boost)this.signal('boost');
+  if(canBoost&&!p.boost){this.signal('boost');p.v+=dash.kick}
   p.boost=canBoost;
-  if(p.boost){this.charge(-dt*25);if(!p.energy)p.block=1.7}
+  if(p.boost){this.charge(-dt*dash.drain);if(!p.energy)p.block=1.7}
   let drafting=false;
   for(let r of this.rivals)if(r.z>p.z+2&&r.z<p.z+16&&Math.abs(r.x-p.x)<.98&&!r.fall)drafting=true;
-  if(!p.boost&&!p.fall)this.charge(dt*(drafting?11:2.65));
+  if(!p.boost&&!p.fall)this.charge(dt*(drafting?dash.draft:dash.regen));
   this.drafting=drafting;
   if(p.fall){p.v=Math.max(5,p.v-11*dt);p.vx*=Math.exp(-dt*5);p.lean*=.93}
   else{
-   let cap=brake?9:dirt?s.v*.57:s.v*ground.cap+(canBoost?14:0)+(drafting?1.45:0)+(p.surge?8:0);
-   if(p.v<cap)p.v=Math.min(cap,p.v+dt*(s.force*(1-.38*p.v/s.v)+(canBoost?9:0)));
+   let cap=brake?9:dirt?s.v*.57:s.v*ground.cap+(canBoost?dash.push:0)+(drafting?1.45:0)+(p.surge?8:0);
+   if(p.v<cap)p.v=Math.min(cap,p.v+dt*(s.force*(1-.38*p.v/s.v)+(canBoost?dash.force:0)));
    else p.v=Math.max(cap,p.v-dt*(brake?32:dirt?22:10));
    let drift=curve*p.v*p.v*(.103+Math.min(level,5)*.007)*this.mode.steer;
    // aim: vị trí ngang mà ngón tay chỉ tới. Có bấm phím thì phím được ưu tiên.
@@ -219,8 +226,12 @@ class Race{
     if(level===7&&this.time%9<2.2)cap+=4.2;
     if(level===9&&r.z>this.stage.len-390)cap+=3.6
    }
+   // Đối thủ cũng biết phóng: từng đợt ngắn, độ khó càng cao càng thường xuyên.
+   r.dash=Math.max(0,(r.dash||0)-dt);r.nextDash=(r.nextDash??4+r.phase)-dt;
+   if(r.nextDash<=0){r.nextDash=this.mode.dash*(.7+.6*((r.id*.37+this.time*.11)%1));if(Math.abs(gap)<80&&!r.stun)r.dash=1.5}
+   r.boost=r.dash>0;if(r.boost)cap+=12;
    if(gap>65&&p.z<this.stage.len-340)cap-=Math.min(6,(gap-65)*.07);
-   r.v+=clamp(cap-r.v,-dt*7,dt*((10.2+Math.min(level,5)*.7)*this.mode.speed-2*r.v/r.pace));
+   r.v+=clamp(cap-r.v,-dt*7,dt*((r.boost?9:0)+(10.2+Math.min(level,5)*.7)*this.mode.speed-2*r.v/r.pace));
    r.z+=dt*r.v;
    if(r.z>=this.stage.len&&!r.done){r.done=true;r.finish=this.time-(r.z-this.stage.len)/Math.max(1,r.v)}
    if(this.event?.type==='pass'&&r.z<p.z&&r.z-r.v*dt>=p.z-p.v*dt)this.event.passed.add(r.id);
@@ -231,7 +242,7 @@ class Race{
      r.hit=.29;r.side=dx>0?-1:1;r.cd=(2.6+this.rng()*1.5)*(1-this.heatLevel()*.07);
      if(Math.abs(dx)<1.95&&Math.abs(gap)<2.8)this.harm(12+Math.min(level,6),r.side);else if(Math.abs(dx)<3.8&&Math.abs(gap)<4.5&&!p.fall)this.dodged(r)
     }
-   }else if(!r.cd&&!p.safe&&Math.abs(dx)<1.8&&Math.abs(gap)<2.8)r.wind=this.mode.attack*(r.boss&&(level===2||level===8)?.78:1);
+   }else if(!r.cd&&!p.safe&&Math.abs(dx)<1.8&&Math.abs(gap)<2.8){r.wind=this.mode.attack*(r.boss&&(level===2||level===8)?.78:1);r.side=dx>0?-1:1;r.kick=r.boss||Math.abs(dx)>1.5||!r.kick}
    if(Math.abs(gap)<1.3&&Math.abs(dx)<.92&&!p.safe){
     let push=(.94-Math.abs(dx))*Math.sign(dx||1);
     p.x=clamp(p.x-push*.29,-5.68,5.68);r.x=clamp(r.x+push*.72,-5,5);

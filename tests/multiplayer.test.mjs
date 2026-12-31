@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {localD1} from '../scripts/local-d1.mjs';
 import worker from '../dist/server/index.js';
 const {db,DB}=localD1();
-const RoadNet=new Function(readFileSync('shared/simulation/online-physics.js','utf8')+';return RoadNet')();
+const RoadNet=new Function(readFileSync('src/content/bikes.js','utf8')+readFileSync('shared/simulation/online-physics.js','utf8')+';return RoadNet')();
 let now=1800000000000;Date.now=()=>now;
 const token=i=>String(i+1).padStart(32,'0'),pid=i=>String(i+1).padStart(32,'a');
 let count=0;

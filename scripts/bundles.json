@@ -14,12 +14,15 @@
   "render.js": [
     "src/game/render/core.js",
     "src/game/render/mesh.js",
+    "src/game/render/packs.js",
     "src/game/render/models.js",
     "src/game/render/themes.js",
     "src/game/render/signs.js",
     "src/game/render/props.js",
+    "src/game/render/places.js",
     "src/game/render/world.js",
     "src/game/render/fx.js",
+    "src/game/render/rider.js",
     "src/game/render/view.js"
   ],
   "multiplayer.js": [
@@ -80,6 +83,39 @@
   ],
   "faces.webp": [
     "src/assets/tracks/faces.webp"
+  ],
+  "common.bin": [
+    "src/assets/world/common.bin"
+  ],
+  "world-0.bin": [
+    "src/assets/world/world-0.bin"
+  ],
+  "world-1.bin": [
+    "src/assets/world/world-1.bin"
+  ],
+  "world-2.bin": [
+    "src/assets/world/world-2.bin"
+  ],
+  "world-3.bin": [
+    "src/assets/world/world-3.bin"
+  ],
+  "world-4.bin": [
+    "src/assets/world/world-4.bin"
+  ],
+  "world-5.bin": [
+    "src/assets/world/world-5.bin"
+  ],
+  "world-6.bin": [
+    "src/assets/world/world-6.bin"
+  ],
+  "world-7.bin": [
+    "src/assets/world/world-7.bin"
+  ],
+  "world-8.bin": [
+    "src/assets/world/world-8.bin"
+  ],
+  "world-9.bin": [
+    "src/assets/world/world-9.bin"
   ],
   "app.js": [
     "src/features/progression/save.js",

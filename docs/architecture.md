@@ -1,4 +1,4 @@
-# Architecture (5.3)
+# Architecture (5.4)
 
 The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
 
@@ -22,7 +22,7 @@ The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps
 
 Priorities and gates live in [ROADMAP.md](ROADMAP.md). What each phase needs from the code:
 
-1. Phase 2: anonymous counters for race start, finish and next-day return; real-device FPS and first-load numbers. Today's first load is about 0.9 MB.
+1. Phase 2: anonymous counters for race start, finish and next-day return; real-device FPS and first-load numbers. Today's first load is about 1 MB, then 0.45 MB of models for the lobby city and 0.1-0.3 MB per track on demand.
 2. Phase 4: stable content IDs with a tested save migration before chặng 11; server-simulated hazards before online races leave Nha Trang.
 3. Phase 5: native wrapper, offline solo play, platform store and audio integration.
 4. Only if measured need appears: WebSocket transport, ES modules with lazy loading. In December 2026 the round trip from Vietnam was about 105 ms, so transport was not the cause of shaking.
@@ -32,3 +32,9 @@ Cloudflare Pages builds and deploys `main` automatically. Production data is nev
 ## V5 renderer contract
 
 `render.js` is built from `src/game/render/*.js`. The rest of the game only calls `setupArt()`, `sizeGame()`, `adaptResolution(dt)`, `render(race, dt)`, `impact()`, `burst()` and `R3.startLobby()`. The renderer reads race state and never writes it. Track geometry is integrated from `race.bend(z)`, so visuals always match the simulation. Online races set `race.hazards = []`; hazards must not be added there until the server simulates them.
+
+## World models (5.4)
+
+`tools/blender/*.py` builds every landmark, tree and the rider with Blender (`pip install bpy`, then `python tools/blender/build.py [common 0 ... 9]`). Output is `src/assets/world/{common,world-N}.bin`: gzip, header `XG01`, JSON index, then quantized vertex channels. `render/packs.js` fetches a pack when a track is chosen and falls back to the old procedural props if it fails. `render/places.js` holds terrain height functions and placement per track; `render/themes.js` holds light, colour, rail and lamp choices. Repeated props use one InstancedMesh per kind: `R3.updateChunks` copies only the instances within sight, and `name~` is the light version used farther away.
+
+`render/rider.js` poses a 15-bone rider with two-bone IK. It reads `wind` (time to contact), `hit` (time since contact), `kick`, `side`, `hurt` and `fall` from race state. `dash` and `moves` in `content/bikes.js` are shared by solo, online and the Worker, so change them in one place.

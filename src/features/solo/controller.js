@@ -48,7 +48,7 @@ async function startRace(level,difficulty){
  if(view==='loading')return;
  initAudio();view='loading';active=false;cancelAnimationFrame(frameId);resetKeys();hideOverlay();
  if(!trial){data.level=level;persist()}
- await preload;
+ await preload;await R3.loadStage(level);
  if(view!=='loading')return;
   race=new Race(level,data.bike,data.mods,signal,difficulty,trial,Math.floor(Math.random()*2147483647),data.kit,data.records[level]?.byMode?.[difficulty]?.time);
  $('#rivalHUD').firstElementChild.style.backgroundPosition=(level%5*25)+'% '+(level<5?0:100)+'%';$('#rivalHUD').style.setProperty('--glow',leaders[level][3]);$('#challenge').hidden=$('#combo').hidden=alertBox.hidden=true;alertLeft=0;lobby.hidden=true;raceScreen.hidden=false;particle.length=0;shake=flash=notice=acc=0;

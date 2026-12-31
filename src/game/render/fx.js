@@ -20,6 +20,15 @@
   F.blobMat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',uniforms:{},fragmentShader:'varying vec2 v;void main(){float a=pow(max(0.,1.-length(v*2.)),1.1);gl_FragColor=vec4(0.,0.,.01,min(.92,a*1.7));}'});
   F.blobGeo=new T.PlaneGeometry(1,1);F.blobGeo.rotateX(-PI/2);
   F.under=(c)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{c:{value:R3.col(c)},k:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform vec3 c;uniform float k;void main(){float a=pow(max(0.,1.-length(v*2.)),2.);gl_FragColor=vec4(c*a*k,1.);}'});
+  // Màn gió: vỏ parabol trước mũi xe, vệt gió chạy ngược về sau
+  {const pts=[];for(let i=0;i<=12;i++){const k=i/12;pts.push(new T.Vector2(.10+1.28*Math.sqrt(k),k))}F.coneGeo=new T.LatheGeometry(pts,28,.35,PI*2-.7);F.coneGeo.rotateX(PI/2);F.coneGeo.scale(1,1.08,3.5);F.coneGeo.rotateZ(PI);F.coneGeo.translate(0,.82,-2.05)}
+  F.coneMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:R3.uTime,k:{value:0},c:{value:R3.col('#fff')}},vertexShader:'varying vec2 v;varying float f;void main(){v=uv;vec4 m=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=1.-abs(dot(n,normalize(-m.xyz)));gl_Position=projectionMatrix*m;}',
+   fragmentShader:R3.glsl+'varying vec2 v;varying float f;uniform float time,k;uniform vec3 c;void main(){float a=v.x*120.;float s=vn(vec2(a,v.y*2.1-time*11.)),q=vn(vec2(a*2.1+9.,v.y*3.-time*19.));float l=smoothstep(.62,.90,s*.62+q*.5);float e=smoothstep(0.,.10,v.y)*smoothstep(1.,.35,v.y);float o=(l*.8+pow(f,3.)*.16)*e*k;gl_FragColor=vec4(c*(1.+l*.6),o*.5);}'});
+  // Vệt gió hai bên màn hình khi phóng. Chừa giữa đường để vẫn đọc được lối chạy.
+  {const n=R3.tier===0?70:130,a=new Float32Array(n*12),w=new Float32Array(n*8),ii=[],R=R3.rand(31);for(let i=0;i<n;i++){const t=R()*PI*2,r=2.3+R()*4.2,z=R(),s=.5+R();for(let k=0;k<4;k++){a.set([cos(t)*r*1.35,sin(t)*r*.9+.5,z],(i*4+k)*3);w[(i*4+k)*2]=k;w[(i*4+k)*2+1]=s}ii.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2)}
+   const wg=new T.BufferGeometry();wg.setAttribute('position',new T.BufferAttribute(a,3));wg.setAttribute('w',new T.BufferAttribute(w,2));wg.setIndex(ii);
+   F.gust=new T.Mesh(wg,new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,uniforms:{run:{value:0},k:{value:0}},vertexShader:'attribute vec2 w;uniform float run,k;varying float a,x;void main(){float z=-fract(position.z-run*w.y)*46.;float end=mod(w.x,2.),row=floor(w.x/2.);vec3 q=vec3(position.xy,-46.-z+row*(3.+7.*w.y));float wd=.012+.016*w.y;q.xy+=normalize(vec2(-position.y,position.x))*(end-.5)*wd*2.;a=k*smoothstep(-46.,-22.,q.z)*smoothstep(0.,-4.,q.z)*(row<.5?1.:.0);x=end;gl_Position=projectionMatrix*vec4(q,1.);}',fragmentShader:'varying float a,x;void main(){gl_FragColor=vec4(1.,1.,1.,a*.5);}'}));F.gust.frustumCulled=false;F.gust.renderOrder=7;F.gust.layers.set(1);F.gust.visible=false;s.add(F.gust)}
+  F.pops=[];
   // Hạt: tia lửa, khói, mảnh
   F.sparks=[];
   // Mưa: vạch dài; thời tiết khác: hạt trôi. Bọc quanh camera trong shader.
@@ -48,9 +57,15 @@
   F.marks=[];F.warns=Array.from({length:4},()=>{const o=new T.Sprite(F.icons.warn);o.renderOrder=9;o.layers.set(1);o.visible=false;s.add(o);return o})
  };
  R3.weather=kind=>{
+  if(kind==='none'){R3.fx.rain.visible=R3.fx.dust.visible=false;return}R3.fx.dust.visible=true;
   const F=R3.fx,d=F.dust.material.uniforms,cfg={mist:['#9fd8e8',[.6,.1,0],.05,.22,0],sand:['#ffb36a',[16,-.6,2],.09,.42,0],petal:['#ff9fcf',[1.6,-1.3,.4],.16,.95,1],ember:['#ffb04a',[.8,1.0,0],.055,.85,0],rain:['#b8d4ff',[0,-1,0],.03,.18,0]}[kind];
   F.rain.visible=kind==='rain';d.c.value.set(cfg[0]).multiplyScalar(kind==='ember'?2.4:1);d.fall.value.set(...cfg[1]);d.size.value=cfg[2];d.op.value=cfg[3]*(R3.calm?.5:1);d.pet.value=cfg[4]
  };
+ let run=0;R3.gustView=(dt,k,v)=>{const g=R3.fx.gust;run=(run+dt*v*.030)%997;g.visible=!reduced&&k>.03;g.material.uniforms.run.value=run;g.material.uniforms.k.value=k};
+ // Chớp ở điểm chạm của đòn: lõi trắng nở nhanh rồi tắt
+ R3.pop=(x,y,z,size)=>R3.fx.pops.push({x,y,z,size,t:0});
+ R3.popStep=dt=>{const L=R3.fx.pops;for(const o of L){o.t+=dt;const k=1-o.t/.16;if(k>0){R3.glowAt(o.x,o.y,o.z,popC,3.2*k,o.size*(1.2+2.2*(1-k)));R3.glowAt(o.x,o.y,o.z,popW,5*k*k,o.size*.7)}}R3.fx.pops=L.filter(o=>o.t<.16)};
+ const popC=R3.col('#ffd27a'),popW=R3.col('#ffffff');
  let gi=0;
  R3.glowReset=()=>{gi=0};
  R3.glowAt=(x,y,z,c,k,size)=>{if(gi>=GLOW)return;const F=R3.fx;F.gp[gi*3]=x;F.gp[gi*3+1]=y;F.gp[gi*3+2]=z;F.gc[gi*4]=c.r*k;F.gc[gi*4+1]=c.g*k;F.gc[gi*4+2]=c.b*k;F.gc[gi*4+3]=size;gi++};
@@ -93,7 +108,7 @@
    const o={h};
    if(h.kind==='laser'||h.kind==='fire'){
     o.beams={};for(const s of [-1,1]){
-     S.path.at(h.z,s*7.1,0,p);const m=new T.Mesh(R3.prop(h.kind==='fire'?'dragonhead':'pylon'),R3.mProp);m.position.set(p.x,0,p.z);m.rotation.y=-p.h+(h.kind==='fire'?(s<0?PI/2:-PI/2):0);if(h.kind==='fire')m.scale.setScalar(.8);G.add(m);(o.meshes||(o.meshes=[])).push(m);
+     S.path.at(h.z,s*7.1,0,p);const head=h.kind==='fire'&&R3.model('daurong',race.level),m=new T.Mesh(head||R3.prop(h.kind==='fire'?'dragonhead':'pylon'),R3.mProp);m.position.set(p.x,head?1.9:0,p.z);m.rotation.y=-p.h+(h.kind==='fire'?(s<0?PI/2:-PI/2):0);if(h.kind==='fire')m.scale.setScalar(head?.5:.8);G.add(m);(o.meshes||(o.meshes=[])).push(m);
      S.path.at(h.z,s*3.35,h.kind==='fire'?2.0:2.2,p);const b=new T.Mesh(new T.PlaneGeometry(6.7,h.kind==='fire'?4.6:4.2),beamMat(h.kind==='fire'));if(h.kind==='fire'&&s>0)b.scale.x=-1;b.position.set(p.x,p.y,p.z);b.rotation.y=-p.h;b.renderOrder=4;G.add(b);o.beams[s]=b;o.meshes.push(b)
     }
     S.path.at(h.z,0,0,p);if(h.kind==='laser'){const m=new T.Mesh(R3.gateTop||(R3.gateTop=new R3.Mesher().box(14.6,.3,.4,0,5.25,0,{c:'#262b3a',r:.4,m:.7}).box(14,.06,.06,0,5.07,.2,{c:'#ff2a3d',r:.5,g:5}).build()),R3.mProp);m.position.set(p.x,0,p.z);m.rotation.y=-p.h;G.add(m);o.meshes.push(m)}

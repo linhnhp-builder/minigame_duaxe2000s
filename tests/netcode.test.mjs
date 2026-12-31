@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {localD1} from '../scripts/local-d1.mjs';
 import worker from '../dist/server/index.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const {RoadNet,createPredictor}=new Function(read('shared/simulation/online-physics.js')+read('src/features/online/predictor.js')+';return {RoadNet,createPredictor}')();
+const {RoadNet,createPredictor}=new Function(read('src/content/bikes.js')+read('shared/simulation/online-physics.js')+read('src/features/online/predictor.js')+';return {RoadNet,createPredictor}')();
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),realNow=Date.now,url='https://example.org';
 async function race({rtt,jitter,loss=0,fps=60,seed=7,players=3}){
  let r=seed;const rnd=()=>(r=r*16807%2147483647)/2147483647,{DB}=localD1(),T0=1800000000000;let now=0;Date.now=()=>T0+Math.round(now);

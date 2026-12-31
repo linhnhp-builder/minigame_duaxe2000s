@@ -22,11 +22,20 @@ raceScreen.addEventListener('pointermove',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])raceScreen.addEventListener(type,e=>{if(finger?.id===e.pointerId)finger=null});
 function beginDrive(){
- finger=null;assistState.boost=false;if(touchMode)race.aim=clamp(race.p.x,-4.7,4.7);
- dragHint.querySelector?.('b').replaceChildren(touchMode?'Kéo ngón tay để lái':'← → để lái · Space đánh · Shift nitro');
- dragHint.querySelector?.('small').replaceChildren(touchMode?'Xe tự đánh và tự bật nitro':'Hoặc giữ chuột kéo trái, phải');
+ finger=null;if(touchMode)race.aim=clamp(race.p.x,-4.7,4.7);
+ dragHint.querySelector?.('b').replaceChildren(touchMode?'Kéo một ngón để lái · Giữ nút để phóng':'← → để lái · Space đánh · giữ Shift để phóng');
+ dragHint.querySelector?.('small').replaceChildren(touchMode?'Xe tự đấm đá khi áp sát':'Hoặc giữ chuột kéo trái, phải');
  dragHint.hidden=dragHints<=0;dragHints--
 }
+// Nút Phóng: giữ để tăng tốc. Ngón cái giữ nút, ngón kia vẫn lái được cùng lúc.
+const dashBtn=$('#dash');
+dashBtn.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation();if(!race||!['racing','countdown'].includes(view))return;
+ try{dashBtn.setPointerCapture(e.pointerId)}catch{}
+ held.add('boost');readInput();press('boost');if(navigator.vibrate)try{navigator.vibrate(12)}catch{}
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])dashBtn.addEventListener(type,()=>{held.delete('boost');readInput()});
+dashBtn.addEventListener('contextmenu',e=>e.preventDefault());
 let tapSide='',tapLeft=0;
 function resetKeys(){if(race)race.tapBuffer=0;tapLeft=0;tapSide='';held.clear();readInput()}
 function press(k){

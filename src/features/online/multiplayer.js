@@ -181,7 +181,7 @@ const net=(()=>{
  }
  async function ride(c){
   c.screen='race'+c.room.round;
-  await preload;
+  await preload;await R3.loadStage(0);
   if(c!==session||c.room.status!=='race')return;
    resetKeys();hideOverlay();lobby.hidden=true;raceScreen.hidden=false;
   race=new Race(0,0,[0,0,0],signal,1,true,0);

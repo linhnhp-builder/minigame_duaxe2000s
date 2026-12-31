@@ -74,5 +74,6 @@
    for(let k=0;k<3;k++){M.c[(i+k)*3]=c.r;M.c[(i+k)*3+1]=c.g;M.c[(i+k)*3+2]=c.b}
   }
  }
+ R3.has=k=>!!make[k];
  R3.prop=k=>geo[k]||(geo[k]=(()=>{const M=new Mesher();make[k](M);return M.build()})());
 }

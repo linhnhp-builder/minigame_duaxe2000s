@@ -2,7 +2,7 @@
 
 Mọi thứ tạo ra cho game (màn hình, icon, chặng mới, banner, video, bài đăng) phải theo file này. Người hay AI đều áp dụng như nhau.
 
-**Tinh thần:** đêm Việt Nam nhuộm neon, nhìn là muốn vặn ga. Đậm, gọn, góc cạnh. Đẹp nhưng phải nhìn rõ khi đang chạy 158 km/h.
+**Tinh thần:** Việt Nam 2055, nhìn là muốn vặn ga. Mười nơi là mười cảnh khác nhau. Đẹp nhưng phải nhìn rõ khi đang phóng 250 km/h.
 
 ## 10 điều bắt buộc
 
@@ -15,7 +15,7 @@ Mọi thứ tạo ra cho game (màn hình, icon, chặng mới, banner, video, b
 7. **Đường đua luôn là chỗ rõ nhất.** Không đặt gì lên giữa đường ngoài lời báo dưới 2 giây.
 8. **Chất Việt Nam thật.** Bối cảnh là địa danh thật, biển hiệu tiếng Việt có dấu. Không dùng chữ Nhật, Hàn, Trung để tạo cảm giác cyberpunk.
 9. **Tự vẽ, không vay mượn.** Không dùng logo, nhân vật, tên hay font của game và thương hiệu khác, kể cả Cyberpunk 2077.
-10. **Điện thoại trước.** Chỉ một ngón kéo trái phải, không thêm nút lên màn hình đua. Nút trong bảng cao từ 44px.
+10. **Điện thoại trước.** Một ngón kéo trái phải để lái, một nút duy nhất là **Phóng** ở góc phải dưới, cỡ từ 84px. Không thêm nút nào khác lên màn hình đua. Nút trong bảng cao từ 44px.
 
 ## Màu
 
@@ -59,20 +59,26 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 
 **Hình khối:** khối rõ, ít chi tiết vụn, nhận ra ngay từ cách 80 m. Thân xe tối, đường neon chỉ viền theo cạnh. Neon chiếm dưới 15% bề mặt.
 
-**Màu mỗi chặng:** đúng hai màu neon `a` và `b` khác hẳn nhau, cộng một màu chân trời. Xe người chơi phải nổi trên nền chặng.
+**Mỗi chặng là một nơi thật.** Che tên đi vẫn phải đoán ra. Mỗi chặng phải khác các chặng còn lại ở cả năm thứ: thời khắc trong ngày, dạng đất, lan can, cột đèn, và ít nhất hai công trình có thật. Công trình đầu tiên phải hiện ra trong 200 m đầu.
 
-| Chặng | Neon a · b | Chân trời | Dấu ấn |
-|---|---|---|---|
-| Nha Trang | #24e8ff · #ff3d9a | #ff5f8f | biển, dừa, thuyền |
-| Đà Lạt | #4dffb8 · #c05cff | #35b6a0 | thông, sương |
-| Mũi Né | #ffd02e · #ff4a2a | #ff9a3c | đồi cát, quạt gió |
-| Hải Vân | #58b7ff · #ff5a4a | #4c7ea6 | đèo, mưa, sét |
-| Sài Gòn | #22eaff · #ff2f8e | #e0368f | nhà ống, biển hiệu |
-| Hạ Long | #38fff0 · #8f6bff | #2fc4c0 | núi đá trên biển |
-| Ninh Bình | #ffdc3a · #5dff9b | #ffc04d | ruộng lúa, núi đá |
-| Đà Nẵng | #ffc02e · #3f8cff | #ff9a3a | cầu Rồng |
-| Mộc Châu | #ff7ad1 · #7dffb0 | #ff8fb8 | đồi chè, cánh hoa |
-| Mã Pí Lèng | #ff3b3b · #57d6ff | #d6322e | vực, đá, tàn lửa |
+**Giữ màu thật của vật.** Gạch ra gạch, lá ra lá, cát ra cát. Ánh sáng chỉ được ám nhẹ. Neon mạnh chỉ dành cho Sài Gòn và Đà Nẵng, nơi khác chỉ là điểm nhấn.
+
+**Model dựng bằng Blender** trong `tools/blender`, chạy `python tools/blender/build.py`. Bóng khuất nướng sẵn vào màu đỉnh, không dùng ảnh texture nên nét ở mọi khoảng cách. Mỗi chặng tối đa 300 KB.
+
+**Màu mỗi chặng:** hai màu neon `a` và `b` khác hẳn nhau, cộng một màu chân trời. Xe người chơi phải nổi trên nền chặng.
+
+| Chặng | Neon a · b | Chân trời | Thời khắc | Dấu ấn |
+|---|---|---|---|---|
+| Nha Trang | #24e8ff · #ff3d9a | #ff9a6a | hoàng hôn tím cam | Tháp Trầm Hương, tháp Bà Ponagar, cáp treo vượt biển, dừa, dù lá, thuyền thúng |
+| Đà Lạt | #4dffb8 · #c05cff | #7fb8b0 | đêm sương | rừng thông, nhà thờ Con Gà, ga Đà Lạt, biệt thự Pháp, cẩm tú cầu, nhà kính |
+| Mũi Né | #ffd02e · #ff4a2a | #ffd08a | nắng chiều gắt | đồi cát đỏ, tháp Pô Sah Inư, vườn thanh long chong đèn, hải đăng Kê Gà, điện gió |
+| Hải Vân | #58b7ff · #ff5a4a | #93a8b4 | giông xám | vách núi bên phải, vực biển bên trái, Hải Vân Quan, tàu Thống Nhất trên cầu cạn |
+| Sài Gòn | #22eaff · #ff2f8e | #e0368f | nửa đêm neon | nhà ống, dây điện, chợ Bến Thành, nhà thờ Đức Bà, metro, hai tháp cao |
+| Hạ Long | #38fff0 · #8f6bff | #e6f6dc | bình minh ngọc bích | núi đá vôi, cầu dây văng, du thuyền buồm, hòn Trống Mái, làng chài |
+| Ninh Bình | #ffdc3a · #5dff9b | #ffe9a0 | nắng vàng | ruộng lúa ô vuông, cổng tam quan, bảo tháp, trâu và bé mục đồng, cây rơm, tre |
+| Đà Nẵng | #ffc02e · #3f8cff | #3f7ad0 | đêm xanh thẳm | rồng vàng bay dọc cầu, vòm thép, vòng quay, cầu cánh buồm |
+| Mộc Châu | #ff7ad1 · #7dffb0 | #ffe0dc | sáng sớm hồng | đồi chè theo đường đồng mức, hoa mận, hoa đào, nhà sàn, cọn nước |
+| Mã Pí Lèng | #ff3b3b · #57d6ff | #ff8a5a | hoàng hôn đỏ | hẻm vực, sông Nho Quế xanh ngọc, cột cờ Lũng Cú, tam giác mạch, nhà trình tường |
 
 **Bẫy trên đường** phải thấy trước ít nhất 1,5 giây. Màu có nghĩa cố định: xanh lá là có lợi, đỏ là chặn, vàng là xe phía trước.
 
@@ -81,6 +87,13 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 **Giới hạn máy:** một khung hình dưới 80 lần vẽ và 300.000 tam giác ở mức đồ họa thấp nhất. Không tải ảnh ngoài lúc đang đua.
 
 **Chân dung thủ lĩnh:** nét mực đậm, bóng khối, bán thân, tối và rõ nét. Không vẽ giống người thật.
+
+## Tốc độ và đòn đánh
+
+- **Phóng phải thấy khác ngay:** nhanh hơn ít nhất 80 km/h, máy quay lùi và mở rộng góc nhìn, vỏ gió xé trước mũi xe, vệt gió hai bên, tiếng gió rít. Vệt gió không che giữa đường. Không làm nhòe hình.
+- **Đòn đánh có ba nhịp:** lấy đà, chạm, thu về. Chỉ tính trúng ở đúng nhịp chạm, kèm chớp sáng và tiếng.
+- **Đá:** đứng hẳn lên gác chân bên kia, tay giữ lái, thân ngả ra làm đối trọng, đạp thẳng bàn chân sang ngang.
+- **Trúng đòn:** thân trên văng theo hướng lực, một tay tuột khỏi lái. **Bị hạ:** người rời khỏi xe, xe trượt riêng.
 
 ## Chuyển động và âm thanh
 

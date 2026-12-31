@@ -6,7 +6,7 @@ const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');
  await p.goto((process.env.BASE_URL||'http://127.0.0.1:4173')+'/?q=2');await p.waitForTimeout(1500);
  const out=await p.evaluate(async()=>{
   R3.soft=false;pause=()=>{};const atlas=document.createElement('canvas');atlas.width=1360;atlas.height=1100;const g=atlas.getContext('2d');
-  const spot=[300,470,560,820,430,640,700,470,520,900];
+  const spot=[78,95,100,110,88,120,62,40,64,96];
   for(let l=0;l<10;l++){
    data.bike=l%3;await startRace(l,0);active=false;cancelAnimationFrame(frameId);race.cars=[];race.hazards=[];R3.race=null;const q=race.p;q.z=spot[l];q.v=20;q.x=1.3;race.zoom=0;
    race.rivals.forEach((r,i)=>{r.z=q.z+[9,17,30,44,-40,60,26][i];r.x=[-2.4,2.6,-3.4,.6,0,3,-1][i]});for(let i=0;i<24;i++){q.z+=.3;render(race,1/60)}

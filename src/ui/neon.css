@@ -186,6 +186,17 @@ h4{color:var(--blue);font-size:1.12rem}
 #dragHint u:after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--sun);animation:drag 1.7s infinite ease-in-out}
 @keyframes drag{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}
 #dragHint b{font-size:18px;text-transform:none}#dragHint small{color:#a9bccb}
+/* Nút Phóng: góc phải dưới, vừa ngón cái. Nền dâng theo lượng nitro còn lại. */
+#dash{--fill:0;position:absolute;right:max(16px,var(--r));bottom:max(18px,var(--b));width:clamp(84px,24vmin,124px);height:clamp(84px,24vmin,124px);padding:0;z-index:3;background:linear-gradient(0deg,var(--blue) calc(var(--fill)*100%),#0b111cd9 calc(var(--fill)*100%));clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);touch-action:none;transition:scale .08s}
+#dash span{position:absolute;inset:3px;display:grid;place-content:center;justify-items:center;gap:3px;background:linear-gradient(0deg,#22eaff66 calc(var(--fill)*100%),#0b111ce6 calc(var(--fill)*100%));clip-path:inherit;color:var(--paper);pointer-events:none}
+#dash i{font-size:clamp(26px,8vmin,38px)}#dash b{font-size:clamp(15px,4.1vmin,21px);font-style:italic;padding-right:4px}
+#dash.full span{background:var(--blue);color:#08090f;animation:dashReady 1.1s infinite ease-in-out}#dash.full i canvas,#dash.on i canvas{filter:brightness(0)}
+#dash.on{scale:.94}#dash.on span{background:linear-gradient(0deg,#eaf4fb calc(var(--fill)*100%),#22eaff calc(var(--fill)*100%));color:#08090f}
+#dash.off{opacity:.55}
+@keyframes dashReady{50%{background:#eaf4fb}}
+#speed{transition:color .15s}.dashing #speed{color:var(--blue)}
+body:not(.touch) #dash{width:84px;height:84px}
+@media(prefers-reduced-motion:reduce){#dash.full span{animation:none}}
 @media(orientation:portrait){.touch #callout{top:33%}.touch #combo{top:auto;bottom:max(5vh,var(--b));left:50%;right:auto;transform:translateX(-50%)}}
 @media(orientation:landscape) and (max-height:540px){#dragHint{bottom:max(10px,var(--b));padding:8px 18px;gap:4px}#dragHint small{display:none}#dragHint u:after{width:24px;height:24px;margin:-12px}}
 #toast{pointer-events:none}

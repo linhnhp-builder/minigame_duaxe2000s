@@ -31,7 +31,7 @@ function drive(level,mode,seed,gear,touch){
   k.hit=!!r.target()&&r.time%.3<.02;k.boost=p.energy>30||k.boost&&p.energy>4;
   k.brake=false;
   // Cảm ứng: chỉ có ngón tay, phản xạ chậm hơn một nhịp; đánh và nitro do trợ lái lo.
-  if(touch){r.aim??=0;r.aim+=Math.max(-.22,Math.min(.22,goal-r.aim));r.step(1/60,touchAssist(r,{}))}else r.step(1/60,k)
+  if(touch){r.aim??=0;r.aim+=Math.max(-.22,Math.min(.22,goal-r.aim));r.step(1/60,touchAssist(r,{boost:k.boost}))}else r.step(1/60,k)
  }
  return {done:r.done,rank:r.rank,life:r.p.life,time:r.time,heat:r.heatPeak,hurtBy}
 }

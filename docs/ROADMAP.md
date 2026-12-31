@@ -1,6 +1,6 @@
 # Xé Gió · Roadmap
 
-Cập nhật 31/12/2026, bản đang chạy 5.3.0.
+Cập nhật 1/1/2027, bản đang chạy 5.4.0.
 
 **Đang ở giai đoạn 2: cho người thật chơi trên điện thoại thật.** Chưa thêm tính năng lớn cho tới khi qua cổng 2, vì mọi kiểm tra tới giờ đều do máy chạy giả lập.
 
@@ -23,6 +23,7 @@ Ngày và các mức đạt là đề xuất, PO chốt. Tháng 1 ưu tiên game
 - Lái một ngón, hình nét trên mọi máy.
 - Phòng 2–4 người, đã sửa lắc. Bảng xếp hạng ba loại.
 - Quy định thiết kế có máy kiểm tra. Đẩy code là tự lên trang thật.
+- 5.4 (1/1, PO yêu cầu): nút Phóng, 10 cảnh riêng dựng bằng Blender, đấm đá có khớp xương.
 
 ## Giai đoạn 2 · Thử thật
 
@@ -48,9 +49,9 @@ Mỗi tuần một bản, theo thứ tự này. Đổi thứ tự được theo 
 
 | Bản | Tính năng | PIC duyệt |
 |---|---|---|
-| 5.4 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
-| 5.5 | Gửi link thách bạn vượt điểm của mình | PO |
-| 5.6 | Chặng của ngày, cả nhóm đua cùng một đề | PO |
+| 5.5 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
+| 5.6 | Gửi link thách bạn vượt điểm của mình | PO |
+| 5.7 | Chặng của ngày, cả nhóm đua cùng một đề | PO |
 
 **Cổng 3:** 3/10 người mở lại vào hôm sau, và ít nhất một nửa số phòng do người được mời vào chơi tiếp ván hai.
 
