@@ -17,7 +17,7 @@ const results=[];
  fs.mkdirSync(out,{recursive:true});
  const server=process.env.BASE_URL?null:spawn(process.execPath,['scripts/dev.mjs'],{stdio:'ignore'});
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await delay(200)}
- const browser=await pw[engine].launch({...(engine==='chromium'?{args:['--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}:{}),...(engine==='firefox'?{firefoxUserPrefs:{'webgl.force-enabled':true,'webgl.disabled':false}}:{})});
+ const browser=await pw[engine].launch({headless:!process.env.HEADED,...(engine==='chromium'?{args:['--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}:{}),...(engine==='firefox'?{firefoxUserPrefs:{'webgl.force-enabled':true,'webgl.disabled':false}}:{})});
  for(const d of devices){
   const ctx=await browser.newContext({viewport:{width:d.w,height:d.h},deviceScaleFactor:d.dpr,...(d.touch?{hasTouch:true,...(engine!=='firefox'?{isMobile:true}:{})}:{})});
   const page=await ctx.newPage(),errors=[],bad=[];page.setDefaultTimeout(45000);
@@ -37,7 +37,10 @@ const results=[];
    else{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y,{steps:8});await page.mouse.up()}
   };
   await check('Mở game, không lỗi, không thiếu file',async()=>{
-   await page.goto(base+'/',{waitUntil:'load'});await page.waitForFunction(()=>document.body.classList.contains('live'),null,{timeout:60000});await delay(600);
+   await page.goto(base+'/',{waitUntil:'load'});
+   try{await page.waitForFunction(()=>document.body.classList.contains('live'),null,{timeout:60000})}
+   catch{const why=await page.evaluate(()=>{const c=document.createElement('canvas');let m='';c.addEventListener('webglcontextcreationerror',e=>m=e.statusMessage);const g=c.getContext('webgl2');return {webgl2:!!g,message:m,gl:!!R3.gl,ready:R3.ready,hidden:document.hidden}});throw Error('Không dựng được 3D '+JSON.stringify(why)+' '+errors.join(' | '))}
+   await delay(600);
    assert.deepEqual(errors,[]);assert.deepEqual(bad,[])
   });
   await check('Menu, gara, chọn chặng, cách chơi: không tràn ngang, nút đủ lớn',async()=>{

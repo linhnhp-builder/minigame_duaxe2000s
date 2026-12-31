@@ -40,9 +40,11 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: node tests/e2e.test.cjs
+      # Firefox chỉ có WebGL khi chạy có màn hình, nên dùng màn hình ảo.
+      - run: xvfb-run -a node tests/e2e.test.cjs
         env:
           BROWSER: ${{ matrix.browser }}
+          HEADED: ${{ matrix.browser == 'firefox' && '1' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
