@@ -90,7 +90,7 @@ function sizeGame(){
  const w=innerWidth,h=innerHeight;R3.W=w;R3.H=h;R3.portrait=h>w;
  if(!R3.gl||!w||!h)return;
  const budget=[620000,1350000,2600000][R3.tier];
- const scale=Math.max(R3.soft?.34:.6,Math.min(devicePixelRatio||1,renderLimit,Math.sqrt((R3.soft?170000:budget)/(w*h))));
+ const scale=Math.max(R3.soft?.25:.6,Math.min(devicePixelRatio||1,renderLimit,Math.sqrt((R3.soft?100000:budget)/(w*h))));
  R3.gl.setPixelRatio(1);R3.gl.setSize(Math.round(w*scale),Math.round(h*scale),false);
  R3.resizeTargets(world.width,world.height);R3.scale=scale
 }

@@ -118,6 +118,7 @@ const net=(()=>{
   else schedule(c,racing?Math.max(12,145-rtt):r.room.status==='result'?1400:840)
  }
  function roomView(c){
+  if(c.room.status!=='race')window.view3d?.warm(0);
   const {room:s,id}=c,host=s.host===id,result=s.status==='result',self=mine(s,id);
   const key=s.status+s.round;
   if(c.screen!==key){

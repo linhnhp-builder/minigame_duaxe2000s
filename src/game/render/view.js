@@ -83,7 +83,11 @@
  // --- API ---
  window.view3d={
   ready:()=>R3.boot(),
-  prepare(level,r){if(R3.boot())ensureStage(r)},
+  // Dựng cảnh và biên dịch shader khi còn ở phòng chờ, để vào đua là chạy ngay.
+  warm(level){
+   if(R3.warmed===level&&R3.stage?.level===level)return;R3.warmed=level;
+   setTimeout(()=>{try{if(active||overlay.hidden||!R3.boot())return;const r=new Race(level,0,[0,0,0]);r.online=true;r.hazards=[];r.rivals=[];R3.race=null;const back=race;race=null;paint(r,1/60);race=back}catch(e){console.error(e)}},60)
+  },
   race:R3
  };
  window.setupArt=()=>{if(!R3.boot())throw Error('WebGL2 không khả dụng');if(race)ensureStage(race)};
@@ -98,10 +102,12 @@
  };
  const onlineColors=()=>RoadNet.colors;
  // Máy không có GPU: chỉ vẽ khi luồng chính còn rảnh, để lái và mạng luôn được ưu tiên.
- let owed=0,drawn=0,cost=0;
+ let owed=0,drawn=0,cost=0;const px=new Uint8Array(4);
+ // finish() của WebGL trong Chrome chỉ flush; đọc một điểm ảnh mới chờ vẽ xong thật.
+ const sync=()=>{const g=R3.gl.getContext();g.bindFramebuffer(g.FRAMEBUFFER,null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)};
  window.render=(r,dt)=>{
   if(!R3.boot())return;
-  if(R3.soft&&R3.race===r&&dt>0){owed+=dt;const now=performance.now();if(now-drawn<Math.min(400,cost*2.5))return;dt=Math.min(.25,owed);owed=0;const t=now;paint(r,dt);R3.gl.getContext().finish();drawn=performance.now();cost=drawn-t;return}
+  if(R3.soft&&R3.race===r&&dt>0){owed+=dt;const now=performance.now();if(now-drawn<Math.min(700,cost*4))return;dt=Math.min(.25,owed);owed=0;const t=now;paint(r,dt);sync();drawn=performance.now();cost=drawn-t;return}
   paint(r,dt)
  };
  const paint=(r,dt)=>{
