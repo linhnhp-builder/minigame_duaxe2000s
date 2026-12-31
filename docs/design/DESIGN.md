@@ -90,7 +90,7 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 
 ## Logo và hình truyền thông
 
-- Dùng nguyên logo từ `titleArt()` trong `src/ui/art.js`: BỤI trắng, ĐƯỜNG vàng, cờ ca rô xanh, nghiêng. Không đổi màu, không vẽ lại, không kéo méo. Chừa khoảng trống quanh logo ít nhất bằng chiều cao chữ B.
+- Dùng nguyên logo từ `titleArt()` trong `src/ui/art.js`: XÉ trắng, GIÓ vàng, cờ ca rô xanh, nghiêng. Không đổi màu, không vẽ lại, không kéo méo. Chừa khoảng trống quanh logo ít nhất bằng chiều cao chữ X.
 - Banner, video, bài đăng: chụp từ game thật, một xe là nhân vật chính, một câu ngắn, một nút vàng.
 
 ## Kiểm tra trước khi giao
