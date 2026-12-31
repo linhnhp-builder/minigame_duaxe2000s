@@ -8,7 +8,7 @@
   const g=new T.BufferGeometry();F.gp=new Float32Array(GLOW*3);F.gc=new Float32Array(GLOW*4);
   g.setAttribute('position',new T.BufferAttribute(F.gp,3).setUsage(T.DynamicDrawUsage));g.setAttribute('gc',new T.BufferAttribute(F.gc,4).setUsage(T.DynamicDrawUsage));
   F.glow=new T.Points(g,new T.ShaderMaterial({uniforms:{h:{value:800},fogD:R3.U.fogD},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:'attribute vec4 gc;uniform float h,fogD;varying vec3 c;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(gc.w*h/max(.2,-m.z),h*.5);c=gc.rgb*exp(-fogD*fogD*m.z*m.z*.5)*smoothstep(.3,2.,-m.z);}',
+   vertexShader:'attribute vec4 gc;uniform float h,fogD;varying vec3 c;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(gc.w*h/max(.2,-m.z),h*.5);c=gc.rgb*exp(-fogD*fogD*m.z*m.z*.5)*smoothstep(1.2,5.2,-m.z);}',
    fragmentShader:'varying vec3 c;void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;float a=pow(max(0.,1.-r),3.);a+=.35*pow(max(0.,1.-abs(d.y)*22.),2.)*pow(max(0.,1.-abs(d.x)*2.),2.);gl_FragColor=vec4(c*a,1.);}'}));
   F.glow.frustumCulled=false;F.glow.renderOrder=5;s.add(F.glow);
   // Vệt đèn hậu

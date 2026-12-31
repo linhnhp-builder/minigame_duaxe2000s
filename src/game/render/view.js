@@ -94,11 +94,11 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
  window.impact=(side,bad=false)=>{
   if(!R3.ready||!race)return;if(!reduced)shake=bad?1:.35;if(bad)flash=.34;
   const kick=!bad&&race.p.kick;R3.stage.path.at(race.p.z+(bad?-.4:.1),race.p.x+side*(kick?1.25:1.2),kick?1.42:1.62,p);R3.pop(p.x,p.y,p.z,kick||bad?1.35:1);const c=R3.col(bad?'#ff5a3a':'#ffe9a0');
-  for(let j=0;j<(bad?34:20);j++)R3.spark(p.x,p.y,p.z,(Math.random()-.5)*9,(Math.random()-.2)*7,(Math.random()-.5)*8-(race.p.v||0)*.75,.2+Math.random()*.4,c,.3)
+  for(let j=0;j<(bad?34:20);j++)R3.spark(p.x,p.y,p.z,(Math.random()-.5)*9,(Math.random()-.2)*7,(Math.random()-.5)*8-(race.p.v||0)*.75,.2+Math.random()*.35,c,.16)
  };
  window.burst=(r,side)=>{
   if(!R3.ready||reduced)return;shake=.7;R3.stage.path.at(r.p.z,r.p.x+side*1.3,1.3,p);
-  for(let i=0;i<46;i++){const a=i*2.4;R3.spark(p.x,p.y,p.z,cos(a)*(4+i%5*2),2+i%6*1.4,sin(a)*(4+i%5)-(r.p.v||0)*.7,.4+i%4*.12,i%2?R3.sparkCol:R3.col('#ff3d6a'),.4)}
+  for(let i=0;i<46;i++){const a=i*2.4;R3.spark(p.x,p.y,p.z,cos(a)*(4+i%5*2),2+i%6*1.4,sin(a)*(4+i%5)-(r.p.v||0)*.7,.4+i%4*.12,i%2?R3.sparkCol:R3.col('#ff3d6a'),.17)}
  };
  const onlineColors=()=>RoadNet.colors;
  // Máy không có GPU: chỉ vẽ khi luồng chính còn rảnh, để lái và mạng luôn được ưu tiên.
