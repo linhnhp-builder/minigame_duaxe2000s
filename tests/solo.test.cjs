@@ -25,8 +25,8 @@ const fresh={cash:600,level:1,bike:1,bought:[true,true,false],mods:[1,2,0],recor
 const storage={getItem(){return saved},setItem(k,v){saved=v}};
 function tab(){
  let dom={addEventListener(){},classList:{toggle(){}},parentElement:{setAttribute(){}},style:{}},doc={addEventListener(k,f){this[k]=f},body:1};
- const ctrls=['left','right','brake','boost','hit'].map(act=>({dataset:{act},classList:{toggle(){}},setPointerCapture(){}}));
- return new Function('localStorage','window','document','$','$$','drawIcons','setTimeout','navigator','impact','burst',src+'\n'+app+';return {data,settle,controls,keys,resetKeys,results,play:r=>{race=r;view="racing"},click:k=>document.click({target:{closest:()=>({dataset:{do:k}})}})}')(storage,{addEventListener(){}},doc,()=>dom,x=>x==='#touch button'?ctrls:[],()=>{},()=>{},{},()=>{},()=>{});
+ const win={addEventListener(k,f){this[k]=f}};
+ return new Function('localStorage','window','document','$','$$','drawIcons','setTimeout','navigator','impact','burst',src+'\n'+app+';return {data,settle,win:window,keys,resetKeys,results,play:r=>{race=r;view="racing"},click:k=>document.click({target:{closest:()=>({dataset:{do:k}})}})}')(storage,win,doc,()=>dom,()=>[],()=>{},()=>{},{},()=>{},()=>{});
 }
 const a=tab();assert.equal(a.data.cash,600);assert.equal(a.data.bike,1);assert.deepEqual(a.data.mods,[1,2,0]);assert.equal(a.data.kit,0);
 a.click('fit1');assert.equal(a.data.cash,150);assert.equal(tab().data.kit,1);a.click('fit2');assert.equal(a.data.cash,150);
@@ -36,6 +36,6 @@ for(let i=0;i<10;i++){
  a.settle(r);assert.equal(a.data.cash,cash);a.click('fit'+(i+4));assert.equal(tab().data.kit,i+4);assert.equal(a.data.cash,cash);
 }
 let loss=active();loss.boss.z=loss.stage.len+2;loss.p.z=loss.stage.len-.001;loss.p.v=42;loss.step(1/60,{});assert.equal(loss.beatBoss,false);assert.equal(loss.rank,2);
-const ptr=id=>({pointerId:id,preventDefault(){}});
-a.play(active());a.controls[0].onpointerdown(ptr(1));a.controls[3].onpointerdown(ptr(2));assert(a.keys.left&&a.keys.boost);a.controls[3].onpointercancel(ptr(2));assert(a.keys.left&&!a.keys.boost);a.controls[4].onpointerdown(ptr(3));assert(a.keys.left&&a.keys.hit);a.resetKeys();assert(!Object.values(a.keys).some(Boolean));
+const key=code=>({code,preventDefault(){}});
+a.play(active());a.win.keydown(key('ArrowLeft'));a.win.keydown(key('ShiftLeft'));assert(a.keys.left&&a.keys.boost);a.win.keyup(key('ShiftLeft'));assert(a.keys.left&&!a.keys.boost);a.win.keydown(key('Space'));assert(a.keys.left&&a.keys.hit);a.resetKeys();assert(!Object.values(a.keys).some(Boolean));
 console.log('PASS combo, counter, dodge, crash, 5 event types, pursuit loss, 13 kits, 10 trophies, record bonus, equipment, old save, exact-once payout, simultaneous input and cancel');

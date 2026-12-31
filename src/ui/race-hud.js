@@ -4,7 +4,6 @@ function drawHUD(){
  const r=race,p=r.p;
  textSet(hud.rank,String(r.rank));textSet(hud.speed,String(Math.round(p.v*3.6)));textSet(hud.remaining,Math.max(0,Math.ceil(r.stage.len-p.z))+' m');
  hud.hp.style.transform='scaleX('+p.life/100+')';hud.boost.style.transform='scaleX('+p.energy/r.spec.cap+')';hud.progress.style.transform='scaleX('+Math.min(1,p.z/r.stage.len)+')';
- controls[4].classList.toggle('ready',!!r.target());controls[4].classList.toggle('counter',p.counter>0);
  const heat=r.online?0:r.heatLevel();if(hud.heat.dataset.level!==String(heat)){hud.heat.dataset.level=heat;for(let i=0;i<5;i++)hud.heat.lastElementChild.children[i].className=i<heat?'on':''}
  const gap=Math.round(r.boss.z-p.z);
  textSet(hud.gap,leaders[r.level][0]+' · '+(r.boss.done?'Đã về đích':r.boss.fall?'Đang ngã':Math.abs(gap)<3?'Sát bên':(gap>0?'Trước ':'Sau ')+Math.abs(gap)+' m'));
@@ -16,5 +15,4 @@ function drawHUD(){
  }
  const hideCombo=r.combo<2&&!p.counter;if(hud.combo.hidden!==hideCombo)hud.combo.hidden=hideCombo;
  textSet(hud.combo,p.counter?'Phản công':'Combo ×'+r.combo);
- controls[3].classList.toggle('empty',p.energy<1||p.block>0);
 }

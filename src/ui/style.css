@@ -135,34 +135,21 @@ small{font:normal .86rem/1.35 Arial,sans-serif;color:#d2dce1;text-transform:none
 #count{font-size:clamp(92px,19vmin,172px);color:var(--sun);top:37%;line-height:1}
 #count small{display:block;text-transform:uppercase;font:clamp(23px,5vmin,43px)/1.15 Race;color:var(--paper);text-shadow:0 3px var(--ink),2px 0 var(--ink),-2px 0 var(--ink),0 -2px var(--ink);white-space:nowrap}
 #callout{font-size:clamp(22px,4.75vmin,42px);top:25%;color:#ffdc37}
-#touch{position:absolute;inset:0;pointer-events:none;--pad:clamp(56px,min(10.6vw,17vh),92px)}
-#steer,#fight{position:absolute;display:flex;align-items:end;bottom:max(var(--b),5.9vh);gap:clamp(8px,1.5vw,20px);pointer-events:auto}
-#steer{left:max(3.4vw,var(--l))}#fight{right:max(3.4vw,var(--r))}
-#touch button{height:var(--pad);width:var(--pad);border-radius:50%;background:#0a162aca;font-size:calc(var(--pad)*.44);border:2.5px solid var(--paper);box-shadow:0 0 0 2px #0a1422,0 6px #11131ee6,inset 0 -5px #080e1b55}
-#steer button{border-radius:24%;width:calc(var(--pad)*1.06)}
-#touch button[data-act=hit]{height:calc(var(--pad)*1.12);width:calc(var(--pad)*1.12);background:var(--red);font-size:calc(var(--pad)*.58)}
-#touch button[data-act=boost]{position:absolute;right:calc(var(--pad)*.95);bottom:calc(var(--pad)*1.04);background:#047995}
-#touch button[data-act=brake],#touch button[data-act=boost]{width:calc(var(--pad)*.84);height:calc(var(--pad)*.84)}
-#touch button.down{background:var(--sun);box-shadow:0 0 0 3px var(--ink),inset 0 4px 3px #0304057a;scale:.93}
-#touch button.down i canvas{filter:brightness(.1)}
-#touch button[data-act=hit].ready{outline:4px solid #ffda36;outline-offset:2px}
-#touch button[data-act=boost].empty{opacity:.55}
-kbd{position:absolute;font-size:14px;bottom:-25px;text-shadow:0 1px 4px black,0 1px 3px black}
-@media(pointer:coarse),(orientation:portrait),(max-height:540px){kbd{display:none}}
+
 @media(orientation:portrait){
  .headsup{gap:8px}
- #touch{--pad:clamp(52px,16.4vw,89px)}
- #steer,#fight{bottom:max(4.6vh,calc(var(--b) + 9px));gap:10px}
- #fight{right:var(--r)}#steer{left:var(--l)}
+
+
+
  #pace{top:calc(var(--t) + clamp(44px,7.7vh,65px) + 12px);left:var(--l);transform:skew(-7deg);height:39px;font-size:14px;padding:0 10px}
- #fight button[data-act=boost]{right:1vw;bottom:calc(var(--pad)*1.34)}
+
  .meters .trackbar{width:clamp(60px,17.4vw,116px)}
  #rankbox{font-size:clamp(16px,5vw,23px)}#distance{font-size:clamp(17px,4vw,21px)}
  #distance,#status{height:clamp(46px,6.8vh,65px)}
- #touch button{border-width:2px}#callout{top:27%}
+#callout{top:27%}
 }
 @media(max-width:355px){
- .headsup{left:10px;right:10px;gap:6px}#status{padding:0 6px}.meters .trackbar{width:52px}#distance{min-width:86px;padding-left:5px;padding-right:5px}#fight,#steer{gap:7px}
+ .headsup{left:10px;right:10px;gap:6px}#status{padding:0 6px}.meters .trackbar{width:52px}#distance{min-width:86px;padding-left:5px;padding-right:5px}
 }
 @media (orientation:portrait) and (min-aspect-ratio:53/100) and (max-aspect-ratio:2/3){
  .mainMenu{padding-top:calc(var(--t) + 47px)}
@@ -292,9 +279,9 @@ kbd{position:absolute;font-size:14px;bottom:-25px;text-shadow:0 1px 4px black,0 
 #rivalHUD .face{width:35px;border-radius:5px}
 #challenge,#combo{padding:7px 11px;left:50%;transform:translateX(-50%);white-space:nowrap;top:calc(var(--t) + clamp(44px,7.7vh,65px) + 9px);color:var(--sun);border-bottom:2px solid var(--sun)}
 #combo{color:#6ff8ff;top:calc(var(--t) + clamp(44px,7.7vh,65px) + 9px);left:auto;right:var(--r);transform:none;border-color:var(--blue)}
-#touch button[data-act=boost]{right:calc(var(--pad)*.07);bottom:calc(var(--pad)*1.29)}
-#touch button[data-act=hit].counter{background:#fa9527;outline:4px solid #40edff}
-#touch button[data-act=boost] kbd{bottom:auto;top:-22px}
+
+
+
 #callout{top:30%;font-size:clamp(19px,4.35vmin,37px)}
 @media(orientation:portrait){
  #rivalHUD{top:calc(var(--t) + clamp(46px,6.8vh,65px) + 10px);left:auto;right:var(--r);font-size:16px}
@@ -330,7 +317,7 @@ kbd{position:absolute;font-size:14px;bottom:-25px;text-shadow:0 1px 4px black,0 
  #rivalHUD,#challenge,#combo{font-size:15px}
  #rivalHUD .face{width:28px}
  #callout{top:26%}
- #touch{--pad:clamp(54px,min(10.6vw,16vh),82px)}
+
 }
 @media(orientation:landscape) and (max-width:700px){
  #rivalHUD{font-size:13px}#challenge{font-size:14px;left:55%}#combo{top:39%;right:8px;font-size:14px}

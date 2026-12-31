@@ -24,7 +24,7 @@
  }
  R3.Path=Path;
  // Uniform dùng chung cho đất, nước, đường, nhà.
- const U=R3.U={time:R3.uTime,fogC:{value:new T.Color()},fogD:{value:.005},nA:{value:new T.Color()},nB:{value:new T.Color()},mirror:{value:null},mirrorM:{value:new T.Matrix4()},mirrorOn:{value:1},rider:{value:new T.Vector4()},wet:{value:.8},horC:{value:new T.Color()},zenC:{value:new T.Color()},bolt:{value:0},finish:{value:0},noise:{value:null},glowPow:{value:1},calm:{value:0}};
+ const U=R3.U={time:R3.uTime,fogC:{value:new T.Color()},fogD:{value:.005},nA:{value:new T.Color()},nB:{value:new T.Color()},mirror:{value:null},mirrorM:{value:new T.Matrix4()},mirrorOn:{value:1},rider:{value:new T.Vector4()},wet:{value:.8},horC:{value:new T.Color()},zenC:{value:new T.Color()},bolt:{value:0},finish:{value:0},noise:{value:null},glowPow:{value:1},calm:{value:0},sunD:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color()}};
  const head=`uniform float time,fogD,mirrorOn,wet,bolt,finish,glowPow,calm;uniform vec3 fogC,nA,nB,horC,zenC;uniform sampler2D mirror,noise;uniform vec4 rider;varying vec3 wp;varying vec2 r2;varying vec4 mp;`+R3.glsl+`
   vec3 fogged(vec3 c,float d){float f=1.-exp(-fogD*fogD*d*d);return mix(c,fogC*(1.+bolt*1.4),f);}
   vec3 mirrored(vec2 n,float lod){vec2 q=mp.xy/mp.w+n;return textureLod(mirror,q,lod).rgb;}`;
@@ -59,7 +59,7 @@
   vec3 light=vec3(.16,.17,.24)*(.6+bolt*9.)+horC*.10;
   // Đèn pha của người chơi, hắt neon từ hai lề và biển hiệu
   float hd=z-rider.y,hx=x-rider.x-rider.w*hd*.12;float beam=exp(-pow(hx/(.55+.13*max(hd,0.)),2.))*smoothstep(.2,4.,hd)*exp(-max(hd,0.)/19.);
-  light+=vec3(1.,.95,.86)*beam*7.5*rider.z;
+  light+=vec3(1.,.95,.86)*beam*mix(7.5,3.4,calm)*rider.z;
   float cell=floor(z/17.),cz=(fract(z/17.)-.5)*17.,ra=h1(cell*1.7),rb2=h1(cell*3.1+5.);
   vec3 spill=nB*exp(-(6.4+x)*.62)+nA*exp(-(6.4-x)*.62);
   spill+=(mix(nA,nB,step(.5,ra))*exp(-(6.+x)*.32)*ra+mix(nB,nA,step(.5,rb2))*exp(-(6.-x)*.32)*rb2)*exp(-cz*cz*.03)*1.5*glowPow;
@@ -110,6 +110,18 @@
   ${holo?`uvs.x+=step(.985,h2(vec2(floor(lv.y*40.),floor(time*9.+s*7.))))*.012;vec3 c=texture2D(map,uvs).rgb;float l=.72+.28*sin(lv.y*420.-time*7.);float e=smoothstep(0.,.06,lv.x)*smoothstep(0.,.06,1.-lv.x)*smoothstep(0.,.05,lv.y);float fl=.82+.18*step(.12,fract(sin(floor(time*11.)+s*31.)*43.));
   gl_FragColor=vec4((c*2.3*l+vec3(.02,.05,.08)*e)*fl*e*f,1.);`:`vec3 c=texture2D(map,uvs).rgb;float fl=s>.8?.35+.65*step(.25,fract(sin(floor(time*13.)+s*57.)*91.)):1.;c=c*c*3.6*fl+c*.12;gl_FragColor=vec4(mix(fogC,c,f),1.);`}}`});
 
+ // Nhà cửa, cây, đèn, vách đá: chiếu sáng đơn giản, rẻ hơn nhiều so với PBR dành cho xe và người.
+ const sceneryMat=()=>new T.ShaderMaterial({uniforms:U,vertexShader:`attribute vec3 col;attribute vec4 mat;uniform float time;uniform vec3 nA;varying vec3 wp,n3,c3;varying vec4 m4;varying vec2 r2;varying vec4 mp;
+  void main(){vec3 p=position,n=normal;if(mat.w>2.5){float a=time*1.1;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));p.xy=r*(p.xy-vec2(0.,30.))+vec2(0.,30.);n.xy=r*n.xy;}
+   mat4 M=modelMatrix;
+   #ifdef USE_INSTANCING
+   M=M*instanceMatrix;
+   #endif
+   vec4 w=M*vec4(p,1.);wp=w.xyz;n3=normalize(mat3(M)*n);c3=mat.w>1.5&&mat.w<2.5?col*nA:col;m4=mat;r2=vec2(0.);mp=vec4(0.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:head+`uniform vec3 sunD,sunC;varying vec3 n3,c3;varying vec4 m4;void main(){float d=distance(wp,cameraPosition);vec3 n=normalize(n3),v=(cameraPosition-wp)/d;
+   vec3 amb=mix(zenC*.8,horC*.62,n.y*.5+.5)+vec3(.09,.095,.12);vec3 dif=sunC*max(dot(n,sunD),0.)*.42;
+   vec3 rf=reflect(-v,n);float gl=(1.-m4.x);vec3 env=mix(zenC,horC,smoothstep(-.1,.7,rf.y))*.9+mix(nB,nA,step(0.,rf.x))*pow(max(0.,1.-abs(rf.y)),3.)*.35;
+   vec3 c=c3*(amb+dif+bolt*3.)*(1.-m4.y*.6)+env*mix(vec3(.05),c3,m4.y)*gl*gl*1.1;c+=c3*m4.z*.7;gl_FragColor=vec4(fogged(c,d),1.);}`});
  // --- Bầu trời: nướng một lần vào texture rồi chỉ còn một lần đọc ---
  function bakeSky(th){
   const size=R3.tier===0?1024:2048,rt=R3.skyRT||(R3.skyRT=new T.WebGLRenderTarget(size,size/2,{type:T.HalfFloatType,depthBuffer:false,wrapS:T.RepeatWrapping}));
@@ -166,7 +178,8 @@
   R3.scene.fog=new T.FogExp2(th.fog,th.fogD);S.env=envFor(th);R3.scene.environment=S.env.texture;R3.scene.environmentIntensity=1.15*th.amb;
   R3.sun.color.set(th.sun[3]).lerp(R3.col(th.hor),.4);R3.sun.intensity=1.5*th.amb;R3.sun.position.set(sin(th.sun[0])*40,18+th.sun[1]*40,-cos(th.sun[0])*40);R3.hemi.color.set(th.hor);R3.hemi.groundColor.set(th.zen);R3.hemi.intensity=.75*th.amb;
   R3.sky.material.uniforms.t.value=bakeSky(th).texture;R3.mFinal.uniforms.lift.value.set(th.b).lerp(R3.col(th.zen),.5);
-  const mats=S.mats={prop:R3.mProp,road:surf(roadFS),tower:R3.mTower||(R3.mTower=towerMat()),sign:R3.mSign||(R3.mSign=signMat(false)),holo:R3.mHolo||(R3.mHolo=signMat(true))};
+  U.sunD.value.copy(R3.sun.position).normalize();U.sunC.value.copy(R3.sun.color).multiplyScalar(th.amb);
+  const mats=S.mats={prop:R3.mProp,scenery:R3.mScenery||(R3.mScenery=sceneryMat()),road:surf(roadFS),tower:R3.mTower||(R3.mTower=towerMat()),sign:R3.mSign||(R3.mSign=signMat(false)),holo:R3.mHolo||(R3.mHolo=signMat(true))};
   mats.prop.userData.neon.value.set(th.a);
   const surface=(geo,m,layer=1)=>{const o=new T.Mesh(geo,m);o.userData.own=true;o.layers.set(layer);o.frustumCulled=false;root.add(o);return o};
   surface(path.ribbon(-80,S.len+620,4,[[-6.3,0],[-3,0],[0,0],[3,0],[6.3,0]]),mats.road);
@@ -177,7 +190,7 @@
   const side={0:[0,1],3:[0,1],5:[0,0],7:[0,0]}[level]||[1,1];
   if(th.base==='water'||side[0])for(const s of [-1,1])if(side[s<0?0:1])surface(path.ribbon(-80,S.len+620,6,s<0?[[-130,-.15],[-30,-.08],[-6.3,-.03]]:[[6.3,-.03],[30,-.08],[130,-.15]]),land);
   // Dải phân cách có đèn chạy dọc hai bên
-  const rail=(s,prof,o)=>{const g=path.ribbon(-80,S.len+620,5,prof);const n=g.attributes.position.count,c=R3.col(o.c),cs=new Float32Array(n*3),ms=new Float32Array(n*4);for(let i=0;i<n;i++){cs.set([c.r,c.g,c.b],i*3);ms.set([o.r,o.m||0,o.g||0,0],i*4)}g.setAttribute('col',new T.BufferAttribute(cs,3));g.setAttribute('mat',new T.BufferAttribute(ms,4));surface(g,mats.prop,0)};
+  const rail=(s,prof,o)=>{const g=path.ribbon(-80,S.len+620,5,prof);const n=g.attributes.position.count,c=R3.col(o.c),cs=new Float32Array(n*3),ms=new Float32Array(n*4);for(let i=0;i<n;i++){cs.set([c.r,c.g,c.b],i*3);ms.set([o.r,o.m||0,o.g||0,0],i*4)}g.setAttribute('col',new T.BufferAttribute(cs,3));g.setAttribute('mat',new T.BufferAttribute(ms,4));surface(g,mats.scenery,0)};
   for(const s of [-1,1]){
    const w=x=>x*s,f=a=>s>0?a:a.slice().reverse();
    rail(s,f([[w(6.32),0],[w(6.42),.34],[w(6.5),.80],[w(6.74),.80],[w(6.95),0]]),{c:'#1b1e2a',r:.55,m:.3});
@@ -189,7 +202,7 @@
    const M=new R3.Mesher(),pts=[],rad=[],p={};for(let z=-40;z<S.len+60;z+=1.5){path.at(z,s*9.6,1.8+3.4*(.5+.5*sin(z/13)),p);pts.push([p.x,p.y,p.z]);rad.push(.75)}
    const n0=M.c.length;M.tube(pts,rad,{c:'#ffab1a',r:.3,m:.75,g:.42},12,false);for(let i=n0;i<M.c.length;i+=18){const k=i/18,ring=Math.floor(k/24),seg=Math.floor(k/2)%12,v=(ring+seg)%2?1:.38;for(let j=0;j<18;j++)M.c[i+j]*=v}
 for(let i=0;i<pts.length;i+=3){M.add(new T.ConeGeometry(.28,1.1,4),{c:'#ff5a1a',r:.5,g:1.7},xf(pts[i][0],pts[i][1]+1.05,pts[i][2]));}
-   const o=new T.Mesh(M.build(),mats.prop);o.userData.own=true;o.frustumCulled=false;root.add(o)
+   const o=new T.Mesh(M.build(),mats.scenery);o.userData.own=true;o.frustumCulled=false;root.add(o)
   }
   place(S,race);R3.applyTier?.();return S
  };
@@ -207,7 +220,7 @@ for(let i=0;i<pts.length;i+=3){M.add(new T.ConeGeometry(.28,1.1,4),{c:'#ff5a1a',
   const board=(t,z,x,y,w,face='back')=>put('sign',z,x,{y,sx:w,sy:w*.25,face,extra:[...wide(R3.signIndex[t]),0]});
   const holo=(z,x,y,h,i=Math.floor(R()*4))=>put('holo',z,x,{y:y+h/2,sx:h/2,sy:h,face:'back',turn:(x<0?.35:-.35),extra:[i/4,0,.25,1,R()]});
   const tower=(z,x,w,h,d)=>{put('tower',z,x,{y:h/2-1,sx:d,sy:h,sz:w,extra:[R(),R(),R(),R()]});if(R()>.45)put('tower',z,x,{y:h+h*.11-1,sx:d*.62,sy:h*.24,sz:w*.62,extra:[R(),R(),R(),R()]})};
-  const street=(s,z0,z1,gap=0)=>{for(let z=z0;z<z1;z+=4.55){if(R()<gap||R()<[.35,.18,0][R3.tier]){z+=2;continue}put('house'+Math.floor(R()*4),z,s*(9.4+R()*.5),{sy:.92+R()*.22});if(R()>.52)sign(z+1.9,s*(8.05+R()*.5),4.2+R()*4,2.6+R()*1.8);if(R()>.9)board(['TRÀ SỮA 24H','VÁ XE TẠI CHỖ','ĐỘ XE CHÍNH HÃNG','HỦ TIẾU GÕ','TẠP HÓA CÔ BA','NƯỚC MÍA SIÊU SẠCH','ĂN ĐÊM','QUÁN ỐC NEON'][Math.floor(R()*8)],z,s*9.2,3.4,4.1,'in')}};
+  const street=(s,z0,z1,gap=0)=>{for(let z=z0;z<z1;z+=4.55){if(R()<gap||R()<[.35,.1,0][R3.tier]){z+=2;continue}put('house'+Math.floor(R()*4),z,s*(9.4+R()*.5),{sy:.92+R()*.22});if(R()>.52)sign(z+1.9,s*(8.05+R()*.5),4.2+R()*4,2.6+R()*1.8);if(R()>.9)board(['TRÀ SỮA 24H','VÁ XE TẠI CHỖ','ĐỘ XE CHÍNH HÃNG','HỦ TIẾU GÕ','TẠP HÓA CÔ BA','NƯỚC MÍA SIÊU SẠCH','ĂN ĐÊM','QUÁN ỐC NEON'][Math.floor(R()*8)],z,s*9.2,3.4,4.1,'in')}};
   const skyline=(s,z0,z1,near=26,tall=1)=>{for(let z=z0;z<z1;z+=15+R()*12){tower(z,s*(near+R()*18),11+R()*10,(22+R()*R()*85)*tall,11+R()*10);if(!low||R()>.5)tower(z+6,s*(near+36+R()*40),16+R()*14,(45+R()*110)*tall,16+R()*12)}};
   if(level===4){for(const s of [-1,1]){street(s,-70,end,.05);skyline(s,-70,end,24)}for(let z=60;z<end;z+=64)put('lanterns',z,0,{face:'back'});for(let z=90;z<end;z+=105+R()*60)holo(z,(R()<.5?-1:1)*(15+R()*5),13+R()*8,15+R()*8)}
   if(level===0){street(1,-70,end,.16);skyline(1,-70,end,27,.8);for(let z=-60;z<end;z+=11.5){put('palm',z,7.9,{s:.8+R()*.25,turn:R()*6});if(R()>.4)put('palm',z+4,-7.5,{s:.72+R()*.2,turn:R()*6,y:-.4})}for(let z=60;z<end;z+=120)put('boat',z,-38-R()*50,{y:-1.2,turn:R()*6,s:1.2});for(let z=140;z<end;z+=230)holo(z,-19,1,17)}
@@ -235,7 +248,7 @@ for(let i=0;i<pts.length;i+=3){M.add(new T.ConeGeometry(.28,1.1,4),{c:'#ff5a1a',
    for(const k in kinds){
     const L=kinds[k],spec=k==='sign'||k==='holo'||k==='tower';let g=spec?(k==='tower'?cube:plane).clone():R3.prop(k);
     if(spec){const w=k==='tower'?4:5,a=new Float32Array(L.length*(w===4?4:4)),b=new Float32Array(L.length);L.forEach((o,i)=>{a.set(o.extra.slice(0,4),i*4);if(w===5)b[i]=o.extra[4]});g.setAttribute(k==='tower'?'seed':'rect',new T.InstancedBufferAttribute(a,4));if(w===5)g.setAttribute('sd',new T.InstancedBufferAttribute(b,1))}
-    const o=new T.InstancedMesh(g,spec?mats[k]:mats.prop,L.length);L.forEach((x,i)=>o.setMatrixAt(i,x.m));o.userData.own=spec;o.userData.kind=k;o.frustumCulled=false;if(k==='holo')o.renderOrder=3;group.add(o)
+    const o=new T.InstancedMesh(g,spec?mats[k]:mats.scenery,L.length);L.forEach((x,i)=>o.setMatrixAt(i,x.m));o.userData.own=spec;o.userData.kind=k;o.frustumCulled=false;if(k==='holo')o.renderOrder=3;group.add(o)
    }
   }
  }

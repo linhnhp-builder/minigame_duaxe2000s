@@ -32,10 +32,10 @@
   o.mat.userData.power.value=(R3.calm?.72:1)*(r.safe>.4&&!f&&Math.floor(t*12)%2?.25:1)*power;
   o.under.material.uniforms.k.value=(own?.55:.42)*(R3.calm?.6:1)*(r.boost?1.35:1);
   const c=cos(p.h),n=sin(p.h),L=roll*-1.2,bx=p.x-n*1.35+c*L,bz=p.z+c*1.35+n*L;
-  R3.glowAt(bx,1.28*(f?.4:1),bz,tail,r.v<20&&own?1.1:.5,own?.8:1.15);
+  R3.glowAt(bx,1.28*(f?.4:1),bz,tail,(r.v<20&&own?1.1:.5)*(R3.calm?.45:1),own?.6:.9);
   if(!own||R3.lobby)R3.glowAt(p.x+n*1.25,1.08,p.z-c*1.25,white,.55,1.2);
   if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
-  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,(r.boost?2.2:1.5)*(R3.calm?.45:1));
+  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,R3.calm?(r.boost?1:own?0:.35):r.boost?2.2:1.5);
   return p
  }
  function carMesh(o){
@@ -51,17 +51,17 @@
   if(R3.calm)R3.mProp.userData.power.value=.7;
   R3.ready=true;sizeGame();return true
  };
- R3.applyTier=()=>{R3.U.mirrorOn.value=R3.tier>0?1:0};
+ R3.applyTier=()=>{R3.U.mirrorOn.value=R3.tier===2?1:0};
  function ensureStage(r){
   if(R3.stage?.level!==r.level){R3.buildWorld(r,r.level);R3.weather(R3.stage.th.weather)}
-  if(R3.race!==r){R3.race=r;R3.buildHazards(r);clearCars();for(let i=0;i<9;i++)R3.trailOff(i);R3.fx.sparks.length=0;cam.init=false;for(const b of bikes3){b.G.visible=false;b.tagKey=''}}
+  if(R3.race!==r){R3.race=r;R3.buildHazards(r);clearCars();for(let i=0;i<9;i++)R3.trailOff(i);R3.fx.sparks.length=0;cam.init=false;R3.restartMeter();for(const b of bikes3){b.G.visible=false;b.tagKey=''}}
  }
  // Vẽ một khung: gương mặt đường → cảnh chính → hậu kỳ.
  function draw(){
   const gl=R3.gl,c=R3.camera,F=R3.fx,h=world.height;R3.glowFlush();R3.trailFlush();gl.info.reset();
   F.glow.material.uniforms.h.value=h*1.1;F.dust.material.uniforms.h.value=h;F.dust.material.uniforms.cam.value.copy(c.position);F.rain.material.uniforms.cam.value.copy(c.position);
   c.updateMatrixWorld();
-  if(R3.tier>0){
+  if(R3.tier===2){
    const m=R3.mirror;m.fov=c.fov;m.aspect=c.aspect;m.near=.12;m.far=700;m.updateProjectionMatrix();
    const d=V(0,0,-1).applyQuaternion(c.quaternion),up=V(0,1,0).applyQuaternion(c.quaternion);
    m.position.set(c.position.x,-c.position.y,c.position.z);look.set(c.position.x+d.x,-(c.position.y+d.y),c.position.z+d.z);m.up.set(up.x,-up.y,up.z);m.lookAt(look);m.updateMatrixWorld();
@@ -183,7 +183,7 @@
   const garage=view==='garage'&&!!$('#bike3d'),menu=!lobby.hidden&&overlay.hidden;
   if(document.hidden||!(garage||menu)||active&&!raceScreen.hidden){last=now;return}
   const gap=R3.soft?180:30;if(now-last<gap)return;const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(!R3.showFrame(dt,garage))return;if(!shown){shown='1';document.body.classList.add('live')}
+  if(!R3.showFrame(dt,garage))return;if(!shown){shown='1';document.body.classList.add('live');if(R3.soft)toast('Trình duyệt đang tắt tăng tốc đồ họa nên hình sẽ mờ và giật. Bật lại trong cài đặt trình duyệt.')}
   if(garage){const c=$('#bike3d'),g=c.getContext('2d'),k=Math.max(c.width/world.width,c.height/world.height),w=c.width/k,h=c.height/k;g.drawImage(world,(world.width-w)/2,(world.height-h)*.5,w,h,0,0,c.width,c.height)}
  }
  R3.startLobby=()=>{if(!raf)preload.then(()=>{if(!raf)raf=requestAnimationFrame(tick)})}

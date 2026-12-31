@@ -42,13 +42,14 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 ## Điều khiển
 
 - **Cảm ứng**: kéo một ngón trái/phải ở bất kỳ đâu (`race.aim` là vị trí ngang ngón tay chỉ tới, xem `src/platform/input.js`). Không có nút bấm: `src/game/touch-assist.js` tự đánh khi áp sát và tự bật nitro khi đầy bình, đường trống.
-- **Bàn phím**: ←/→ lái, Space đánh, Shift nitro, ↓ phanh.
+- **Máy tính**: ←/→ lái, Space đánh, Shift nitro, ↓ phanh; hoặc giữ chuột kéo ngang như cảm ứng. Không có nút trên màn hình.
 - **Né**: không có nút. Lách ra khi đối thủ hiện dấu đỏ thì được 18 nitro và phản công.
 - **Online**: vị trí ngón tay gửi chung trong trường `keys` (bit 6 và bit 7–12).
 
 ## Đồ họa
 
-Ba mức chất lượng tự chọn theo máy và tự hạ khi dưới 38 FPS. Ép mức bằng `?q=0`, `?q=1`, `?q=2`. Màn cảm ứng dùng chế độ dịu mắt (`R3.calm`): không quang sai, rung hay nhòe tốc độ, và khi máy yếu thì bỏ phản chiếu trước, giữ độ nét sau cùng. Cần WebGL2.
+Nét trước hết: luôn vẽ theo điểm ảnh thật của màn hình (màn 1x vẽ dư 1,5 lần), khử răng cưa trong bước hậu kỳ, không quang sai, không rung, không nhòe tốc độ. Xe và người dùng PBR, cảnh vật dùng vật liệu rẻ (`sceneryMat`).
+Khi trung vị dưới 45 FPS: bỏ phản chiếu trước (tier 2→1), sau đó mới giảm 15% độ nét mỗi bước, có sàn; nếu giảm mà không mượt hơn thì trả lại. Ép mức bằng `?q=0|1|2`. `?fx=1` bật lại hiệu ứng điện ảnh để quay clip. Cần WebGL2.
 Đổi cảnh hoặc màu thì chụp lại ảnh chặng bằng `scripts/capture-thumbs.cjs`. File three.js rút gọn được tạo từ `src/game/render/vendor/three-entry.js` bằng esbuild (`--format=iife --global-name=THREE --minify`).
 
 Read [Architecture](docs/architecture.md) and [Release checklist](release/README.md) before changing cross-cutting features.

@@ -56,7 +56,7 @@ const delay = ms => new Promise(r=>setTimeout(r,ms));
   await Promise.all(pages.slice(0,4).map(async (p,i)=>{try{await p.locator('#race').waitFor({state:'visible',timeout:25000});console.log('Race visible',i)}catch(e){console.error('Race not visible',i,(await p.locator('body').innerText()).slice(0,600),errors);throw e}}));
   for(const p of pages.slice(0,4)){
     await p.waitForFunction(()=>parseInt(document.querySelector('#speed').textContent,10)>0,null,{timeout:25000});
-    assert(!await p.locator('#touch').isVisible(),'no on-screen buttons on touch devices');
+    assert.equal(await p.locator('#race button:visible').count(),1,'only the pause button stays on screen');
   }
   // Một ngón kéo ngang: xe phải đi theo cả hai chiều.
   async function drag(p,dx){

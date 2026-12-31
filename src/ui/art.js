@@ -66,17 +66,11 @@ function titleArt(){
  add(q,211,166,'M0 20L20 0H75V-17H100L93 12L88 14V99L68 119H20L0 99Z M33 27V92H55V27Z M7 -32H42L57 -9H31Z');
  add(q,307,166,'M0 0H32L60 55V0H91V119H60L31 64V119H0Z');
  add(q,406,166,'M0 20 20 0H73L91 18V41H57V27H34V92H57V75H45V52H91V101L73 119H19L0 100Z');
- // Khối chữ phẳng, tách kênh màu và cắt lát kiểu nhiễu tín hiệu.
+ // Khối chữ phẳng, bóng cứng một màu.
  g.lineJoin='miter';
  g.save();g.translate(-5,8);for(const l of [p,q]){g.strokeStyle=ink;g.lineWidth=20;g.stroke(l);g.fillStyle=ink;g.fill(l,'evenodd')}g.restore();
- const slices=[[-60,18,0],[18,30,9],[30,96,0],[96,106,-12],[106,196,0],[196,206,14],[206,238,0],[238,246,-9],[246,330,0]];
- for(const [y0,y1,dx] of slices){
-  g.save();g.beginPath();g.rect(-120,y0,820,y1-y0);g.clip();g.translate(dx,0);
-  for(const [l,fill] of [[p,'#f4fbff'],[q,'#ffe81f']]){
-   for(const [o,c] of [[-6,'#22eaff'],[6,'#ff2a4d']]){g.save();g.translate(o+dx*.5,0);g.fillStyle=c;g.fill(l,'evenodd');g.restore()}
-   g.fillStyle=fill;g.fill(l,'evenodd')
-  }
-  g.restore()
+ for(const [l,fill,edge] of [[p,'#f4fbff','#22eaff'],[q,'#ffe81f','#ff2a4d']]){
+  g.save();g.translate(-4,5);g.fillStyle=edge;g.fill(l,'evenodd');g.restore();g.fillStyle=fill;g.fill(l,'evenodd')
  }
  g.fillStyle='#22eaff';g.fillRect(24,302,150,5);g.fillStyle='#ff2a4d';g.fillRect(182,302,40,5);g.fillStyle='#ffe81f';for(let k=0;k<9;k++)poly([236+k*17,302,246+k*17,302,241+k*17,307,231+k*17,307],'#ffe81f')
 }

@@ -19,7 +19,7 @@ function help(){
    how('fist','Tự đánh khi áp sát','Lái sát đối thủ, xe tự ra đòn. Đánh liên tục để lên combo.')+
    how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Kéo xe lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
    how('bolt','Nitro tự bật','Đầy bình và đường trống là xe tự tăng tốc. Bám đuôi, lách sát ô tô và đánh trúng để đầy nhanh hơn.'):
-   how('steering','Lái','Xe tự lên ga. Dùng ← và → hoặc A, D.')+
+   how('steering','Lái','Xe tự lên ga. Dùng ← và → hoặc A, D. Có thể giữ chuột kéo trái, phải.')+
    how('brake','Phanh','Giữ phím ↓ để giảm tốc. Tam giác vàng báo ô tô đang chắn đường.')+
    how('fist','Ra đòn','Nhấn phím cách khi có dấu vàng. Nhấn tiếp để đá và nối combo. Giữ để tự đấm chậm hơn.')+
    how('shield','Lách để né','Đối thủ hiện dấu đỏ là sắp ra đòn. Lái lách ra: né được thì nạp 18 nitro và phản công mạnh gấp đôi.')+
