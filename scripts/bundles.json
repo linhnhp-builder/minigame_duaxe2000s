@@ -1,4 +1,7 @@
 {
+  "move.js": [
+    "src/platform/move.js"
+  ],
   "art.js": [
     "src/ui/art.js"
   ],

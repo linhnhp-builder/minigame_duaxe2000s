@@ -68,5 +68,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/mobile.test.cjs
         env:
-          BASE_URL: https://bui-duong.pages.dev
+          BASE_URL: https://xegio.pages.dev
           EXPECTED_COMMIT: ${{ github.sha }}
