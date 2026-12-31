@@ -64,3 +64,5 @@ Production: https://bui-duong.pages.dev. Cloudflare Pages project `bui-duong` is
 GitHub Actions runs the simulation/room tests and a Chromium mobile touch test locally; on main, a separate production smoke job waits until `/version.json` reports the exact commit, then exercises four isolated browsers against the public deployment. Test rooms are disposable. The production smoke is post-deploy, not a blocking pre-deploy check. Use branches/PRs for development and review tests before merging, and roll back via Cloudflare deployments if needed.
 
 Mobile test locally: `npm install --no-save --package-lock=false playwright@1.62.1`, `npx playwright install chromium`, `npm run build`, `node tests/mobile.test.cjs`. Use `BASE_URL` to target a deployed instance.
+
+Chơi thật trên 6 cỡ thiết bị: `BROWSER=chromium|webkit|firefox node tests/e2e.test.cjs`. Kết quả và ảnh nằm ở `test-results/`.

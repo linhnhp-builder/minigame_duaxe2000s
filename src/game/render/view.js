@@ -35,7 +35,7 @@
   R3.glowAt(bx,1.28*(f?.4:1),bz,tail,(r.v<20&&own?1.1:.5)*(R3.calm?.45:1),own?.6:.9);
   if(!own||R3.lobby)R3.glowAt(p.x+n*1.25,1.08,p.z-c*1.25,white,.55,1.2);
   if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
-  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,R3.calm?(r.boost?1:own?0:.35):r.boost?2.2:1.5);
+  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,R3.calm?(own?0:r.boost?.8:.35):r.boost?2.2:1.5);
   return p
  }
  function carMesh(o){
@@ -121,7 +121,7 @@
   poseBike(me,pl,0,dt,{own:true});me.mark.visible=me.tag.visible=me.crown.visible=false;
   const target=r.target?.();let i=1;
   for(const o of r.rivals){
-   const b=getBike(i),d=o.z-z,see=d<230&&(d>-2.4||d<-9&&d>-14);b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
+   const b=getBike(i),d=o.z-z,see=d<230&&(d>-1.7||d<-9&&d>-14);b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
    const k=(r.online?'o'+o.id:o.boss?'b'+r.level:'r'+o.id);
    if(b.key!==k){b.key=k;b.tagKey='';if(r.online)dress(b,0,onlineColors()[o.id],onlineColors()[o.id]);else if(o.boss)dress(b,2,leaders[r.level][3],leaders[r.level][3]);else dress(b,o.id%3===2?1:0,rivalPaint[o.id%6],['#ff3d9a','#ffd02e','#7dff8a'][o.id%3])}
    poseBike(b,o,i,dt);

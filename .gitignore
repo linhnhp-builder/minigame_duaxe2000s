@@ -10,3 +10,4 @@
 
 # Hosting project binding belongs to the deployment environment.
 /.openai/hosting.json
+test-results/
