@@ -25,7 +25,7 @@ function claimSpeaker(){
   silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silent.loop=true
  }catch{}
 }
-let waking=0;
+let waking=0,rebuilt=0;
 function initAudio(){
  if(!data.sound)return;
  try{
@@ -34,7 +34,9 @@ function initAudio(){
   // iOS còn có trạng thái "interrupted" sau cuộc gọi, khóa màn hình hoặc chuyển ứng dụng.
   if(ac.state!=='running'){
    const it=ac;it.resume().catch(()=>{});clearTimeout(waking);
-   waking=setTimeout(()=>{if(ac===it&&it.state!=='running'&&!document.hidden){it.close().catch(()=>{});ac=null}},1200)
+   waking=setTimeout(()=>{if(ac!==it||it.state==='running'){rebuilt=0;return}
+    // Kẹt thì dựng lại ở cú chạm sau, tối đa ba lần để máy không có loa khỏi dựng mãi.
+    if(!document.hidden&&rebuilt<3){rebuilt++;it.close().catch(()=>{});ac=null}},1200)
   }
  }catch(e){ac=null}
 }
