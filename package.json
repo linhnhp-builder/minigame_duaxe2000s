@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node tests/build.test.mjs && node tests/brand.test.mjs && node tests/solo.test.cjs && node tests/economy.test.cjs && node tests/hazards.test.cjs && node tests/balance.test.cjs && node tests/multiplayer.test.mjs && node tests/scores.test.mjs && node tests/netcode.test.mjs && node tests/move.test.mjs",
+    "test": "node scripts/build.mjs && node tests/build.test.mjs && node tests/brand.test.mjs && node tests/solo.test.cjs && node tests/economy.test.cjs && node tests/hazards.test.cjs && node tests/extras.test.cjs && node tests/balance.test.cjs && node tests/multiplayer.test.mjs && node tests/scores.test.mjs && node tests/netcode.test.mjs && node tests/move.test.mjs",
     "dev": "node scripts/build.mjs && node scripts/dev.mjs",
     "build:pages": "node scripts/build-pages.mjs"
   }

@@ -105,8 +105,8 @@ const results=[];
   await check('HUD: các ô không đè nhau, không ra ngoài màn',async()=>{
    const r=await page.evaluate(async()=>{
     active=false;cancelAnimationFrame(frameId);const show=(s,t)=>{const e=document.querySelector(s);e.hidden=false;if(t)e.textContent=t};
-    dragHint.hidden=true;count.hidden=true;show('#challenge','Bị áp sát · Lách ra · 6s');showAlert('drone','Đang bị nhắm · Đổi làn',9,'bad');show('#callout','Hoàn thành! +15 nitro');show('#combo','Combo ×8');hud.gap.textContent='Linh Thông · Trước 128 m';await new Promise(r=>setTimeout(r,350));
-    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#challenge','#alert','#callout','#combo','#dash','#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
+    dragHint.hidden=true;count.hidden=true;show('#challenge','Bị áp sát · Lách ra · 6s');showAlert('drone','Đang bị nhắm · Đổi làn',9,'bad');show('#callout','Hoàn thành! +15 nitro');show('#combo','Combo ×8');show('#ghostGap');document.querySelector('#ghostGap b').textContent='Nhanh hơn 12,4s';hud.gap.textContent='Linh Thông · Trước 128 m';await new Promise(r=>setTimeout(r,350));
+    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#ghostGap','#challenge','#alert','#callout','#combo','#dash','#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
     for(const a of b)if(a[1]<-1||a[3]>innerWidth+1||a[2]<-1||a[4]>innerHeight+1)bad.push(a[0]+' ra ngoài');
     for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const A=b[i],B=b[j];if(Math.min(A[3],B[3])-Math.max(A[1],B[1])>2&&Math.min(A[4],B[4])-Math.max(A[2],B[2])>2)bad.push(A[0]+' đè '+B[0])}return bad});
    await shot('hud');assert(!r.length,r.join(', '))

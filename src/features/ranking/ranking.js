@@ -6,7 +6,7 @@ function playerId(){
  return data.pid
 }
 // Trình duyệt chạy test tự động không được ghi vào bảng thật.
-const ranked=()=>!(navigator.webdriver&&/\.pages\.dev$/.test(location.hostname));
+const ranked=()=>!lab&&!(navigator.webdriver&&/\.pages\.dev$/.test(location.hostname));
 const tidyName=n=>String(n||'').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
 function setPlayerName(n){
  n=tidyName(n);if(!n||n===data.name)return;
@@ -61,7 +61,7 @@ async function flushRuns(){
  try{await scoreCall({action:'submit',name:data.name,run:q[0]});queueSave(q.slice(1))}catch(e){if(e.status===400)queueSave(q.slice(1))}
 }
 async function submitRun(r){
- const box=$('#runRank');if(!r.done||!box||!ranked()){if(box)box.hidden=true;return}
+ const box=$('#runRank');if(!r.done||!box||r.daily||!ranked()){if(box)box.hidden=true;return}
  const run={level:r.level,mode:r.difficulty,bike:data.bike,rank:r.rank,time:Math.round(r.time*1000),kos:r.kos,hits:r.hits,dodges:r.dodges};
  try{
   const v=await scoreCall({action:'submit',name:data.name||'Tay đua',run});if(!box.isConnected)return;

@@ -19,8 +19,8 @@
   if(o.style!==style){o.bike.geometry=bikeGeos[style]||(bikeGeos[style]=R3.bikeGeo(style));o.style=style}
   o.mat.userData.tint.value.set(paint);o.mat.userData.neon.value.set(neon);o.neon=R3.col(neon);o.under.material.uniforms.c.value.set(neon)
  }
- function poseBike(o,r,i,dt,{own=false,power=1}={}){
-  const S=R3.stage,t=R3.time;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,0,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
+ function poseBike(o,r,i,dt,{own=false,power=1,ghost=false}={}){
+  const S=R3.stage,t=R3.time,Y=r.y||0,rear=ghost?o.neon:tail;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,Y,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
   const f=r.fall||0;let roll=-clamp(r.lean||0,-1.2,1.2)*.52+(r.hurt>0?sin(t*46)*.09:0),y=0,yaw=0;
   if(f>0){const k=Math.min(1,f*2.4);roll=-r.side*1.38*k;y=.12*k;yaw=r.side*sin(f*3)*.5;if(Math.random()<.8&&r.v>4)for(let j=0;j<3;j++)R3.spark(p.x+(Math.random()-.5),.1,p.z+(Math.random()-.5),(Math.random()-.5)*5,Math.random()*4,2+Math.random()*4,.4,R3.sparkCol,.2)}
   const rig=rigFor(o);if(rig&&!f)roll+=R3.poseRider(rig,r,i,dt,own);else if(rig)R3.poseRider(rig,r,i,dt,own);
@@ -32,11 +32,23 @@
   o.mat.userData.power.value=(R3.calm?.72:1)*(r.safe>.4&&!f&&Math.floor(t*12)%2?.25:1)*power;if(rig)rig.mat.userData.power.value=o.mat.userData.power.value;
   o.under.material.uniforms.k.value=(own?.55:.42)*(R3.calm?.6:1)*(.3+.7*S.th.neon)*(r.boost?1.35:1);
   const c=cos(p.h),n=sin(p.h),L=roll*-1.2,bx=p.x-n*1.35+c*L,bz=p.z+c*1.35+n*L;
-  R3.glowAt(bx,1.28*(f?.4:1),bz,tail,(r.v<20&&own?1.1:.5)*(R3.calm?.45:1),own?.6:.9);
-  if(!own||R3.lobby)R3.glowAt(p.x+n*1.25,1.08,p.z-c*1.25,white,.55,1.2);
-  if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
-  if(!R3.lobby)R3.trailStep(i,bx,1.27*(f?.4:1),bz,r.boost?o.neon:tail,R3.calm?(own?0:r.boost?.8:.35):r.boost?2.2:1.5);
+  R3.glowAt(bx,Y+1.28*(f?.4:1),bz,rear,(r.v<20&&own?1.1:.5)*(R3.calm?.45:1),own?.6:.9);
+  if(!own||R3.lobby)R3.glowAt(p.x+n*1.25,Y+1.08,p.z-c*1.25,white,.55,1.2);
+  if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,Y+.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,Y+.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,Y+.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
+  if(!R3.lobby)R3.trailStep(i,bx,Y+1.27*(f?.4:1),bz,r.boost?o.neon:rear,R3.calm?(own?0:r.boost?.8:.35):r.boost?2.2:1.5);
   return p
+ }
+ // Xe bóng dùng chung khung xe và người lái, chỉ thay chất liệu. Vệt sáng dùng rãnh số 8.
+ let ghostBike;
+ function drawGhost(r,dt){
+  const o=r.ghost,d=o?o.z-r.p.z:999,see=!!o&&!o.done&&d<230&&d>-14;
+  if(!see){if(ghostBike)ghostBike.G.visible=false;R3.trailOff(8);return}
+  if(!ghostBike){ghostBike=makeBike();ghostBike.ghostMat=R3.ghostMat();dress(ghostBike,0,'#22eaff','#22eaff');ghostBike.blob.visible=false;ghostBike.tag.material.map=R3.nameTag('Bóng','#22eaff',0);ghostBike.tag.material.needsUpdate=true}
+  const b=ghostBike,style=r.daily?r.daily.bike:data.bike;if(b.style!==style)dress(b,style,'#22eaff','#22eaff');
+  poseBike(b,o,8,dt,{ghost:true});b.bike.material=b.plain.material=b.ghostMat;if(b.rig)b.rig.mesh.material=b.ghostMat;
+  // Mờ dần khi trùng chỗ với xe mình để không rối mắt
+  const near=clamp((Math.hypot(d,(o.x-r.p.x)*2)-1)/7,.25,1);b.ghostMat.opacity=.7*near;b.under.material.uniforms.k.value*=near;b.cone.visible=false;b.mark.visible=b.crown.visible=false;
+  b.tag.visible=d>3&&d<90;const w=clamp(.11*(d+7),1.1,5);b.tag.scale.set(w,w*.28,1);b.tag.position.y=2.15+w*.1
  }
  function carMesh(o){
   let m=cars3.get(o);if(m)return m;const k=o.kind==='police'?3:o.kind==='van'?2:o.id%4===1?1:0;
@@ -53,7 +65,7 @@
  R3.applyTier=()=>{R3.U.mirrorOn.value=R3.tier===2?1:0};
  function ensureStage(r){
   if(R3.stage?.level!==r.level||!R3.stage.full&&R3.packReady.has('world-'+r.level)){R3.buildWorld(r,r.level);R3.weather(R3.stage.th.weather)}
-  if(R3.race!==r){R3.race=r;R3.buildHazards(r);clearCars();for(let i=0;i<9;i++)R3.trailOff(i);R3.fx.sparks.length=0;cam.init=false;R3.restartMeter();for(const b of bikes3){b.G.visible=false;b.tagKey=''}}
+  if(R3.race!==r){R3.race=r;R3.buildHazards(r);R3.buildDecks(r);clearCars();for(let i=0;i<9;i++)R3.trailOff(i);R3.fx.sparks.length=0;cam.init=false;R3.restartMeter();for(const b of bikes3){b.G.visible=false;b.tagKey=''}}
  }
  // Vẽ một khung: gương mặt đường → cảnh chính → hậu kỳ.
  function draw(){
@@ -93,7 +105,7 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
  window.setupArt=()=>{if(!R3.boot())throw Error('WebGL2 không khả dụng');if(race)ensureStage(race)};
  window.impact=(side,bad=false)=>{
   if(!R3.ready||!race)return;if(!reduced)shake=bad?1:.35;if(bad)flash=.34;
-  const kick=!bad&&race.p.kick;R3.stage.path.at(race.p.z+(bad?-.4:.1),race.p.x+side*(kick?1.25:1.2),kick?1.42:1.62,p);R3.pop(p.x,p.y,p.z,kick||bad?1.35:1);const c=R3.col(bad?'#ff5a3a':'#ffe9a0');
+  const kick=!bad&&race.p.kick;R3.stage.path.at(race.p.z+(bad?-.4:.1),race.p.x+side*(kick?1.25:1.2),(race.p.y||0)+(kick?1.42:1.62),p);R3.pop(p.x,p.y,p.z,kick||bad?1.35:1);const c=R3.col(bad?'#ff5a3a':'#ffe9a0');
   for(let j=0;j<(bad?34:20);j++)R3.spark(p.x,p.y,p.z,(Math.random()-.5)*9,(Math.random()-.2)*7,(Math.random()-.5)*8-(race.p.v||0)*.75,.2+Math.random()*.35,c,.16)
  };
  window.burst=(r,side)=>{
@@ -126,12 +138,13 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
    poseBike(b,o,i,dt);
    const wind=o.wind>0,aim=target===o,sz=clamp(.055*Math.max(9,abs(d)+6),.62,2.4);b.mark.visible=!o.fall&&(wind||aim&&!touchMode);b.mark.material=wind?F.icons.wind:F.icons.hit;b.mark.scale.setScalar(sz*(wind?1.12+.16*sin(R3.time*24):1));b.mark.position.set(0,2.05+sz*.5,0);
    const tk=r.online?o.name+Math.ceil(o.life/5):o.boss?'L'+o.life:'';
-   if(tk&&b.tagKey!==tk){b.tagKey=tk;b.tag.material.map?.dispose();b.tag.material.map=r.online?R3.nameTag(o.name,onlineColors()[o.id],o.life):R3.lifeTag(Math.ceil(o.life),[4,9].includes(r.level)?4:3,leaders[r.level][3]);b.tag.material.needsUpdate=true}
+   if(tk&&b.tagKey!==tk){b.tagKey=tk;b.tag.material.map?.dispose();b.tag.material.map=r.online?R3.nameTag(o.name,onlineColors()[o.id],o.life):R3.lifeTag(Math.ceil(o.life),([4,9].includes(r.level)?4:3)+(r.rule?.boss?.life||0),leaders[r.level][3]);b.tag.material.needsUpdate=true}
    b.tag.visible=!!tk&&d<80&&!o.fall;if(b.tag.visible){const w=r.online?clamp(.17*(abs(d)+7),1.5,6):sz*1.3;b.tag.scale.set(w,w*(r.online?.28:.25),1);b.tag.position.y=2.1+(b.mark.visible?sz*1.05:0)+w*.1}
    b.crown.visible=!!o.boss&&!r.online&&!o.fall;if(b.crown.visible){b.crown.scale.setScalar(sz*.8);b.crown.position.y=2.1+(b.mark.visible?sz*1.05:0)+sz*.72}
    i++
   }
   for(;i<bikes3.length;i++){bikes3[i].G.visible=false;R3.trailOff(i)}
+  if(!r.online)drawGhost(r,dt);else if(ghostBike)ghostBike.G.visible=false;
   // Ô tô
   let w=0;const live=new Set();
   for(const o of r.cars){
@@ -145,17 +158,22 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
   // Đuổi bắt: đèn xanh đỏ hắt từ phía sau
   if(r.event?.type==='chase'){const k=Math.floor(R3.time*6)%2;S.path.at(z-3.2,pl.x+(k?-2.6:2.6),1,p);R3.glowAt(p.x,p.y,p.z,k?tail:blue,1.4,7)}
   if(r.event?.type==='narrow')for(let a=Math.ceil((z-4)/7)*7;a<z+130;a+=7){const k=clamp((r.event.age-1.2+(a-z)/Math.max(18,pl.v))*1.25,0,1);for(const s of [-1,1]){S.path.at(a,s*(5.3-k*1.52),.5,p);R3.glowAt(p.x,p.y,p.z,R3.sparkCol,1.7,1.3);R3.glowAt(p.x,.12,p.z,R3.sparkCol,.6,1.9)}}
-  R3.hazardView(r,dt);
+  R3.hazardView(r,dt);R3.deckView(r,dt);
   if(!pl.fall&&(abs(pl.x)>5.1||pl.grip<.9)&&pl.v>15&&!reduced){S.path.at(z-1,pl.x,.15,p);const c=pl.grip<.5?R3.col('#8fe6ff'):R3.col('#ffa860');for(let k=0;k<2;k++)R3.spark(p.x+(Math.random()-.5)*.6,.1,p.z,(Math.random()-.5)*4,1.5+Math.random()*2.6,-pl.v*.4,.4,c.multiplyScalar(.5),.35,6)}
   flyers(z,dt);R3.sparkStep(dt);R3.popStep(dt);
   // Camera đuổi
   const C=R3.camera,zoom=reduced?0:r.zoom,port=R3.portrait;cam.x=cam.init?mix(cam.x,pl.x,1-Math.exp(-dt*7)):pl.x;cam.roll=cam.init?mix(cam.roll,pl.lean||0,1-Math.exp(-dt*5)):0;cam.init=true;
   C.aspect=R3.W/R3.H;C.fov=(port?(R3.calm?66:72):C.aspect<1.5?62:56)+zoom*(R3.calm?15:20)+clamp(pl.v/60,0,1)*(R3.calm?2:4);
-  const surge=cam.surge=mix(cam.surge||0,zoom,1-Math.exp(-dt*2.2)),back=(port?6.9:5.7)+(zoom-surge)*2.2-zoom*.9,hgt=(port?3.35:2.45)-zoom*(port?.75:.6);S.path.at(z-back,cam.x*(port?.86:.78),hgt,p);S.path.at(z+15,cam.x*(port?.62:.45),port?.55:1.05,q);
+  const surge=cam.surge=mix(cam.surge||0,zoom,1-Math.exp(-dt*2.2)),back=(port?6.9:5.7)+(zoom-surge)*2.2-zoom*.9,hgt=(port?3.35:2.45)-zoom*(port?.75:.6);
+  // Trên đường tắt máy quay bám theo cầu, chuyển qua lại mượt ở hai đầu
+  const dk=pl.deckView=r.deck||(cam.deck>.01?pl.deckView:null);cam.deck=mix(cam.init2===r?cam.deck||0:0,r.deck?1:0,1-Math.exp(-dt*3.2));cam.init2=r;
+  let ax=cam.x*(port?.86:.78),ay=hgt,bx=cam.x*(port?.62:.45),by=port?.55:1.05;
+  if(dk&&cam.deck>.01){const k=cam.deck,A=deckAt(dk,clamp(z-back,dk.z0,dk.z1),{}),B=deckAt(dk,clamp(z+15,dk.z0,dk.z1),{}),off=pl.off||0;ax=mix(ax,A.x+off*.7,k);ay=mix(ay,hgt+A.y,k);bx=mix(bx,B.x+off*.4,k);by=mix(by,(port?.55:1.05)+B.y,k)}
+  S.path.at(z-back,ax,ay,p);S.path.at(z+15,bx,by,q);
   const sh=R3.calm?0:shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*(R3.calm?.012:.055));C.updateProjectionMatrix();
   R3.gustView(dt,zoom,pl.v);
   F.rain.material.uniforms.vel.value.set(sin(p.h)*pl.v,0,-cos(p.h)*pl.v);
-  U.rider.value.set(pl.x,z+1.2,pl.fall?.2:1,clamp((pl.vx||0)*.05,-.3,.3));
+  U.rider.value.set(pl.x,z+1.2,pl.fall||r.deck?.2:1,clamp((pl.vx||0)*.05,-.3,.3));
   const u=R3.mFinal.uniforms;u.hurt.value=reduced||R3.calm?flash*.9:flash*2.6;u.boost.value=R3.tier===0||R3.calm?0:zoom;u.ab.value=.0012+zoom*.004;u.dim.value=1;
   draw()
  };

@@ -22,6 +22,7 @@
     "src/game/render/places.js",
     "src/game/render/world.js",
     "src/game/render/fx.js",
+    "src/game/render/extras.js",
     "src/game/render/rider.js",
     "src/game/render/view.js"
   ],
@@ -127,6 +128,8 @@
     "src/features/garage/garage.js",
     "src/features/progression/economy.js",
     "src/features/ranking/ranking.js",
+    "src/features/solo/ghost.js",
+    "src/features/solo/daily.js",
     "src/features/solo/results.js",
     "src/game/runtime-state.js",
     "src/platform/input.js",
@@ -141,8 +144,11 @@
     "src/game/math-and-stats.js",
     "src/content/hazards.js",
     "src/content/rewards-and-kits.js",
+    "src/content/shortcuts.js",
+    "src/content/daily.js",
     "src/game/race-rules.js",
     "src/game/hazards.js",
+    "src/game/shortcuts.js",
     "src/game/solo-race.js",
     "src/game/touch-assist.js",
     "shared/simulation/scoring.js"

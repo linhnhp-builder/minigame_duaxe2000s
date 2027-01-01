@@ -26,6 +26,8 @@ function help(){
    how('bolt','Phóng','Giữ Shift hoặc phím ↑. Bám đuôi, lách sát ô tô và đánh trúng để nạp thêm nitro.'))+
   how('flag','Đấu thủ lĩnh','Về trước xe có vương miện trong Đua giải để nhận bộ đèn. Đổi bộ đèn trong Gara.')+
   how('laser','Luật đường','Mỗi chặng có bẫy riêng: nước, laser, sét, lửa, drone, đá. Dải xanh lá trên đường là bàn tăng tốc.')+
+  how('wave','Đường tắt ẩn','Mỗi chặng có hai lối tắt ở sát mép đường, báo bằng mũi tên xanh. Ép sát mép đúng lúc để vào, trượt là mất giáp.')+
+  how('friends','Đua với bóng','Lượt về đích nhanh nhất được chiếu thành xe hologram chạy cùng ở lượt sau.')+
   how('heat','Truy nã','Đánh, lách sát và giữ nitro làm tăng mức truy nã. Mức cao được thưởng thêm xu nhưng đối thủ hung hơn và drone kéo tới.')+
   how('cup','Mở chặng','Đua giải có xu khi về đích và mở chặng nếu vào top 3. Đua thử có xu cho top 3. Đổi xu trong gara.')+
   btn('start','Vào đua','play'),{wide:true})

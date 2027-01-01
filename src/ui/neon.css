@@ -234,3 +234,22 @@ nav .pair button i{font-size:1.25em}
 .runRank strong{font-size:1.7rem;font-style:italic;color:var(--blue)}.runRank span{display:grid;gap:3px;min-width:0}.runRank b{font-size:1.08rem}.runRank small{font-size:13.5px;line-height:1.3}
 .runRank.lead{border-color:var(--sun);background:#1b1c10}.runRank.lead strong{color:var(--sun)}
 @media(orientation:landscape) and (max-height:540px){.rankList{max-height:44vh}.rankRow{padding:7px 12px 7px 8px}.finish .runRank{grid-column:1/-1;min-height:48px;padding:7px 14px}.finish .breakdown{display:none}.chips button{height:38px}}
+/* Bóng, thử thách mỗi ngày, đường tắt */
+nav .pair{grid-template-columns:repeat(4,minmax(0,1fr))}
+nav .pair button[data-do=daily]{border-color:var(--sun);color:var(--sun);background:linear-gradient(-45deg,var(--sun) 9px,transparent 10px),#0b111cd9}
+#ghostGap{position:absolute;left:var(--l);top:calc(var(--t) + clamp(44px,7.7vh,65px) + 96px);display:flex;align-items:center;gap:8px;background:#06070dc9;padding:7px 11px;border-left:3px solid var(--blue);font:700 15px/1 Neon,sans-serif;color:var(--blue);pointer-events:none}
+#ghostGap[hidden]{display:none}#ghostGap i{font-size:16px}#ghostGap.late{color:var(--sun);border-color:var(--sun)}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.extras>*{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 11px;background:#0b111c;border:1.5px solid var(--line);text-align:left;justify-content:flex-start;border-radius:0;box-shadow:none;font-family:Neon,sans-serif;color:var(--paper)}
+.extras i{font-size:20px;flex:none}.extras b{display:block;font-size:15px;line-height:1.2}.extras small{display:block;font-size:12.5px;line-height:1.25;color:#a9bccb;margin-top:2px;font-weight:500}
+.extras button[aria-pressed=true]{border-color:var(--blue)}
+.ghostLine{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#0b111c;border:1.5px solid var(--line);text-align:left;font-size:15px}.ghostLine.up{border-color:var(--blue);color:var(--blue)}.ghostLine i{font-size:19px;flex:none}
+.dayRule{display:flex;gap:14px;align-items:center;background:var(--sun);color:#08090f;padding:14px 16px;text-align:left;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.dayRule i{font-size:34px;flex:none}.dayRule i canvas{filter:brightness(0)!important}.dayRule b{display:block;font-size:1.45rem;font-style:italic;line-height:1.1}.dayRule small{display:block;color:#08090f;font-size:14.5px;margin-top:4px}
+.daily .chips{grid-template-columns:repeat(7,1fr)}.daily .chips button{font-size:.86rem;padding:0}.labNote{display:block;margin-top:4px}
+.daily .rankList{max-height:none}
+@media(orientation:portrait){#ghostGap{top:calc(var(--t) + clamp(46px,6.8vh,65px) + 60px);padding:6px 9px;font-size:13px;gap:6px}
+ nav .pair{grid-template-columns:repeat(3,minmax(0,1fr))}nav .pair button[data-do=daily]{grid-column:1/-1;flex-direction:row;min-height:2.9em;font-size:1em;gap:.6em}}
+.routeBanner.still{position:relative}.routeBanner.still .scene canvas{width:100%;height:100%;object-fit:cover}
+@media(max-height:510px) and (orientation:landscape){nav .pair{gap:6px}nav .pair button{font-size:.72em}}
+@media(max-width:600px) and (orientation:landscape){nav .pair{gap:4px}nav .pair button{font-size:.6em}}

@@ -28,7 +28,7 @@ const hazardRules={
   this.hazards=buildHazards(this.level,this.stage.len,this.mode.hazard,seed);
   this.strikes=[];this.wind=null;this.strikeId=0;
   this.nextWind=this.law.wind?7:Infinity;this.nextStrike=this.law.strike?7:Infinity;this.nextHunt=6;
-  this.heat=this.mode.heat;this.heatFloor=this.mode.heat?1:0;this.heatPeak=Math.floor(this.heat);this.calm=0;
+  this.heat=this.mode.heat;this.heatFloor=this.rule.heat||(this.mode.heat?1:0);this.heatPeak=Math.floor(this.heat);this.calm=0;
  },
  heatLevel(){return Math.floor(this.heat+1e-6)},
  addHeat(v){
@@ -74,8 +74,8 @@ const hazardRules={
      h.clock+=dt;if(h.clock>=h.period){h.clock-=h.period;h.side*=-1}
      h.warn=h.period-h.clock<.42
     }else h.warn=false;
-    if(lastZ<h.z&&p.z>=h.z&&p.x*h.side>.3)this.harm(h.kind==='fire'?19:16,-h.side)
-   }else if(h.kind==='block'&&!h.used&&Math.abs(h.z-p.z)<1.7&&Math.abs(h.x-p.x)<1.16){
+    if(lastZ<h.z&&p.z>=h.z&&!this.deck&&p.x*h.side>.3)this.harm(h.kind==='fire'?19:16,-h.side)
+   }else if(h.kind==='block'&&!h.used&&!this.deck&&Math.abs(h.z-p.z)<1.7&&Math.abs(h.x-p.x)<1.16){
     h.used=true;this.harm(22,p.x>h.x?1:-1,true)
    }
   }
@@ -86,7 +86,7 @@ const hazardRules={
   }
   if(this.wind){
    const w=this.wind;w.age+=dt;
-   if(w.age>1&&!p.fall){
+   if(w.age>1&&!p.fall&&!this.deck){
     const gust=w.dir*w.push*Math.sin(Math.min(1,(w.age-1)/2.1)*Math.PI)*dt;p.x=clamp(p.x+gust,-5.5,5.5);
     // Gió đẩy cả đích lái, nên người chơi cảm ứng cũng phải kéo ngược lại.
     if(this.aim!==null)this.aim=clamp(this.aim+gust,-4.9,4.9)

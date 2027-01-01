@@ -1,7 +1,7 @@
 class Race{
- constructor(level,bike,mods,signal=()=>{},difficulty=1,trial=false,seed=0,kit=0,prior=null){
+ constructor(level,bike,mods,signal=()=>{},difficulty=1,trial=false,seed=0,kit=0,prior=null,rule=null){
   this.level=level;this.stage=stages[level];this.bike=bike;this.spec=stats(bike,mods);this.signal=signal;
-  this.mode=modes[difficulty];this.difficulty=difficulty;this.trial=trial;
+  this.rule=rule||{};this.mode=rule?{...modes[difficulty],...rule.mode}:modes[difficulty];this.difficulty=difficulty;this.trial=trial;
   this.kit=kit;fitKit(this.spec,kit);this.prior=prior;
   this.style=this.combo=this.bestCombo=this.chain=this.counters=this.passes=this.kicks=this.evades=0;this.aim=null;
   this.nextEvent=8;this.event=null;this.rand=randomStream((777+seed+level*73)*137);this.queue=[];
@@ -24,7 +24,8 @@ class Race{
   const names=['Minh Chớp','An Gió','Mây Tím','Tùng Rêu','Khoa Lam','Sơn Lửa',leaders[level][0]];
   for(let r of this.rivals)r.name=names[r.id];
   this.boss=this.rivals[6];Object.assign(this.boss,{boss:true,life:level===4||level===9?4:3,pace:this.stage.pace+1.96});
-  this.initHazards(seed);
+  if(this.rule.boss){this.boss.pace+=this.rule.boss.pace;this.boss.life+=this.rule.boss.life}
+  this.initHazards(seed);this.initShortcuts();
   this.cars=[];let z=155;
   for(let i=0;z<this.stage.len+300;i++){
    let lane=(i===0?(rand()<.5?1:2):Math.floor(rand()*4)),front=lane===0||lane===1&&rand()>.42;
@@ -116,7 +117,7 @@ class Race{
   }
   const e=this.event;if(!e)return;
   e.age+=dt;
-  if(e.type==='narrow'&&e.age>2&&e.age<6&&Math.abs(p.x)>3.25){
+  if(e.type==='narrow'&&e.age>2&&e.age<6&&!this.deck&&Math.abs(p.x)>3.25){
    this.harm(6,-Math.sign(p.x));p.x=clamp(p.x,-3.2,3.2)
   }
   if(e.type==='chase'){
@@ -140,10 +141,11 @@ class Race{
   this.chain=Math.max(0,this.chain-dt);if(!this.chain)this.combo=0;
   this.eventStep(dt);
   const steer=(keys.right?1:0)-(keys.left?1:0),brake=!!keys.brake;
-  const curve=this.bend(p.z),dirt=Math.abs(p.x)>5.04;
+  const curve=this.bend(p.z),deck=this.deck,dirt=!deck&&Math.abs(p.x)>5.04;
   p.block=Math.max(0,p.block-dt);p.surge=Math.max(0,(p.surge||0)-dt);
-  const ground=this.surface(dt),lastZ=p.z;p.grip=ground.grip;
-  const canBoost=!!(keys.boost&&!brake&&!p.fall&&!p.block&&p.energy>0);
+  const ground=deck?{grip:1,cap:1}:this.surface(dt),lastZ=p.z;if(this.rule.grip&&!deck)ground.grip*=this.rule.grip;p.grip=ground.grip;
+  if(this.rule.freeDash){p.energy=s.cap;p.block=0}
+  const canBoost=!!(keys.boost&&!this.rule.noDash&&!brake&&!p.fall&&!p.block&&p.energy>0);
   if(canBoost&&!p.boost){this.signal('boost');p.v+=dash.kick}
   p.boost=canBoost;
   if(p.boost){this.charge(-dt*dash.drain);if(!p.energy)p.block=1.7}
@@ -153,22 +155,22 @@ class Race{
   this.drafting=drafting;
   if(p.fall){p.v=Math.max(5,p.v-11*dt);p.vx*=Math.exp(-dt*5);p.lean*=.93}
   else{
-   let cap=brake?9:dirt?s.v*.57:s.v*ground.cap+(canBoost?dash.push:0)+(drafting?1.45:0)+(p.surge?8:0);
-   if(p.v<cap)p.v=Math.min(cap,p.v+dt*(s.force*(1-.38*p.v/s.v)+(canBoost?dash.force:0)));
+   let cap=brake?9:dirt?s.v*.57:s.v*ground.cap+(canBoost?dash.push:0)+(drafting?1.45:0)+(p.surge?8:0)+(deck?DECK.push:0);
+   if(p.v<cap)p.v=Math.min(cap,p.v+dt*(s.force*(1-.38*p.v/s.v)+(canBoost?dash.force:0)+(deck?DECK.force:0)));
    else p.v=Math.max(cap,p.v-dt*(brake?32:dirt?22:10));
    let drift=curve*p.v*p.v*(.103+Math.min(level,5)*.007)*this.mode.steer;
    // aim: vị trí ngang mà ngón tay chỉ tới. Có bấm phím thì phím được ưu tiên.
    const drag=this.aim!==null&&!steer,reach=6.6+Math.min(p.v/20,1)*2.4;
-   const slide=drag?clamp((this.aim-p.x)*6,-reach,reach):steer*(4.6+Math.min(p.v/20,1)*2.5)-drift;
+   const slide=deck?(drag?clamp((this.aim*DECK.finger-p.off)*6,-5,5):steer*4.2-drift*.35):drag?clamp((this.aim-p.x)*6,-reach,reach):steer*(4.6+Math.min(p.v/20,1)*2.5)-drift;
    p.vx=mix(p.vx,slide,1-Math.exp(-dt*(p.hurt>.21?3:12*ground.grip)));
    p.lean=mix(p.lean,(drag?clamp(p.vx/7,-1,1):steer)*.89+curve*92,1-Math.exp(-dt*8));
    if(this.tapBuffer&&!p.cd){this.hit(false);this.tapBuffer=0}else if(keys.hit)this.hit(this.attackHeld);
   }
   this.tapBuffer=Math.max(0,this.tapBuffer-dt);this.attackHeld=!!keys.hit;
   this.zoom=mix(this.zoom,p.boost?1:0,1-Math.exp(-dt*5));
-  if(p.fall&&this.aim!==null)this.aim=clamp(p.x,-4.7,4.7);
-  p.x=clamp(p.x+p.vx*dt,-5.68,5.68);p.z+=p.v*dt;
-  if(this.time>3&&Math.abs(p.x)>5.37&&p.safe<=0&&p.v>26){
+  if(p.fall&&this.aim!==null&&!deck)this.aim=clamp(p.x,-4.7,4.7);
+  p.z+=p.v*dt;if(deck)this.deckMove(dt,lastZ);else{p.x=clamp(p.x+p.vx*dt,-5.68,5.68);this.deckEnter(lastZ)}
+  if(this.time>3&&!this.deck&&!deck&&Math.abs(p.x)>5.37&&p.safe<=0&&p.v>26){
    let dir=-Math.sign(p.x);this.harm(8,dir);p.x+=dir*.48
   }
   this.hazardStep(dt,lastZ);
@@ -178,14 +180,14 @@ class Race{
     o.passed=true;let dx=Math.abs(o.x-p.x);
     if(dx<2.03&&dx>1.14&&!p.safe&&!p.fall){this.dodges++;this.charge(13);this.addHeat(.2);this.signal('near')}
    }
-   if(Math.abs(dz)<2.17&&Math.abs(o.x-p.x)<1.12&&!o.hits.has(8)){
+   if(Math.abs(dz)<2.17&&Math.abs(o.x-p.x)<1.12&&!o.hits.has(8)&&!this.deck){
     o.hits.add(8);this.harm(o.front?31:25,p.x>o.x?1:-1,true)
    }
   }
   for(let r of this.rivals){
    r.stun=Math.max(0,r.stun-dt);r.brain-=dt;
    if(r.fall>0){r.v*=Math.exp(-dt*.61);r.vx*=Math.exp(-dt*6);r.x=clamp(r.x+r.vx*dt,-4.8,4.8);r.z+=r.v*dt;if(r.z>=this.stage.len&&!r.done){r.done=true;r.finish=this.time-(r.z-this.stage.len)/Math.max(1,r.v)}continue}
-   if(r.life===0){r.life=r.boss?(level===4||level===9?4:3):2;r.cd=2.8;r.wind=0}
+   if(r.life===0){r.life=r.boss?(level===4||level===9?4:3)+(this.rule.boss?.life||0):2;r.cd=2.8;r.wind=0}
    let gap=r.z-p.z,dx=r.x-p.x;
    r.rush=Math.max(0,(r.rush||0)-dt);
    const close=r.rush||r.boss&&(level===1&&Math.abs(curve)>.0015||level===8);
@@ -235,7 +237,7 @@ class Race{
    r.z+=dt*r.v;
    if(r.z>=this.stage.len&&!r.done){r.done=true;r.finish=this.time-(r.z-this.stage.len)/Math.max(1,r.v)}
    if(this.event?.type==='pass'&&r.z<p.z&&r.z-r.v*dt>=p.z-p.v*dt)this.event.passed.add(r.id);
-   if(r.done||p.fall||r.stun||r.hurt)continue;
+   if(r.done||p.fall||r.stun||r.hurt)continue;if(this.deck){r.wind=0;continue}
    if(r.wind>0){
     r.wind=Math.max(0,r.wind-dt);
     if(!r.wind){
@@ -261,4 +263,4 @@ class Race{
   }
  }
 }
-Object.assign(Race.prototype,hazardRules);
+Object.assign(Race.prototype,hazardRules,shortcutRules);

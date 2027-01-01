@@ -6,6 +6,10 @@ document.addEventListener('click',e=>{
  initAudio();if(k!=='sound')fx('click');
  if(k==='menu')home();
  if(k==='start')data.name?pickMode(data.level):askName(()=>pickMode(data.level));
+ if(k==='daily')dailyMenu();
+ if(/^day\d$/.test(k))dailyMenu(dayNow()+n);
+ if(k==='dayGo'){const c=dailyPick||dailyOf(dayNow());startRace(c.level,1,c)}
+ if(k==='ghost'){data.ghostOff=!data.ghostOff;persist();pickMode(selected)}
  if(k==='rank')ranking();
  if(k.startsWith('rank_'))ranking(k.slice(5));
  if(k==='nick')askName(()=>ranking());
@@ -13,7 +17,7 @@ document.addEventListener('click',e=>{
  if(k==='routes')tracks();
  if(k.startsWith('page'))tracks(n);
  if(k.startsWith('mode')&&view==='difficulty'&&modeOpen(selected,n))startRace(selected,n);
- if(k==='retry')pickMode(race.level);
+ if(k==='retry')race.daily?dailyMenu(race.daily.day):pickMode(race.level);
  if(k==='next')pickMode(race.level+1);
  if(k==='pause')pause();
  if(k==='resume')resume();

@@ -231,8 +231,10 @@
   const q=new T.Quaternion(),e=new T.Euler();
   const matrix=(z,x,{y=null,s=1,sx=s,sy=s,sz=s,face='in',turn=0,dz=0}={})=>{path.at(z-dz,x,0,p);const ry=(face==='in'?(x<0?PI/2:-PI/2):0)-p.h+turn;q.setFromEuler(e.set(0,ry,0));return new T.Matrix4().compose(V(p.x,y??(abs(x)>7?R3.landAt(level,z,x)-.12:0),p.z),q,V(sx,sy,sz))};
   // face: 'in' quay vào đường, 'back' quay về phía người chơi. Không ghi y thì vật đứng trên mặt đất.
-  const put=(k,z,x,o={})=>{if(R3.model(k,level)||R3.has(k)||['sign','holo','tower'].includes(k))bin(z,k).push({z,sy:o.sy||o.s||1,m:matrix(z,x,o),extra:o.extra})};
-  const far=(k,z,x,o={})=>{const g=R3.model(k,level);if(!g||z<-70)return;const m=new T.Mesh(g,mats.scenery);m.matrixAutoUpdate=false;m.matrix.copy(matrix(z,x,o));m.frustumCulled=k!=='blades';m.userData.z=z;m.userData.big=g.boundingSphere.radius*(o.s||1);S.root.add(m);S.fars.push(m)};
+  // Chừa chỗ cho đường tắt: bỏ vật đứng đúng đường cầu đi qua
+  const decks=race.shortcuts||[],dq={},blocked=(z,x,r)=>decks.some(d=>{if(x*d.side<6.5||z<d.z0+8-r||z>d.z1-8+r)return false;deckAt(d,clamp(z,d.z0,d.z1),dq);return abs(x-dq.x)<dq.half+r});
+  const put=(k,z,x,o={})=>{if(k!=='tower'&&abs(x)>6.5&&decks.length&&blocked(z,x,Math.min(3.2,.45+.45*(R3.model(k,level)?.boundingSphere?.radius||1)*(o.s||1))))return;if(R3.model(k,level)||R3.has(k)||['sign','holo','tower'].includes(k))bin(z,k).push({z,sy:o.sy||o.s||1,m:matrix(z,x,o),extra:o.extra})};
+  const far=(k,z,x,o={})=>{const g=R3.model(k,level);if(!g||z<-70||decks.length&&k!=='cabin'&&blocked(z,x,Math.min(13,g.boundingSphere.radius*(o.s||1)*.7)))return;const m=new T.Mesh(g,mats.scenery);m.matrixAutoUpdate=false;m.matrix.copy(matrix(z,x,o));m.frustumCulled=k!=='blades';m.userData.z=z;m.userData.big=g.boundingSphere.radius*(o.s||1);S.root.add(m);S.fars.push(m)};
   const vert=(i)=>[i/16+.001,.5+.004,1/16-.002,.492],wide=i=>[(i%4)/4+.002,.375-(i>>2)*.125+.004,.246,.117];
   const sign=(z,x,y,h=3.4)=>{put('sign',z,x,{y,sx:h*.25,sy:h,face:'back',extra:[...vert(Math.floor(R()*16)),R()]});put('signpost',z,x,{y,sx:h*.25/1.25,sy:h/4.9,face:'back'})};
   const board=(t,z,x,y,w,face='back')=>put('sign',z,x,{y,sx:w,sy:w*.25,face,extra:[...wide(R3.signIndex[t]),0]});
