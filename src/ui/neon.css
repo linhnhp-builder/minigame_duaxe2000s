@@ -258,3 +258,28 @@ nav .pair button[data-do=daily]{border-color:var(--sun);color:var(--sun);backgro
 #gear i{display:block;width:54px;height:9px;background:#2b3a4e;transform:skew(-18deg);overflow:hidden}#gear u{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(var(--rpm,0))}#gear.hot u{background:var(--sun)}
 @media(orientation:portrait){#gear{position:absolute;left:0;top:100%;margin:5px 0 0}#gear b{font-size:16px;padding:2px 6px}}
 @media(max-width:620px) and (orientation:landscape){#gear i{display:none}#gear{margin-left:5px}#gear b{font-size:17px;padding:2px 6px}}
+/* Nút Đá: ngay trên nút Phóng, cùng cỡ. Chỉ hiện khi đối thủ ở sát; chân lật về bên có đối thủ. */
+#race{--dash:clamp(84px,24vmin,124px);--dashR:max(16px,var(--r));--dashB:max(18px,var(--b))}
+#kick{--fill:1;position:absolute;right:var(--dashR);bottom:calc(var(--dashB) + var(--dash) + 12px);width:var(--dash);height:var(--dash);padding:0;z-index:3;background:var(--sun);clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);touch-action:none;transition:scale .08s}
+#kick[hidden]{display:none}
+#kick span{position:absolute;inset:3px;background:linear-gradient(0deg,#ffe81f47 calc(var(--fill)*100%),#06070d calc(var(--fill)*100%)),#06070d;clip-path:polygon(0 0,100% 0,100% calc(100% - 21px),calc(100% - 21px) 100%,0 100%);pointer-events:none}
+#kick:not(.wait):not(.on) span{background:#06070d}
+#kick i,#kick i canvas{display:block;width:100%;height:100%}#kick.flip i{transform:scaleX(-1)}
+#kick i canvas{filter:drop-shadow(0 0 4px #ffe81f99)}
+#kick.on{scale:.94}#kick.on span{background:var(--sun)}#kick.on i canvas{filter:brightness(0)}
+#kick.wait{background:var(--line)}#kick.wait i canvas{filter:grayscale(1);opacity:.55}
+/* Hướng dẫn trận đầu: lời chỉ nằm bên trái hai nút, vòng trắng ôm nút cần bấm. */
+#coach{position:absolute;inset:0;pointer-events:none;z-index:4}#coach[hidden]{display:none}
+#coach b{position:absolute;right:calc(var(--dashR) + var(--dash) + 24px);background:#06070de6;color:var(--paper);border-left:5px solid var(--sun);padding:9px 16px;font-size:clamp(17px,5.6vmin,26px);line-height:1.15;text-transform:uppercase;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);transform:translateY(50%)}
+#coach.dash b{bottom:calc(var(--dashB) + var(--dash)/2);border-color:var(--blue)}#coach.kick b{bottom:calc(var(--dashB) + var(--dash)*1.5 + 12px)}
+#coach.drive b{right:auto;left:calc((100% - var(--dashR) - var(--dash))/2);bottom:calc(var(--dashB) + 24px);transform:translate(-50%,0)}
+#coach s{display:none;position:absolute;width:calc(var(--dash)*1.3);height:calc(var(--dash)*1.3);right:calc(var(--dashR) - var(--dash)*.15);border:4px solid var(--paper);border-radius:50%;animation:coachRing .9s infinite ease-in-out}
+#coach.dash s{display:block;bottom:calc(var(--dashB) - var(--dash)*.15)}#coach.kick s{display:block;bottom:calc(var(--dashB) + var(--dash)*.85 + 12px)}
+#coach u{display:none;position:absolute;left:calc((100% - var(--dashR) - var(--dash))/2);bottom:calc(var(--dashB) + 104px);width:150px;height:4px;margin-left:-75px;background:#eaf4fb99}
+#coach.drive u{display:block}#coach u:before,#coach u:after{content:"";position:absolute;top:50%}
+#coach u:before{left:-16px;right:-16px;height:22px;margin-top:-11px;background:linear-gradient(var(--blue),var(--blue)) left/14px 100% no-repeat,linear-gradient(var(--blue),var(--blue)) right/14px 100% no-repeat;clip-path:polygon(0 50%,14px 0,14px 100%,0 50%,100% 50%,calc(100% - 14px) 0,calc(100% - 14px) 100%,100% 50%)}
+#coach u:after{left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--paper);outline:9px solid #eaf4fb40;animation:drag 1.7s infinite ease-in-out}
+@keyframes coachRing{50%{transform:scale(1.07);opacity:.45}}
+#race.coaching #combo{display:none}
+@media(orientation:landscape) and (max-height:540px){#coach.drive b{bottom:calc(var(--dashB) + 4px)}#coach u{bottom:calc(var(--dashB) + 74px)}}
+@media(prefers-reduced-motion:reduce){#coach s,#coach u:after{animation:none}}

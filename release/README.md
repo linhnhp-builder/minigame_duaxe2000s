@@ -1,9 +1,10 @@
 # Xé Gió · Các bản đã ra
 
-**Đang chạy: 5.6.0** tại https://xegio.pages.dev. Xem bản nào đang chạy thật: https://xegio.pages.dev/version.json
+**Đang chạy: 5.7.0** tại https://xegio.pages.dev. Xem bản nào đang chạy thật: https://xegio.pages.dev/version.json
 
 | Bản | Ngày | Có gì mới |
 |---|---|---|
+| **5.7** | 1/1/2027 | Nút Đá hình giày neon trên điện thoại: đối thủ ở sát thì hiện, đá trúng là ngã ngay, thủ lĩnh cần vài cú, được tới 30 nitro. Đang giữ Phóng trượt ngón lên cũng đá được. Không bấm thì xe tự đấm nhẹ. Trận đầu dạy từng bước: kéo để lái, giữ để phóng, bấm để đá |
 | **5.6** | 1/1/2027 | Cảm giác lái mới. Giữ Phóng lúc đếm ngược để rồ ga. Phóng tới 288 km/h. Tự sang số, trả số, ống xả phụt lửa. Nghiêng sâu, lách sát liên tiếp thì vọt mạnh hơn. Tiếng máy và mặt đường làm lại để thấy rõ tốc độ |
 | **5.5** | 1/1/2027 | Góc nhìn buồng lái, chọn được Cầm lái hoặc Nhìn từ sau. Thử thách mỗi ngày với 7 luật lạ. 20 đường tắt ẩn, tới gần game mới chỉ. PC: nút Phóng là mũi tên lên |
 | **5.4** | 1/1/2027 | Nút Phóng, nhanh tới khoảng 250 km/h. 10 địa điểm dựng riêng bằng Blender. Đấm đá có lấy đà, đứng lên đạp |
@@ -17,9 +18,10 @@ Ngày theo giờ Việt Nam. Số cuối (ví dụ 5.3.4) là bản sửa lỗi 
 
 ## Chưa làm
 
-- 5.5 và 5.6 chưa thử trên điện thoại thật.
+- 5.5, 5.6 và 5.7 chưa thử trên điện thoại thật.
 - Thử thách mỗi ngày mới lưu kết quả trên từng máy, chưa có bảng xếp hạng chung.
-- Buồng lái, đường tắt, rồ ga và sang số chỉ có ở đua đơn.
+- Buồng lái, đường tắt, rồ ga, sang số và nút Đá chỉ có ở đua đơn.
+- Mức Dễ: ai phóng liên tục sẽ bỏ xa đối thủ nên ít gặp nút Đá.
 - Đã vẽ storyboard, chờ duyệt: gọi sửa xe và drone, kính quét bẫy, trùm gọi khiêu khích.
 
 Mỗi lần ra bản: thêm một dòng lên đầu bảng, sửa dòng "Đang chạy" và mục "Chưa làm".

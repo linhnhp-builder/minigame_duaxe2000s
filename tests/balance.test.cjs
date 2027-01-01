@@ -4,7 +4,7 @@ const src=JSON.parse(fs.readFileSync('scripts/bundles.json','utf8'))['engine.js'
 const {Race,laneAt,roadLaws,modes,touchAssist}=new Function(src+';return {Race,laneAt,roadLaws,modes,touchAssist}')();
 const N=Number(process.env.RUNS||6),verbose=!!process.env.VERBOSE;
 function drive(level,mode,seed,gear,touch){
- const r=new Race(level,gear.bike,gear.mods,()=>{},mode,false,seed,0),k={};let think=0,goal=0,hurtBy={};
+ const r=new Race(level,gear.bike,gear.mods,()=>{},mode,false,seed,0),k={};let think=0,goal=0,seen=0,skip=false,kicks=0,hurtBy={};
  const harm=r.harm;r.harm=function(a,d,f){const l=this.p.life;harm.call(this,a,d,f);if(this.p.life<l){hurtBy[a]=(hurtBy[a]||0)+1}};
  while(!r.over&&r.time<240){
   const p=r.p;think-=1/60;
@@ -31,21 +31,24 @@ function drive(level,mode,seed,gear,touch){
   k.hit=!!r.target()&&r.time%.3<.02;k.boost=p.energy>30||k.boost&&p.energy>4;
   k.brake=false;
   // Cảm ứng: chỉ có ngón tay, phản xạ chậm hơn một nhịp; đánh và nitro do trợ lái lo.
+  if(touch==='da'){const t=!r.kickCd&&r.kickTarget();seen=t?seen+1/60:0;if(!t)skip=(r.kos*7+Math.floor(r.time*3))%3===0;if(seen>.3&&!skip){r.kick();kicks++;seen=0}}
   if(touch){r.aim??=0;r.aim+=Math.max(-.22,Math.min(.22,goal-r.aim));r.step(1/60,touchAssist(r,{boost:k.boost}))}else r.step(1/60,k)
  }
- return {done:r.done,rank:r.rank,life:r.p.life,time:r.time,heat:r.heatPeak,hurtBy}
+ return {done:r.done,rank:r.rank,life:r.p.life,time:r.time,heat:r.heatPeak,hurtBy,kicks,kos:r.kos}
 }
 const gearFor=l=>l<2?{bike:0,mods:[0,0,0]}:l<4?{bike:0,mods:[1,1,1]}:l<7?{bike:1,mods:[2,2,1]}:{bike:2,mods:[3,3,3]};
-for(const touch of [false,true]){
-const label=touch?'cảm ứng':'bàn phím',table=[];
+// 'da': người chơi cảm ứng có bấm nút Đá, chậm khoảng 0,3 giây sau khi nút hiện và bỏ lỡ một phần ba số lần.
+for(const touch of [false,true,'da']){
+const label=touch==='da'?'cảm ứng, có bấm Đá':touch?'cảm ứng':'bàn phím',table=[];
 for(let m=0;m<modes.length;m++)for(let l=0;l<10;l++){
  const runs=Array.from({length:N},(_,s)=>drive(l,m,s*7919+13,gearFor(l),touch));
  const top=runs.filter(r=>r.done&&r.rank<=3).length/N,done=runs.filter(r=>r.done).length/N;
- table.push({m,l,top,done});
+ const mean=k=>runs.reduce((a,r)=>a+r[k],0)/N;table.push({m,l,top,done,kicks:mean('kicks'),kos:mean('kos')});
  if(verbose){const h={};for(const r of runs)for(const k in r.hurtBy)h[k]=(h[k]||0)+r.hurtBy[k];
   console.log(modes[m].name.padEnd(8),String(l+1).padStart(2),roadLaws[l].name.padEnd(15),'top3',(top*100).toFixed(0).padStart(3)+'%','về đích',(done*100).toFixed(0).padStart(3)+'%','máu',(runs.reduce((a,r)=>a+r.life,0)/N).toFixed(0).padStart(3),'t',(runs.reduce((a,r)=>a+r.time,0)/N).toFixed(0),'truy nã',(runs.reduce((a,r)=>a+r.heat,0)/N).toFixed(1),JSON.stringify(h))}
 }
 const avg=(m,k)=>table.filter(t=>t.m===m).reduce((a,t)=>a+t[k],0)/10;
+if(touch==='da')console.log('Mỗi trận bấm đá',(table.reduce((a,t)=>a+t.kicks,0)/table.length).toFixed(1),'lần, hạ',(table.reduce((a,t)=>a+t.kos,0)/table.length).toFixed(1));
 console.log('Tỷ lệ top 3 của bot ('+label+'):',modes.map((m,i)=>m.name+' '+Math.round(avg(i,'top')*100)+'%').join(' · '));
 if(!process.env.TUNE){
  for(const t of table.filter(t=>t.m===0))assert(t.top>=.5,'Dễ phải thắng được: chặng '+(t.l+1)+' '+t.top);

@@ -11,6 +11,7 @@ const icons={
  shield:'M16 1 29 6V14Q29 24 16 31Q3 24 3 14V6Z M16 6 8 9V15Q8 21 16 26Z',
  brake:'M16 5A11 11 0 1 1 15.99 5M16 9A7 7 0 1 0 16.01 9 M2 4Q-5 16 2 28L5 26Q-1 16 5 6Z M30 4Q37 16 30 28L27 26Q33 16 27 6Z M14 11H18V17H14Z M14 18H18V21H14Z',
  fist:'M2 15 2 10Q2 7 7 7L8 14H9L8 5Q9 2 14 3L15 13H16L15 3Q19 0 22 4L22 13H23L24 5Q29 4 30 8V17L26 23 25 28 10 31 8 26 2 21Z M3 17 6 22 14 20 17 24 15 19 20 18Q22 15 19 15L5 15Z',
+ boot:'M8.6 21L10.4 27.2L11.8 27.7L16.8 26.5L18.8 26L17.3 21L14.7 18.8L15.5 17.9L18.3 20.3L19.9 25.8L21.6 25.3L17.4 10.6L11.9 11.2L12 14.3L11.9 14.5L14.6 15.6L14.2 16.7L11.6 15.6L10.9 17.5L13.7 18.6L13.3 19.7L10.5 18.5L10.2 19.3ZM13.4 5.8L11.8 8.7L11.9 10.1L17.1 9.5L15.8 5.1ZM25.9 23.7L24.1 17.5L22.6 17.9L22.2 16.6L22.9 15.2L20 5L16.8 4.4L22.7 25.2ZM9.2 27.1L7.6 21.5L0 23.3L0 29.7ZM30.2 21.6L29.5 19.2L26.3 19.3L26.9 21.4ZM28.2 13.2L27.6 11.1L23.8 12.1L24.5 14.5ZM25.3 5.6L24.6 3.1L21.8 5.4L22.4 7.5Z',
  left:'M0 16 20 1V9L31 9V23H20V31Z',
  right:'M32 16 12 1V9H1V23H12V31Z',
  close:'M5 1 16 12 27 1 31 5 20 16 31 27 27 31 16 20 5 31 1 27 12 16 1 5Z',
@@ -35,7 +36,7 @@ const icons={
 function drawIcons(root=document){
  for(let i of root.querySelectorAll('i[data-icon]')){
   let k=i.dataset.icon,c=document.createElement('canvas'); c.width=c.height=128;i.replaceChildren(c);let g=c.getContext('2d');g.scale(4,4);
-  g.fillStyle='#fff';
+  g.fillStyle=i.dataset.tint||'#fff';
   if(k==='flag'){
    g.transform(0.93,-.05,-.14,1,5,2);g.fillRect(0,0,3,30);
    for(let j=0;j<4;j++)for(let a=0;a<5;a++)if((j+a)%2===0)g.fillRect(3+a*5,1+Math.sin(a*1.35)+j*4.5,5.15,4.6);

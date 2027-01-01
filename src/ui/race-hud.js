@@ -7,8 +7,19 @@ function drawDash(r,p){
  if(mode!==dashMode){dashMode=mode;dashBtn.className=mode}
  raceScreen.classList.toggle('dashing',!!p.boost)
 }
+// Nút Đá giữ lại thêm một nhịp sau khi đối thủ ra khỏi tầm, để không chớp tắt.
+let kickSeen=0,kickMode='',kickFill=-1;
+function drawKick(r,p){
+ const t=touchMode&&fingers&&!r.online&&view==='racing'&&coach.now!=='drive'?r.kickTarget():null,now=r.time||0;
+ if(t)kickSeen=now;else if(now<kickSeen)kickSeen=-1;
+ const show=!!t||touchMode&&fingers&&!r.online&&view==='racing'&&!p.fall&&kickSeen>0&&now-kickSeen<.45;
+ if(kickBtn.hidden===show)kickBtn.hidden=!show;if(!show)return;
+ const hot=p.wind>0&&p.kick||p.hit>0&&p.kick,fill=hot||!r.kickCd?1:Math.round((1-r.kickCd/r.kickWait)*25)/25;
+ const mode=(hot?'on':r.kickCd?'wait':'')+((t?t.x<p.x:p.side<0)?' flip':'');
+ if(mode!==kickMode){kickMode=mode;kickBtn.className=mode}if(fill!==kickFill){kickFill=fill;kickBtn.style.setProperty('--fill',fill)}
+}
 function drawHUD(){
- const r=race,p=r.p;drawDash(r,p);
+ const r=race,p=r.p;drawDash(r,p);drawKick(r,p);
  textSet(hud.rank,String(r.rank));textSet(hud.speed,String(Math.round(p.v*3.6)));if(gearBox.hidden!==(p.gear===undefined))gearBox.hidden=p.gear===undefined;if(p.gear){textSet(gearBox.firstElementChild,String(p.gear));gearBox.style.setProperty('--rpm',clamp(p.rpm,0,1).toFixed(2));const hot=p.rpm>.9?'hot':'';if(gearBox.className!==hot)gearBox.className=hot}textSet(hud.remaining,Math.max(0,Math.ceil(r.stage.len-p.z))+' m');
  hud.hp.style.transform='scaleX('+p.life/100+')';hud.boost.style.transform='scaleX('+p.energy/r.spec.cap+')';hud.progress.style.transform='scaleX('+Math.min(1,p.z/r.stage.len)+')';
  const heat=r.online?0:r.heatLevel();if(hud.heat.dataset.level!==String(heat)){hud.heat.dataset.level=heat;for(let i=0;i<5;i++)hud.heat.lastElementChild.children[i].className=i<heat?'on':''}

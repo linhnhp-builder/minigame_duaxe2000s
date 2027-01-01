@@ -30,7 +30,9 @@ function signal(kind,dir){
   if(navigator.vibrate&&bad)try{navigator.vibrate(38)}catch(e){}
   if(!bad&&navigator.vibrate&&(!touchMode||kind==='ko'))try{navigator.vibrate(kind==='ko'?32:14)}catch(e){}
   if(!bad&&race?.kos&&race.rivals.some(r=>r.fall>1.49))burst(race,dir);
-  // Trên cảm ứng xe tự đánh liên tục: chỉ báo việc đáng chú ý.
+  // Trên cảm ứng: xe tự đấm thì báo thật ngắn, người chơi tự đá thì báo rõ phần thưởng.
+  if(touchMode&&fingers&&kind==='hit'&&!race.online){showText('Đấm!',.4);return}
+  if(race.heavy&&(kind==='kick'||kind==='counter'||kind==='ko')){showText(kind==='ko'?'Đá bay '+race.lastHit+'! +'+(KICK.charge+12)+' nitro':'Đá trúng! +'+(KICK.charge+(kind==='counter'?30:0))+' nitro',.95);return}
   if(touchMode&&(kind==='hit'||kind==='kick'))return;
   showText(({kick:'Đá trúng '+race.lastHit+'!',counter:'Phản công! +30 nitro',hit:'Đánh trúng!',ko:'Hạ '+race.lastHit+'!',ouch:'Mất thăng bằng!',crash:'Va chạm!'})[kind],kind==='hit'?.44:.85)
  }else if(kind==='near')showText(race.weave>1?'Lạng lách ×'+race.weave+'!':'Lách sát!',.62)

@@ -44,7 +44,7 @@ Open http://127.0.0.1:4173 in separate tabs to test local multiplayer. The dev s
 
 ## Điều khiển
 
-- **Cảm ứng**: kéo một ngón trái/phải ở bất kỳ đâu (`race.aim` là vị trí ngang ngón tay chỉ tới, xem `src/platform/input.js`). Không có nút bấm: `src/game/touch-assist.js` tự đánh khi áp sát và tự bật nitro khi đầy bình, đường trống.
+- **Cảm ứng**: kéo một ngón trái/phải ở bất kỳ đâu (`race.aim` là vị trí ngang ngón tay chỉ tới, xem `src/platform/input.js`). Nút **Phóng** giữ để tăng tốc. Nút **Đá** (`src/game/kick.js`) hiện khi đối thủ ở sát, chỉ có ở đua đơn. Không bấm thì `src/game/touch-assist.js` tự đấm nhẹ. Hướng dẫn trận đầu nằm ở `src/features/solo/coach.js`.
 - **Máy tính**: ←/→ lái, Space đánh, Shift nitro, ↓ phanh; hoặc giữ chuột kéo ngang như cảm ứng. Không có nút trên màn hình.
 - **Né**: không có nút. Lách ra khi đối thủ hiện dấu đỏ thì được 18 nitro và phản công.
 - **Online**: vị trí ngón tay gửi chung trong trường `keys` (bit 6 và bit 7–12).

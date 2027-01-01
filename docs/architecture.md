@@ -1,4 +1,4 @@
-# Architecture (5.6)
+# Architecture (5.7)
 
 The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
 
@@ -47,5 +47,6 @@ Cloudflare Pages builds and deploys `main` automatically. Production data is nev
 
 ## Ride feel (5.6)
 
+- Touch kick button: numbers and rules in `src/game/kick.js` (`KICK`), button state in `src/ui/race-hud.js`, first-race lessons in `src/features/solo/coach.js` (progress saved in `data.taught`). Solo only; group racing still auto-attacks on the server.
 - Gears, launch, near-miss chain and solo dash numbers: `src/game/ride.js` (`RIDE`). Group racing still uses `dash` in `src/content/bikes.js`.
 - Motion cues: road shader in `world.js`, roadside posts in `extras.js`, camera in `view.js` and `cockpit.js`. Engine sound follows `p.rpm` and `p.gear` in `audio.js`.

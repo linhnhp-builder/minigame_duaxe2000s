@@ -25,7 +25,7 @@ class Race{
   for(let r of this.rivals)r.name=names[r.id];
   this.boss=this.rivals[6];Object.assign(this.boss,{boss:true,life:level===4||level===9?4:3,pace:this.stage.pace+1.96});
   if(this.rule.boss){this.boss.pace+=this.rule.boss.pace;this.boss.life+=this.rule.boss.life}
-  this.initHazards(seed);this.initShortcuts();this.initRide();
+  this.initHazards(seed);this.initShortcuts();this.initRide();this.initKick();
   this.cars=[];let z=155;
   for(let i=0;z<this.stage.len+300;i++){
    let lane=(i===0?(rand()<.5?1:2):Math.floor(rand()*4)),front=lane===0||lane===1&&rand()>.42;
@@ -66,24 +66,25 @@ class Race{
  dodged(r){
   const p=this.p;this.evades++;p.counter=1.4;p.cd=0;this.counterTarget=r;this.charge(18);this.style+=8;this.signal('dodge')
  }
- hit(held=false){
-  const p=this.p;if(p.cd>0||p.fall>0||p.wind>0||this.over)return;
-  const counter=p.counter>0&&attackRange(this.counterTarget,p);
+ // soft: xe tự đấm thay người chơi, nhẹ hơn và không bao giờ đá.
+ hit(held=false,soft=false){
+  const p=this.p;if(p.cd>0||p.fall>0||p.wind>0||this.over||soft&&this.near<KICK.grace)return;
+  const counter=!soft&&p.counter>0&&attackRange(this.counterTarget,p);
   const r=counter?this.counterTarget:this.target();
   p.side=r?Math.sign(r.x-p.x)||1:(p.lean<-.05?-1:1);
   // Đối thủ ở xa tay thì đá, ở gần thì đấm; trong combo thì đấm đá xen kẽ.
-  p.kick=!!counter||!!r&&Math.abs(r.x-p.x)>1.75||this.chain>0&&this.combo%2===1;
+  p.kick=!soft&&(!!counter||!!r&&Math.abs(r.x-p.x)>1.75||this.chain>0&&this.combo%2===1);
   const move=p.kick?moves.kick:moves.punch;
-  p.cd=(held?.76:.43)+move.wind;p.wind=move.wind;p.hit=0;this.strike={r,counter,held};this.signal('swing')
+  p.cd=(held?.76:.43)+move.wind;p.wind=move.wind;p.hit=0;this.strike={r,counter,held,soft};this.signal('swing')
  }
  // Tay hoặc chân chạm tới nơi: lúc này mới tính trúng hay trượt.
  land(){
-  const p=this.p,{r,counter,held}=this.strike||{};this.strike=null;p.wind=0;p.hit=p.kick?moves.kick.back:moves.punch.back;
-  if(!r||r.done||r.fall>0||r.safe>0||Math.abs(r.x-p.x)>3.1||Math.abs(r.z-p.z)>5.6){this.signal('miss');return}
-  this.combo=Math.min(8,this.combo+1);this.chain=2.4;this.bestCombo=Math.max(this.bestCombo,this.combo);
+  const p=this.p,{r,counter,held,soft,heavy}=this.strike||{};this.strike=null;p.wind=0;p.hit=p.kick?moves.kick.back:moves.punch.back;
+  if(!r||r.done||r.fall>0||r.safe>(heavy?.6:0)||Math.abs(r.x-p.x)>(heavy?3.7:3.1)||Math.abs(r.z-p.z)>5.6){this.signal('miss');return}
+  this.heavy=!!heavy;this.combo=Math.min(8,this.combo+1);this.chain=2.4;this.bestCombo=Math.max(this.bestCombo,this.combo);
   if(p.kick)this.kicks++;
-  r.hurt=.33;r.stun=.34;r.safe=.38;r.wind=0;r.life=Math.max(0,r.life-(counter?2:1));r.vx=p.side*(p.kick?5.4:2.85);r.v*=p.kick?.86:.94;r.cd=r.boss&&this.level===6?.65:2.4;
-  this.lastHit=r.name;this.hits++;this.charge(held?7:15);if(this.combo>1)this.style+=Math.min(this.combo,5)*2;
+  r.hurt=.33;r.stun=.34;r.safe=.38;r.wind=0;r.life=Math.max(0,r.life-(heavy?(r.boss?KICK.boss*(counter?2:1):r.life):counter?2:soft?KICK.soft:1));r.vx=p.side*(heavy?8:p.kick?5.4:2.85);r.v*=p.kick?.86:.94;r.cd=r.boss&&this.level===6?.65:2.4;
+  this.lastHit=r.name;this.hits++;this.charge(heavy?KICK.charge:held?7:15);if(this.combo>1)this.style+=Math.min(this.combo,5)*2;
   if(counter){this.counters++;this.charge(30);this.style+=25;p.counter=0}
   if(!r.life){r.fall=1.5;r.v*=.52;r.side=p.side;r.safe=2.2;this.kos++;this.charge(12)}
   this.addHeat(!r.life?.62:.3);
@@ -137,7 +138,7 @@ class Race{
   for(let m of [p,...this.rivals])for(let k of ['hit','safe','hurt','cd','fall'])m[k]=Math.max(0,m[k]-dt);
   if(p.wind>0&&(p.wind=Math.max(0,p.wind-dt))===0)this.land();
   if(p.life<=0){if(!p.fall){this.over=true;this.signal('end')}return}
-  p.counter=Math.max(0,p.counter-dt);
+  p.counter=Math.max(0,p.counter-dt);this.kickStep(dt);
   this.chain=Math.max(0,this.chain-dt);if(!this.chain)this.combo=0;
   this.eventStep(dt);
   const steer=(keys.right?1:0)-(keys.left?1:0),brake=!!keys.brake;
@@ -165,7 +166,7 @@ class Race{
    const slide=deck?(drag?clamp((this.aim*DECK.finger-p.off)*6,-5,5):steer*4.2-drift*.35):drag?clamp((this.aim-p.x)*7.5,-reach,reach):steer*(5.2+Math.min(p.v/20,1)*3)-drift;
    p.vx=mix(p.vx,slide,1-Math.exp(-dt*(p.hurt>.21?3:15*ground.grip)));
    p.lean=mix(p.lean,(drag?clamp(p.vx/7,-1,1):steer)*.89+curve*92,1-Math.exp(-dt*8));
-   if(this.tapBuffer&&!p.cd){this.hit(false);this.tapBuffer=0}else if(keys.hit)this.hit(this.attackHeld);
+   if(this.tapBuffer&&!p.cd){this.hit(false);this.tapBuffer=0}else if(keys.hit)this.hit(this.attackHeld,!!keys.soft);
   }
   this.tapBuffer=Math.max(0,this.tapBuffer-dt);this.attackHeld=!!keys.hit;
   this.zoom=mix(this.zoom,p.boost?1:0,1-Math.exp(-dt*5));
@@ -264,4 +265,4 @@ class Race{
   }
  }
 }
-Object.assign(Race.prototype,hazardRules,shortcutRules,rideRules);
+Object.assign(Race.prototype,hazardRules,shortcutRules,rideRules,kickRules);

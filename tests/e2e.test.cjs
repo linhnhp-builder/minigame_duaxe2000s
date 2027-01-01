@@ -66,9 +66,9 @@ const results=[];
    for(const t of s){const layers=t==='none'?[]:t.split(/,(?![^(]*\))/);assert(layers.length<=1,'nhiều lớp bóng: '+t);assert(/^none|rgba?\(0, 0, 0/.test(t),'bóng có màu: '+t)}
   });
   await go('start');await go('mode0');await page.waitForFunction(()=>view==='countdown'||view==='racing',null,{timeout:60000});
-  await check('Chỉ có nút Phóng và tạm dừng, có hướng dẫn lái',async()=>{
-   assert.equal(await page.locator('#race button:visible').count(),2);const q=await page.locator('#dash').boundingBox();assert(q.width>=80&&q.height>=80&&q.x+q.width<=d.w&&q.y+q.height<=d.h,'nút Phóng sai chỗ '+JSON.stringify(q));
-   const t=await page.evaluate(()=>dragHint.hidden?'':dragHint.textContent);assert(t.includes(d.touch?'Kéo một ngón':'để lái'),'hướng dẫn: '+t);return t.trim().slice(0,40)
+  await check('Chỉ có nút Phóng và tạm dừng (Đá ẩn), có hướng dẫn lái',async()=>{
+   assert.equal(await page.locator('#race button:visible:not(#kick)').count(),2);assert(!d.touch||await page.evaluate(()=>coach.now==='drive'&&kickBtn.hidden),'trận đầu phải dạy lái trước');const q=await page.locator('#dash').boundingBox();assert(q.width>=80&&q.height>=80&&q.x+q.width<=d.w&&q.y+q.height<=d.h,'nút Phóng sai chỗ '+JSON.stringify(q));
+   const t=await page.evaluate(()=>touchMode?document.querySelector('#coach b').textContent:dragHint.hidden?'':dragHint.textContent);assert(t.includes(d.touch?'Kéo để lái':'để lái'),'hướng dẫn: '+t);return t.trim().slice(0,40)
   });
   await page.waitForFunction(()=>view==='racing'&&race.p.v>12,null,{timeout:60000});
   await check('Lái: xe đi theo '+(d.touch?'ngón tay':'chuột và phím ← →'),async()=>{
@@ -102,11 +102,20 @@ const results=[];
   if(d.touch)await check('Tự đánh khi áp sát, không tự phóng thay người chơi',async()=>{
    const r=await page.evaluate(()=>{const r=new Race(0,0,[0,0,0]);r.cars=[];r.hazards=[];r.nextEvent=1e9;r.rivals.forEach(a=>a.z=900);r.p.v=40;r.p.energy=100;const o=r.rivals[0];o.z=1;o.x=1.3;o.v=40;r.aim=0;let b=0;for(let i=0;i<40;i++){r.step(1/60,touchAssist(r,{}));b+=r.p.boost}return [r.hits,b]});assert(r[0]>0,'không tự đánh');assert.equal(r[1],0,'tự phóng');return r[0]+' đòn'
   });
+  await check(d.touch?'Nút Đá: hiện khi đối thủ ở sát, bấm là ngã, trượt từ Phóng lên cũng đá, học xong thì thôi dạy':'PC không có nút Đá, phím cách vẫn đánh',async()=>{
+   await page.evaluate(()=>{const p=race.p;p.life=100;p.fall=p.safe=p.hurt=0;race.cars=[];race.hazards=[];race.event=null;race.nextEvent=race.nextWind=race.nextStrike=1e9;race.shortcuts=[];race.rivals.forEach((r,i)=>r.z=p.z+400+i*9);
+    window.hold=(dx)=>{clearInterval(window.iv);window.iv=setInterval(()=>{const o=race.rivals[0],q=race.p;race.rivals.forEach((r,i)=>{if(i)r.z=Math.max(r.z,q.z+300)});q.life=100;if(!o.fall&&!race.strike?.heavy){o.life=2;o.safe=0;o.cd=9;o.wind=0;o.z=q.z+1.2;o.x=clamp(q.x+dx,-4.9,4.9);o.v=q.v}},8)};hold(race.p.x>0?-2.1:2.1)});
+   if(!d.touch){await delay(600);assert(!await page.locator('#kick').isVisible());const h=await page.evaluate(()=>race.hits);await page.keyboard.press('Space');await page.waitForFunction(h=>race.hits>h,h,{timeout:20000});await page.evaluate(()=>clearInterval(iv));return}
+   await page.waitForFunction(()=>!kickBtn.hidden&&!race.kickCd,null,{timeout:30000});const k0=await page.evaluate(()=>race.kos),q=await page.locator('#kick').boundingBox();assert(q.width>=80&&q.x+q.width<=d.w&&q.y>0,'nút Đá sai chỗ');await shot('da');
+   await page.touchscreen.tap(q.x+q.width/2,q.y+q.height/2);await page.waitForFunction(k=>race.kos>k,k0,{timeout:20000});assert(await page.evaluate(()=>data.taught.kick===1&&data.taught.drive===1));
+   if(engine==='chromium'){await page.waitForFunction(()=>!kickBtn.hidden&&!race.kickCd,null,{timeout:30000});const k1=await page.evaluate(()=>race.kos),b=await page.locator('#dash').boundingBox(),x=b.x+b.width/2,c=await ctx.newCDPSession(page),s=(type,p)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:p});await s('touchStart',[{x,y:b.y+b.height/2}]);for(let i=1;i<=5;i++)await s('touchMove',[{x,y:b.y+b.height/2+(q.y+q.height/2-b.y-b.height/2)*i/5}]);assert(await page.evaluate(()=>!!keys.boost),'trượt lên làm mất Phóng');await page.waitForFunction(k=>race.kos>k,k1,{timeout:20000});await s('touchEnd',[]);await c.detach()}
+   await page.evaluate(()=>{clearInterval(iv);race.rivals.forEach((r,i)=>r.z=race.p.z+300+i*9)});await page.waitForFunction(()=>kickBtn.hidden,null,{timeout:20000});assert.equal(await page.evaluate(()=>coach.now),'')
+  });
   await check('HUD: các ô không đè nhau, không ra ngoài màn',async()=>{
    const r=await page.evaluate(async()=>{
     active=false;cancelAnimationFrame(frameId);const show=(s,t)=>{const e=document.querySelector(s);e.hidden=false;if(t)e.textContent=t};
-    dragHint.hidden=true;count.hidden=true;show('#challenge','Bị áp sát · Lách ra · 6s');showAlert('drone','Đang bị nhắm · Đổi làn',9,'bad');show('#callout','Hoàn thành! +15 nitro');show('#combo','Combo ×8');hud.gap.textContent='Linh Thông · Trước 128 m';await new Promise(r=>setTimeout(r,350));
-    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#challenge','#alert','#callout','#combo','#dash','#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
+    dragHint.hidden=true;count.hidden=true;show('#challenge','Bị áp sát · Lách ra · 6s');showAlert('drone','Đang bị nhắm · Đổi làn',9,'bad');show('#callout','Hoàn thành! +15 nitro');show('#combo','Combo ×8');if(touchMode)show('#kick');hud.gap.textContent='Linh Thông · Trước 128 m';await new Promise(r=>setTimeout(r,350));
+    const ids=['#status','#distance','#pace','#rivalHUD','#heat','#challenge','#alert','#callout','#combo','#dash',...(touchMode?['#kick']:[]),'#race [data-do=pause]'],b=ids.map(s=>{const e=document.querySelector(s);const g=document.createRange();g.selectNodeContents(e);const q=['#callout','#pace','#combo'].includes(s)?g.getBoundingClientRect():e.getBoundingClientRect();return [s,q.left,q.top,q.right,q.bottom]}),bad=[];
     for(const a of b)if(a[1]<-1||a[3]>innerWidth+1||a[2]<-1||a[4]>innerHeight+1)bad.push(a[0]+' ra ngoài');
     for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const A=b[i],B=b[j];if(Math.min(A[3],B[3])-Math.max(A[1],B[1])>2&&Math.min(A[4],B[4])-Math.max(A[2],B[2])>2)bad.push(A[0]+' đè '+B[0])}return bad});
    await shot('hud');assert(!r.length,r.join(', '))

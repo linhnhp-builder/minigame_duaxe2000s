@@ -136,6 +136,7 @@
     "src/features/solo/results.js",
     "src/game/runtime-state.js",
     "src/platform/input.js",
+    "src/features/solo/coach.js",
     "src/features/solo/controller.js",
     "src/ui/race-hud.js",
     "src/features/solo/frame-loop.js",
@@ -153,6 +154,7 @@
     "src/game/hazards.js",
     "src/game/shortcuts.js",
     "src/game/ride.js",
+    "src/game/kick.js",
     "src/game/solo-race.js",
     "src/game/touch-assist.js",
     "shared/simulation/scoring.js"

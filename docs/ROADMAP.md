@@ -1,6 +1,6 @@
 # Xé Gió · Roadmap
 
-Cập nhật 1/1/2027, bản đang chạy 5.6.0. Các bản đã ra có gì: `release/README.md`.
+Cập nhật 1/1/2027, bản đang chạy 5.7.0. Các bản đã ra có gì: `release/README.md`.
 
 **Đang ở giai đoạn 2: cho người thật chơi trên điện thoại thật.** Chưa thêm tính năng lớn cho tới khi qua cổng 2, vì mọi kiểm tra tới giờ đều do máy chạy giả lập.
 
@@ -26,6 +26,7 @@ Ngày và các mức đạt là đề xuất, PO chốt. Tháng 1 ưu tiên game
 - 5.4 (1/1, PO yêu cầu): nút Phóng, 10 cảnh riêng dựng bằng Blender, đấm đá có khớp xương.
 - 5.5 (1/1, PO yêu cầu): góc nhìn buồng lái, thử thách mỗi ngày, đường tắt ẩn.
 - 5.6 (1/1, PO yêu cầu): cảm giác lái mới, gồm rồ ga, sang số, lạng lách, tiếng máy.
+- 5.7 (1/1, PO yêu cầu): nút Đá trên điện thoại và hướng dẫn từng bước trong trận đầu.
 
 ## Giai đoạn 2 · Thử thật
 
@@ -51,9 +52,9 @@ Mỗi tuần một bản, theo thứ tự này. Đổi thứ tự được theo 
 
 | Bản | Tính năng | PIC duyệt |
 |---|---|---|
-| 5.7 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
-| 5.8 | Gửi link thách bạn vượt điểm của mình | PO |
-| 5.9 | Bảng xếp hạng chung cho thử thách mỗi ngày (phần chơi đã có ở 5.5) | PO |
+| 5.8 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
+| 5.9 | Gửi link thách bạn vượt điểm của mình | PO |
+| 5.10 | Bảng xếp hạng chung cho thử thách mỗi ngày (phần chơi đã có ở 5.5) | PO |
 
 **Cổng 3:** 3/10 người mở lại vào hôm sau, và ít nhất một nửa số phòng do người được mời vào chơi tiếp ván hai.
 

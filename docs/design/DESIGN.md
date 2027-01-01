@@ -15,7 +15,7 @@ Mọi thứ tạo ra cho game (màn hình, icon, chặng mới, banner, video, b
 7. **Đường đua luôn là chỗ rõ nhất.** Không đặt gì lên giữa đường ngoài lời báo dưới 2 giây.
 8. **Chất Việt Nam thật.** Bối cảnh là địa danh thật, biển hiệu tiếng Việt có dấu. Không dùng chữ Nhật, Hàn, Trung để tạo cảm giác cyberpunk.
 9. **Tự vẽ, không vay mượn.** Không dùng logo, nhân vật, tên hay font của game và thương hiệu khác, kể cả Cyberpunk 2077.
-10. **Điện thoại trước.** Một ngón kéo trái phải để lái, một nút duy nhất là **Phóng** ở góc phải dưới, cỡ từ 84px. Không thêm nút nào khác lên màn hình đua. Nút trong bảng cao từ 44px.
+10. **Điện thoại trước.** Một ngón kéo trái phải để lái, hai nút ở góc phải dưới: **Phóng**, và **Đá** nằm ngay trên. Cỡ từ 84px. Nút Đá chỉ hiện khi đối thủ ở sát. Không thêm nút nào khác lên màn hình đua. Nút trong bảng cao từ 44px.
 
 ## Màu
 
@@ -53,7 +53,7 @@ Bốn mức khó luôn theo thứ tự xanh lá, vàng, cam, đỏ, kèm số v�
 | Đang chọn, dòng của bạn | Nền `selected`, viền `sun` |
 | Ô HUD | Nền `ground` mờ 79%, ghim ở mép, không đè lên nhau |
 
-Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` trong `src/ui/art.js`. Không dùng bộ icon ngoài. Icon luôn đi kèm chữ, trừ đóng, tạm dừng, trợ giúp và âm thanh.
+Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` trong `src/ui/art.js`. Không dùng bộ icon ngoài. Icon luôn đi kèm chữ, trừ đóng, tạm dừng, trợ giúp, âm thanh và nút Đá (trận đầu có lời chỉ).
 
 ## Art 3D
 
@@ -94,11 +94,13 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 - **Cảm giác tốc độ** đến từ mặt đường trôi, cọc và đinh phản quang lướt qua, góc nhìn mở rộng và tiếng máy. Không dùng rung hay nhòe.
 - **Ga và số:** mỗi lần sang số có tiếng, giật nhẹ và lửa ống xả. Nhả Phóng thì trả số, ống xả nổ lụp bụp.
 - **Nút Phóng:** cảm ứng dùng tia sét, PC dùng mũi tên lên trùng phím ↑.
+- **Nút Đá:** chiếc giày neon `sun` trên nền `ground`, viền `sun`. Chân quay về bên có đối thủ. Bấm thì cả nút thành vàng, chờ hồi thì xám và đầy dần. Đang giữ Phóng, trượt ngón lên cũng đá được.
+- **Dạy chơi:** mỗi lúc một việc, tối đa 4 chữ, chỉ bằng chấm hoặc vòng `paper`. Làm đúng thì biến mất và không hiện lại.
 - **Chỉ dẫn đường tắt** màu xanh, chỉ hiện khi đã gần.
 
 - **Phóng phải thấy khác ngay:** nhanh hơn ít nhất 80 km/h, máy quay lùi và mở rộng góc nhìn, vỏ gió xé trước mũi xe, vệt gió hai bên, tiếng gió rít. Vệt gió không che giữa đường. Không làm nhòe hình.
 - **Đòn đánh có ba nhịp:** lấy đà, chạm, thu về. Chỉ tính trúng ở đúng nhịp chạm, kèm chớp sáng và tiếng.
-- **Đá:** đứng hẳn lên gác chân bên kia, tay giữ lái, thân ngả ra làm đối trọng, đạp thẳng bàn chân sang ngang.
+- **Đá:** đứng hẳn lên gác chân bên kia, tay giữ lái, thân ngả ra làm đối trọng, đá thẳng bàn chân sang ngang.
 - **Trúng đòn:** thân trên văng theo hướng lực, một tay tuột khỏi lái. **Bị hạ:** người rời khỏi xe, xe trượt riêng.
 
 ## Chuyển động và âm thanh
