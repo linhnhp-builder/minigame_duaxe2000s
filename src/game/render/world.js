@@ -44,6 +44,10 @@
   float aa=fwidth(x)*.8+.004,az=fwidth(z)*.8+.004;
   float puddle=smoothstep(.50,.66,n1.r+wet*.16-.05)*wet;
   float grain=texture2D(noise,r2*1.7).g,streak=texture2D(noise,vec2(x*.31,z*.012)).r;vec3 base=mix(roadA,roadB,clamp(.5+(grain-.5)*1.1*exp(-d*.035)+(streak-.5)*1.3,0.,1.))*(.84+.26*n1.b);base*=1.-puddle*.55;float du=dustK*smoothstep(.42,.72,n1.r*.72+streak*.22+grain*.10+ax*.055);base=mix(base,dustC*(.78+.3*grain),du*.92);
+  // Nhịp cho mắt thấy đường trôi: mảng vá, vệt dài và khe ngang đi qua dưới bánh xe. Tắt dần khi quá xa để không lấp lánh.
+  float nearK=exp(-d*.030),pid=floor(z/7.)+floor((x+6.3)/2.52)*31.,ph=h1(pid*1.37);base*=1.-nearK*.34*step(.66,ph)*step(.10,fract(z/7.))*smoothstep(0.,.06,fract((x+6.3)/2.52));
+  base*=1.+nearK*.55*(texture2D(noise,vec2(x*.34,z*.050)).g-.5)+nearK*.32*(texture2D(noise,vec2(x*1.3,z*.42)).b-.5);
+  base*=1.-nearK*.5*(1.-smoothstep(.10-az,.16+az,abs(fract(z/11.)-.5)*11.));
   float tyre=exp(-pow((ax-1.26)/.34,2.))+exp(-pow((ax-3.78)/.34,2.));base*=1.-.28*tyre;
   float seam=smoothstep(.06,.0,abs(fract(z/22.+n1.b*.02)-.5)*22.-.02)*.4;base*=1.-seam;
   // Dịu mắt: vũng nước ít hơn, phản chiếu mềm và đều, vạch kẻ rõ hơn.
@@ -65,6 +69,8 @@
   spill+=(mix(nA,nB,step(.5,ra))*exp(-(6.+x)*.32)*ra+mix(nB,nA,step(.5,rb2))*exp(-(6.-x)*.32)*rb2)*exp(-cz*cz*.03)*1.5*glowPow;
   light+=spill*1.1*neonK;
   vec3 c=(base+paint*wear)*light*2.6;
+  // Đinh phản quang trên vạch: điểm sáng lướt qua đều đều, nhanh chậm thấy ngay
+  float sz=abs(fract(z/4.5)-.5)*4.5,sx=min(abs(ax-2.52),abs(ax-5.12)),stud=(1.-smoothstep(.16,.24+az,sz))*(1.-smoothstep(.05,.09+aa,sx))*exp(-d*.022);c+=mix(vec3(1.25,1.05,.55),mix(nB,nA,step(0.,x))*1.5,step(3.8,ax))*stud*1.5;
   vec3 view=normalize(cameraPosition-wp);float fr=.045+.955*pow(1.-max(view.y,0.),4.2);
   vec2 rip=(n2.rg-.5)*mix(.030,.008,puddle)*(1.-calm*.6)+vec2(sin(z*2.+time*3.),cos(x*3.-time*2.))*.0012*puddle;
   vec3 ref=mirrorOn>.5?mirrored(rip,mix(3.6,mix(.7,2.6,calm),puddle)):mix(horC,fogC,.5)*.6+spill*.7;

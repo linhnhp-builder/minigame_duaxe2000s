@@ -43,7 +43,8 @@ for(const type of ['pointerdown','pointerup','touchend','keydown'])window.addEve
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silent?.pause();else if(ac&&data.sound)initAudio()});
 function fx(k){
  if(!ac||!data.sound)return;
- const d={swing:[500,1500,.13,.16,1],pad:[300,1700,.3,.22],slip:[900,300,.3,.32,1],sand:[700,200,.35,.4,1],emp:[1900,120,.45,.2],wind:[300,900,.9,.4,1],lock:[1250,1240,.12,.14],strike:[2600,70,.6,.8,1],heat:[420,980,.4,.14],kick:[1500,55,.26,1.15,1],counter:[1600,90,.25,1,1],event:[480,870,.23,.12],dodge:[710,1480,.14,.18],clear:[620,1450,.27,.18],fail:[260,130,.2,.1],click:[330,140,.07,.14],tick:[620,600,.09,.22],go:[960,950,.25,.21],boost:[260,3400,.62,.6,1],crash:[2400,130,.64,.85,1],hit:[1900,150,.17,1,1],ouch:[610,95,.25,.65,1],miss:[680,100,.1,.17,1],ko:[1800,180,.29,.93,1],near:[800,400,.12,.17,1],win:[450,1210,.31,.16]}[k];
+ if(k==='down'){crackle();return}
+ const d={swing:[500,1500,.13,.16,1],pad:[300,1700,.3,.22],slip:[900,300,.3,.32,1],sand:[700,200,.35,.4,1],emp:[1900,120,.45,.2],wind:[300,900,.9,.4,1],lock:[1250,1240,.12,.14],strike:[2600,70,.6,.8,1],heat:[420,980,.4,.14],kick:[1500,55,.26,1.15,1],counter:[1600,90,.25,1,1],event:[480,870,.23,.12],dodge:[710,1480,.14,.18],clear:[620,1450,.27,.18],fail:[260,130,.2,.1],click:[330,140,.07,.14],tick:[620,600,.09,.22],go:[960,950,.25,.21],boost:[260,3800,.7,.75,1],up:[900,70,.085,.75,1],launch:[200,2600,.8,.8,1],crash:[2400,130,.64,.85,1],hit:[1900,150,.17,1,1],ouch:[610,95,.25,.65,1],miss:[680,100,.1,.17,1],ko:[1800,180,.29,.93,1],near:[800,400,.12,.17,1],win:[450,1210,.31,.16]}[k];
  if(!d)return;
  let [start,end,duration,volume,noisy]=d,now=ac.currentTime,node=noisy?ac.createBufferSource():ac.createOscillator(),amp=ac.createGain(),freq;
  if(noisy){
@@ -53,16 +54,26 @@ function fx(k){
  amp.gain.setValueAtTime(volume,now);amp.gain.exponentialRampToValueAtTime(.001,now+duration);amp.connect(master);
  node.start(now);node.stop(now+duration+.01)
 }
+// Nhả ga, trả số: ống xả nổ lụp bụp vài tiếng ngắn không đều
+function crackle(){
+ const t=ac.currentTime;for(let i=0;i<4;i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),a=t+i*.055+Math.random()*.03;s.buffer=white;f.type='bandpass';f.frequency.value=500+Math.random()*900;f.Q.value=1.1;g.gain.setValueAtTime(.0001,t);g.gain.setValueAtTime(.55-.1*i,a);g.gain.exponentialRampToValueAtTime(.001,a+.05);s.connect(f).connect(g).connect(master);s.start(a,Math.random()*.8);s.stop(a+.06)}
+}
+// Vật lướt sát bên tai: tiếng gió quét từ cao xuống thấp, lệch hẳn về một bên
+function whoosh(side,k=.6){
+ if(!ac||!data.sound)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.();s.buffer=white;f.type='bandpass';f.Q.value=.9;
+ f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2400,t+.09);f.frequency.exponentialRampToValueAtTime(320,t+.42);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.95*k,t+.10);g.gain.exponentialRampToValueAtTime(.001,t+.44);
+ s.connect(f).connect(g);if(p){p.pan.value=clamp(side||0,-1,1)*.85;g.connect(p).connect(master)}else g.connect(master);s.start(t,Math.random()*.5);s.stop(t+.46)
+}
 function hpWind(t,p){if(airFilter)airFilter.frequency.setTargetAtTime(420+p.v*24+(p.boost?1700+sin(race.time*9)*260:0),t,.09)}
 function engineSound(active){
  if(!ac)return;
  let t=ac.currentTime;
  if(active&&data.sound){
-  let p=race.p;let gear=Math.min(5,Math.floor(p.v/11)),rpm=64+p.v*2.1+(p.v-gear*11)*5.4+sin(race.time*39)*1.6+(p.boost?44:0);
-  filter.frequency.setTargetAtTime(700+p.v*26+(p.boost?900:0),t,.055);
+  let p=race.p;let gear=Math.min(5,Math.floor(p.v/11)),rpm=p.rpm!==undefined?58+p.rpm*118+(p.gear||1)*6+p.v*.35+sin(race.time*43)*1.8*(1+p.rpm):64+p.v*2.1+(p.v-gear*11)*5.4+sin(race.time*39)*1.6+(p.boost?44:0);const load=p.rpm===undefined?1:p.shift?.25:.72+.5*p.rpm;
+  filter.frequency.setTargetAtTime(620+p.v*20+(p.rpm||.6)*900+(p.boost?1100:0),t,.055);
   hpWind(t,p);
-  motor.frequency.setTargetAtTime(rpm,t,.045);motor2.frequency.setTargetAtTime(rpm*1.507,t,.045);
-  gain.gain.setTargetAtTime(p.fall?.015:.062,t,.04);wind.gain.setTargetAtTime(.0011*p.v+(p.boost?.2:0),t,p.boost?.16:.3)
+  motor.frequency.setTargetAtTime(rpm,t,.022);motor2.frequency.setTargetAtTime(rpm*1.507,t,.022);
+  gain.gain.setTargetAtTime(p.fall?.015:.074*load,t,.022);wind.gain.setTargetAtTime(.00004*p.v*p.v+(p.boost?.2:0),t,p.boost?.16:.3)
  }else{gain.gain.setTargetAtTime(0,t,.025);wind.gain.setTargetAtTime(0,t,.025)}
 }
 function syncSound(){

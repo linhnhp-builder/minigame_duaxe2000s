@@ -37,6 +37,14 @@
    S.deckViews.push({d,v,a})
   }
  };
+ // Cọc phản quang sát mép đường và tiếng gió khi lướt ngang xe khác: mốc gần mắt để thấy tốc độ.
+ const GAP=9,COUNT=17,M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),ONE=new T.Vector3(1,1,1),AT=new T.Vector3();let posts=null;const seen=new WeakMap();
+ R3.postsView=(race,z,dt)=>{
+  if(!posts){const k=new R3.Mesher().box(.10,.78,.10,0,.39,0,{c:'#141824',r:.6}).box(.13,.16,.13,0,.70,0,{c:'#ffffff',r:.5,g:1.5,t:2}).build();posts=new T.InstancedMesh(k,R3.mProp,COUNT*2);posts.frustumCulled=false;R3.scene.add(posts)}
+  const S=R3.stage,a=Math.floor((z-6)/GAP);let n=0;for(let i=0;i<COUNT;i++){const s=(a+i)*GAP;if(s<12||s>S.len+60)continue;for(const e of [-1,1]){if((race.shortcuts||[]).some(d=>d.side===e&&s>d.z0-4&&s<d.z0+44||d.side===e&&s>d.z1-44&&s<d.z1+4))continue;S.path.at(s,e*6.16,0,p);M4.compose(AT.set(p.x,0,p.z),Q.setFromEuler(E.set(0,-p.h,0)),ONE);posts.setMatrixAt(n++,M4)}}
+  posts.count=n;posts.visible=!R3.lobby;posts.instanceMatrix.needsUpdate=true;
+  if(!race.p.fall&&!race.deck)for(const o of [...race.rivals,...race.cars]){const d=o.z-race.p.z,was=seen.get(o);seen.set(o,d);if(was>0&&d<=0&&race.p.v-(o.v||0)>7&&abs(o.x-race.p.x)<4.6&&!(race.cars.includes(o)&&abs(o.x-race.p.x)<2.03))whoosh(Math.sign(o.x-race.p.x),.5)}
+ };
  R3.deckView=(race,dt)=>{
   const S=R3.stage,z=race.p.z;
   for(const o of S.deckViews||[]){

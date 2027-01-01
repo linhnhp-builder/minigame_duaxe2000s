@@ -12,7 +12,9 @@ function resume(){
 function showText(label,duration=.87){callout.textContent=label;notice=duration;callout.hidden=false}
 function signal(kind,dir){
  if(kind==='end')return;
- fx(kind);
+ if(kind==='near')whoosh(dir,1);else fx(kind);
+ if(kind==='up'||kind==='down')return;
+ if(kind==='launch'){showText('Vọt!',.7);if(navigator.vibrate)try{navigator.vibrate(30)}catch{}return}
  if(kind==='event'&&race.event.type==='chase'&&ac&&data.sound){
   const siren=ac.createOscillator(),vol=ac.createGain(),t=ac.currentTime;
   siren.type='sine';siren.connect(vol).connect(master);vol.gain.setValueAtTime(.07,t);
@@ -31,7 +33,7 @@ function signal(kind,dir){
   // Trên cảm ứng xe tự đánh liên tục: chỉ báo việc đáng chú ý.
   if(touchMode&&(kind==='hit'||kind==='kick'))return;
   showText(({kick:'Đá trúng '+race.lastHit+'!',counter:'Phản công! +30 nitro',hit:'Đánh trúng!',ko:'Hạ '+race.lastHit+'!',ouch:'Mất thăng bằng!',crash:'Va chạm!'})[kind],kind==='hit'?.44:.85)
- }else if(kind==='near')showText('Lách sát! +13 nitro',.62)
+ }else if(kind==='near')showText(race.weave>1?'Lạng lách ×'+race.weave+'!':'Lách sát!',.62)
 }
 // Lời báo của luật đường: ngắn, nói thẳng việc cần làm.
 const alertBox=$('#alert');let alertLeft=0;

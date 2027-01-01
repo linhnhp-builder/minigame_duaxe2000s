@@ -64,7 +64,7 @@
   const t=R3.time,q=rig.to,k1=1-Math.exp(-dt*9),fall=r.fall>0;let push=0;
   rig.tuck+=((r.boost?1:0)-rig.tuck)*k1;rig.lean+=(clamp(r.lean||0,-1,1)-rig.lean)*k1;q.set(ride);blend(q,tuck,rig.tuck);
   // Ôm cua: hông trượt vào trong, gối trong mở ra, đầu giữ thăng bằng
-  const L=rig.lean,buzz=Math.min(1,(r.v||0)/40)*(reduced?0:1);q[ix.px]+=L*.08;q[ix.cr]-=L*.10;q[ix.hr]+=L*.32;q[ix.hw]-=L*.18;q[ix[L<0?'la':'ra']]+=abs(L)*.9;q[ix.py]+=sin(t*23+i*2)*.004*buzz;q[ix.hp]+=sin(t*3.1+i)*.02;
+  const L=rig.lean,buzz=Math.min(1,(r.v||0)/40)*(reduced?0:1);q[ix.px]+=L*.15;q[ix.cr]-=L*.16;q[ix.hr]+=L*.42;q[ix.hw]-=L*.18;q[ix[L<0?'la':'ra']]+=abs(L)*.9;q[ix.py]+=sin(t*23+i*2)*.004*buzz;q[ix.hp]+=sin(t*3.1+i)*.02;
   if(fall){
    if(!rig.fell){rig.fell=true;rig.total=r.fall;rig.dir=r.side<0?-1:1}
    rig.fallT+=dt;q.set(flail(t+i));rig.cur.set(q);rig.back=1

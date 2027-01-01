@@ -54,7 +54,7 @@ const hazardRules={
    }
    if(h.kind==='block'||Math.abs(p.x-h.x)>h.w)continue;
    if(h.kind==='pad'){
-    if(!h.used){h.used=true;p.v=Math.min(p.v+8,this.spec.v+dash.push);this.charge(20);p.surge=.9;this.signal('pad')}
+    if(!h.used){h.used=true;p.v=Math.min(p.v+8,this.spec.v+RIDE.push);this.charge(20);p.surge=.9;this.signal('pad')}
    }else{
     out.grip=h.kind==='water'?.24:.62;out.cap=h.kind==='water'?.96:.8;
     if(!h.used){h.used=true;this.signal(h.kind==='water'?'slip':'sand')}

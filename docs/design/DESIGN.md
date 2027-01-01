@@ -91,6 +91,8 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 ## Tốc độ và đòn đánh
 
 - **Góc nhìn Cầm lái:** số và trạng thái nằm trên màn hình cong của xe. Gương đỏ là bên đó sắp ra đòn. Không rung, đầu chỉ nghiêng nhẹ khi vào cua.
+- **Cảm giác tốc độ** đến từ mặt đường trôi, cọc và đinh phản quang lướt qua, góc nhìn mở rộng và tiếng máy. Không dùng rung hay nhòe.
+- **Ga và số:** mỗi lần sang số có tiếng, giật nhẹ và lửa ống xả. Nhả Phóng thì trả số, ống xả nổ lụp bụp.
 - **Nút Phóng:** cảm ứng dùng tia sét, PC dùng mũi tên lên trùng phím ↑.
 - **Chỉ dẫn đường tắt** màu xanh, chỉ hiện khi đã gần.
 

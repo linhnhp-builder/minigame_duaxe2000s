@@ -253,3 +253,8 @@ nav .pair button[data-do=daily]{border-color:var(--sun);color:var(--sun);backgro
 /* PC: nút Phóng là mũi tên đi lên, trùng phím ↑. Cảm ứng giữ tia sét. */
 #dash .up{display:none;width:2.1em;height:2.1em}body:not(.touch) #dash .up{display:block}body:not(.touch) #dash i{display:none}
 #alert.guide{border-color:var(--blue);color:var(--blue)}
+/* Số đang gài và vòng tua, cạnh đồng hồ tốc độ */
+#gear{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:middle}#gear[hidden]{display:none}#gear b{font-size:21px;line-height:1;color:#08090f;background:var(--sun);padding:3px 7px}
+#gear i{display:block;width:54px;height:9px;background:#2b3a4e;transform:skew(-18deg);overflow:hidden}#gear u{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(var(--rpm,0))}#gear.hot u{background:var(--sun)}
+@media(orientation:portrait){#gear{position:absolute;left:0;top:100%;margin:5px 0 0}#gear b{font-size:16px;padding:2px 6px}}
+@media(max-width:620px) and (orientation:landscape){#gear i{display:none}#gear{margin-left:5px}#gear b{font-size:17px;padding:2px 6px}}

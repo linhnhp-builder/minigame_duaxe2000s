@@ -2,9 +2,9 @@ function loop(now){
  if(!active)return;
  let dt=Math.max(0,Math.min((now-lastFrame)/1000,.22));lastFrame=now;
  if(leftTime>0){
-  leftTime-=dt;let tick=Math.ceil(leftTime/.9);
+  leftTime-=dt;if(!race.online)race.revUp?.(dt,!!keys.boost);let tick=Math.ceil(leftTime/.9);
   if(tick!==countTick){countTick=tick;count.innerHTML='<small>'+race.stage.name+' · '+race.mode.name+'</small>'+Math.max(1,tick);if(tick)fx('tick')}
-  if(leftTime<=0){view='racing';setTimeout(()=>dragHint.hidden=true,2600);count.hidden=true;fx('go');showText('Xuất phát!',.75)}
+  if(leftTime<=0){view='racing';setTimeout(()=>dragHint.hidden=true,2600);count.hidden=true;fx('go');showText('Xuất phát!',.75);if(!race.online)race.launch?.()}
  }else{
   acc+=dt;while(acc>=1/60&&!race.over){race.step(1/60,touchMode?touchAssist(race,keys):tapLeft>0&&!keys.left&&!keys.right?{...keys,[tapSide]:true}:keys);tapLeft-=1/60;acc-=1/60}
   notice=Math.max(0,notice-dt);if(!notice){

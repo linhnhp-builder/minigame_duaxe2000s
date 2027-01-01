@@ -24,7 +24,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])raceScreen.
 function beginDrive(){
  finger=null;if(touchMode)race.aim=clamp(race.p.x,-4.7,4.7);
  dragHint.querySelector?.('b').replaceChildren(touchMode?'Kéo một ngón để lái · Giữ nút để phóng':'← → để lái · Space đánh · giữ ↑ để phóng');
- dragHint.querySelector?.('small').replaceChildren(touchMode?'Xe tự đấm đá khi áp sát':'Hoặc giữ chuột kéo trái, phải');
+ dragHint.querySelector?.('small').replaceChildren(touchMode?'Giữ Phóng lúc đếm ngược để rồ ga':'Giữ ↑ lúc đếm ngược để rồ ga');
  dragHint.hidden=dragHints<=0;dragHints--
 }
 // Nút Phóng: giữ để tăng tốc. Ngón cái giữ nút, ngón kia vẫn lái được cùng lúc.

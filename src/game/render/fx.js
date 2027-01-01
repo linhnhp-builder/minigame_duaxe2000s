@@ -61,7 +61,7 @@
   const F=R3.fx,d=F.dust.material.uniforms,cfg={mist:['#9fd8e8',[.6,.1,0],.05,.22,0],sand:['#ffb36a',[16,-.6,2],.09,.42,0],petal:['#ff9fcf',[1.6,-1.3,.4],.16,.95,1],ember:['#ffb04a',[.8,1.0,0],.055,.85,0],rain:['#b8d4ff',[0,-1,0],.03,.18,0]}[kind];
   F.rain.visible=kind==='rain';d.c.value.set(cfg[0]).multiplyScalar(kind==='ember'?2.4:1);d.fall.value.set(...cfg[1]);d.size.value=cfg[2];d.op.value=cfg[3]*(R3.calm?.5:1);d.pet.value=cfg[4]
  };
- let run=0;R3.gustView=(dt,k,v)=>{const g=R3.fx.gust;run=(run+dt*v*.030)%997;g.visible=!reduced&&k>.03;g.material.uniforms.run.value=run;g.material.uniforms.k.value=k};
+ let run=0;R3.gustView=(dt,k,v)=>{const g=R3.fx.gust;k=Math.max(k,.34*clamp((v-30)/22,0,1));run=(run+dt*v*.036)%997;g.visible=!reduced&&k>.03;g.material.uniforms.run.value=run;g.material.uniforms.k.value=k};
  // Chớp ở điểm chạm của đòn: lõi trắng nở nhanh rồi tắt
  R3.pop=(x,y,z,size)=>R3.fx.pops.push({x,y,z,size,t:0});
  R3.popStep=dt=>{const L=R3.fx.pops;for(const o of L){o.t+=dt;const k=1-o.t/.16;if(k>0){R3.glowAt(o.x,o.y,o.z,popC,3.2*k,o.size*(1.2+2.2*(1-k)));R3.glowAt(o.x,o.y,o.z,popW,5*k*k,o.size*.7)}}R3.fx.pops=L.filter(o=>o.t<.16)};

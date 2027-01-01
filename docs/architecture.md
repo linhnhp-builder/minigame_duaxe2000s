@@ -1,4 +1,4 @@
-# Architecture (5.5)
+# Architecture (5.6)
 
 The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
 
@@ -44,3 +44,8 @@ Cloudflare Pages builds and deploys `main` automatically. Production data is nev
 - Shortcuts: data in `src/content/shortcuts.js`, rules in `src/game/shortcuts.js`, meshes in `src/game/render/extras.js`. `world.js` skips scenery in their path.
 - Daily: rules and the day seed in `src/content/daily.js`, page in `src/features/solo/daily.js`. Results stay in the local save. It never submits to the leaderboard.
 - Cockpit: `src/game/render/cockpit.js`, models from `tools/blender/cockpit.py` into `cockpit.bin`. Solo only. The choice is `data.view`.
+
+## Ride feel (5.6)
+
+- Gears, launch, near-miss chain and solo dash numbers: `src/game/ride.js` (`RIDE`). Group racing still uses `dash` in `src/content/bikes.js`.
+- Motion cues: road shader in `world.js`, roadside posts in `extras.js`, camera in `view.js` and `cockpit.js`. Engine sound follows `p.rpm` and `p.gear` in `audio.js`.

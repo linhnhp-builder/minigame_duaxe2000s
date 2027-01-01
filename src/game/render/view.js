@@ -21,10 +21,15 @@
  }
  function poseBike(o,r,i,dt,{own=false,power=1}={}){
   const S=R3.stage,t=R3.time,Y=r.y||0,rear=tail;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,Y,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
-  const f=r.fall||0;let roll=-clamp(r.lean||0,-1.2,1.2)*.52+(r.hurt>0?sin(t*46)*.09:0),y=0,yaw=0;
+  const f=r.fall||0;const jolt=own?r.jolt||0:0;let roll=-clamp(r.lean||0,-1.2,1.2)*(own?.74:.60)+(r.hurt>0?sin(t*46)*.09:0),y=0,yaw=0;
   if(f>0){const k=Math.min(1,f*2.4);roll=-r.side*1.38*k;y=.12*k;yaw=r.side*sin(f*3)*.5;if(Math.random()<.8&&r.v>4)for(let j=0;j<3;j++)R3.spark(p.x+(Math.random()-.5),.1,p.z+(Math.random()-.5),(Math.random()-.5)*5,Math.random()*4,2+Math.random()*4,.4,R3.sparkCol,.2)}
   const rig=rigFor(o);if(rig&&!f)roll+=R3.poseRider(rig,r,i,dt,own);else if(rig)R3.poseRider(rig,r,i,dt,own);
-  const wheelie=r.boost?.05:0;o.pitch=mix(o.pitch||0,wheelie,1-Math.exp(-dt*7));
+  const wheelie=(r.boost?.06:0)+jolt*.15-(own&&r.gearAge<.22&&o.gear>r.gear&&!r.boost?.05:0);o.pitch=mix(o.pitch||0,wheelie,1-Math.exp(-dt*7));
+  if(own&&r.gear&&!f){
+   // Sang số, trả số: ống xả phụt lửa. Nghiêng sâu ở tốc độ cao: gối cà đường tóe lửa.
+   if(o.gear!==r.gear){const up=r.gear>(o.gear||0);o.gear=r.gear;if(!reduced&&r.v>14)for(let j=0;j<(up?7:12);j++)R3.spark(p.x-sin(p.h)*1.5+(Math.random()-.5)*.3,Y+.85,p.z+cos(p.h)*1.5,(Math.random()-.5)*2.4,.6+Math.random()*1.6,-(r.v*.55),.16+Math.random()*.16,j%3?R3.sparkCol:o.neon,.30,2)}
+   const L=clamp(r.lean||0,-1.2,1.2);if(abs(L)>.58&&r.v>34&&!r.deck&&!reduced&&Math.random()<dt*60*(abs(L)-.4)){const s=Math.sign(L),c=cos(p.h),n=sin(p.h);for(let j=0;j<2;j++)R3.spark(p.x+c*s*.82,.06,p.z+n*s*.82,c*s*Math.random()*2.5+n*-3,.8+Math.random()*2,n*s*2+c*(3-r.v*.35),.18+Math.random()*.2,R3.sparkCol,.15,9)}
+  }
   o.lean.rotation.set(o.pitch,yaw,roll,'YXZ');o.lean.position.y=y+(reduced||R3.calm?0:sin(t*31+i*2)*.006*Math.min(1,(r.v||0)/30));
   if(rig&&f)R3.throwRider(rig,o);else{const k=rig?rig.back:0;if(k>0){o.rider.position.multiplyScalar(k>.5?.86:.7);o.rider.quaternion.slerp(o.lean.quaternion,.3)}else{o.rider.position.copy(o.lean.position);o.rider.rotation.copy(o.lean.rotation)}}
   // Màn gió bị xé ra trước mũi xe khi phóng
@@ -145,19 +150,19 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
   // Đuổi bắt: đèn xanh đỏ hắt từ phía sau
   if(r.event?.type==='chase'){const k=Math.floor(R3.time*6)%2;S.path.at(z-3.2,pl.x+(k?-2.6:2.6),1,p);R3.glowAt(p.x,p.y,p.z,k?tail:blue,1.4,7)}
   if(r.event?.type==='narrow')for(let a=Math.ceil((z-4)/7)*7;a<z+130;a+=7){const k=clamp((r.event.age-1.2+(a-z)/Math.max(18,pl.v))*1.25,0,1);for(const s of [-1,1]){S.path.at(a,s*(5.3-k*1.52),.5,p);R3.glowAt(p.x,p.y,p.z,R3.sparkCol,1.7,1.3);R3.glowAt(p.x,.12,p.z,R3.sparkCol,.6,1.9)}}
-  R3.hazardView(r,dt);R3.deckView(r,dt);
+  R3.hazardView(r,dt);R3.deckView(r,dt);R3.postsView(r,z,dt);
   if(!pl.fall&&(abs(pl.x)>5.1||pl.grip<.9)&&pl.v>15&&!reduced){S.path.at(z-1,pl.x,.15,p);const c=pl.grip<.5?R3.col('#8fe6ff'):R3.col('#ffa860');for(let k=0;k<2;k++)R3.spark(p.x+(Math.random()-.5)*.6,.1,p.z,(Math.random()-.5)*4,1.5+Math.random()*2.6,-pl.v*.4,.4,c.multiplyScalar(.5),.35,6)}
   flyers(z,dt);R3.sparkStep(dt);R3.popStep(dt);
   // Camera đuổi
-  const C=R3.camera,zoom=reduced?0:r.zoom,port=R3.portrait;cam.x=cam.init?mix(cam.x,pl.x,1-Math.exp(-dt*7)):pl.x;cam.roll=cam.init?mix(cam.roll,pl.lean||0,1-Math.exp(-dt*5)):0;cam.init=true;
-  C.aspect=R3.W/R3.H;C.fov=(port?(R3.calm?66:72):C.aspect<1.5?62:56)+zoom*(R3.calm?15:20)+clamp(pl.v/60,0,1)*(R3.calm?2:4);
-  const surge=cam.surge=mix(cam.surge||0,zoom,1-Math.exp(-dt*2.2)),back=(port?6.9:5.7)+(zoom-surge)*2.2-zoom*.9,hgt=(port?3.35:2.45)-zoom*(port?.75:.6);
+  const C=R3.camera,zoom=reduced?0:r.zoom,port=R3.portrait;cam.x=cam.init?mix(cam.x,pl.x,1-Math.exp(-dt*10)):pl.x;cam.roll=cam.init?mix(cam.roll,pl.lean||0,1-Math.exp(-dt*5)):0;cam.init=true;
+  C.aspect=R3.W/R3.H;const jolt=reduced?0:pl.jolt||0;C.fov=(port?73:C.aspect<1.5?68:62)+zoom*20+clamp((pl.v-20)/30,0,1)*5+jolt*3.5;
+  const surge=cam.surge=mix(cam.surge||0,zoom,1-Math.exp(-dt*2.2)),back=(port?6.2:5.1)+(zoom-surge)*2.6-zoom*.9+jolt*.35,hgt=(port?2.75:1.98)-zoom*(port?.6:.45);
   // Trên đường tắt máy quay bám theo cầu, chuyển qua lại mượt ở hai đầu
   const dk=pl.deckView=r.deck||(cam.deck>.01?pl.deckView:null);cam.deck=mix(cam.init2===r?cam.deck||0:0,r.deck?1:0,1-Math.exp(-dt*3.2));cam.init2=r;
-  let ax=cam.x*(port?.86:.78),ay=hgt,bx=cam.x*(port?.62:.45),by=port?.55:1.05;
-  if(dk&&cam.deck>.01){const k=cam.deck,A=deckAt(dk,clamp(z-back,dk.z0,dk.z1),{}),B=deckAt(dk,clamp(z+15,dk.z0,dk.z1),{}),off=pl.off||0;ax=mix(ax,A.x+off*.7,k);ay=mix(ay,hgt+A.y,k);bx=mix(bx,B.x+off*.4,k);by=mix(by,(port?.55:1.05)+B.y,k)}
+  let ax=cam.x*(port?.95:.80),ay=hgt,bx=cam.x*(port?.74:.48),by=port?.75:1.0;
+  if(dk&&cam.deck>.01){const k=cam.deck,A=deckAt(dk,clamp(z-back,dk.z0,dk.z1),{}),B=deckAt(dk,clamp(z+15,dk.z0,dk.z1),{}),off=pl.off||0;ax=mix(ax,A.x+off*.7,k);ay=mix(ay,hgt+A.y,k);bx=mix(bx,B.x+off*.4,k);by=mix(by,(port?.75:1.0)+B.y,k)}
   S.path.at(z-back,ax,ay,p);S.path.at(z+15,bx,by,q);
-  const sh=R3.calm?0:shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*(R3.calm?.012:.055));C.updateProjectionMatrix();
+  const sh=R3.calm?0:shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*(R3.calm?.065:.085));C.updateProjectionMatrix();
   C.near=.1;R3.cockpitView(r,dt,me);
   R3.gustView(dt,zoom,pl.v);
   F.rain.material.uniforms.vel.value.set(sin(p.h)*pl.v,0,-cos(p.h)*pl.v);

@@ -39,10 +39,13 @@
   g.fillStyle='#eaf4fb';g.font=font(42,1);g.fillText(k<1?'NHẬN VÂN TAY':'MỞ KHÓA',345,92);g.font=font(28);[['LÕI GIÓ','SẴN SÀNG'],['GIÁP','100%'],['NITRO','ĐẦY'],['KÍNH SỐ','BẬT']].forEach(([a,b],i)=>{g.fillStyle='#a9bccb';g.textAlign='left';g.fillText(a,345,165+i*54);if(k>.2+.2*i){g.fillStyle=MINT;g.textAlign='right';g.fillText(b,680,165+i*54)}});g.textAlign='left';t.needsUpdate=true
  }
  function screen(r){
-  const pl=r.p,now=R3.time;if(now-lastDraw<.07)return;const v=Math.round(pl.v*3.6),n=pl.energy/r.spec.cap,a=pl.life/100,left=Math.max(0,Math.ceil((r.stage.len-pl.z)/10)*10),mode=pl.boost?'d':a<.35?'b':'',k=[v,Math.round(n*14),Math.round(a*50),left,mode,r.rank,!!r.deck].join();if(k===key)return;key=k;lastDraw=now;
+  const pl=r.p,now=R3.time;if(now-lastDraw<.07)return;const v=Math.round(pl.v*3.6),n=pl.energy/r.spec.cap,a=pl.life/100,left=Math.max(0,Math.ceil((r.stage.len-pl.z)/10)*10),mode=pl.boost?'d':a<.35?'b':'',k=[v,Math.round(n*14),Math.round(a*50),left,mode,r.rank,!!r.deck,pl.gear,Math.round((pl.rpm||0)*24)].join();if(k===key)return;key=k;lastDraw=now;
   const {g,t,w,h}=K.scr;g.fillStyle=mode==='d'?'#04202a':mode==='b'?'#220408':'#05080f';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle=mode==='d'?CY:'#eaf4fb';g.font=font(130,1);g.fillText(v,w/2-6,132);g.font=font(24);g.fillStyle='#a9bccb';g.fillText('KM/H',w/2,166);
   const seg=(x,f,c,d)=>{for(let i=0;i<14;i++){g.fillStyle=i/14<f?c:'#2b3a4e';const X=x+d*i*18;g.beginPath();g.moveTo(X,62);g.lineTo(X+d*13,62);g.lineTo(X+d*20,104);g.lineTo(X+d*7,104);g.fill()}};
   seg(w/2-166,n,CY,-1);seg(w/2+166,a,a<.35?RD:MINT,1);g.font=font(25);g.textAlign='right';g.fillStyle=CY;g.fillText('NITRO',w/2-164,46);g.fillStyle='#a9bccb';g.fillText('HẠNG '+r.rank+'/8',w/2-164,142);g.textAlign='left';g.fillStyle=a<.35?'#ff6a80':MINT;g.fillText('GIÁP '+Math.ceil(pl.life)+'%',w/2+164,46);g.fillStyle='#a9bccb';g.fillText('CÒN '+left.toLocaleString('vi-VN')+' M',w/2+164,142);
+  // Vòng tua chạy dọc mép trên, số đang gài ở hai bên con số tốc độ
+  const rp=clamp(pl.rpm||0,0,1.05);for(let i=0;i<40;i++){const k=(i+1)/40;g.fillStyle=k<=rp/1.05?(k>.86?RD:k>.66?'#ffe81f':CY):'#1a2433';g.fillRect(12+i*25,4,20,k>.86?17:12)}
+  g.textAlign='center';g.fillStyle='#ffe81f';g.font=font(54,1);g.fillText(pl.gear||1,w/2+133,182);g.font=font(19);g.fillStyle='#a9bccb';g.fillText('SỐ',w/2+133,134);
   const note=r.deck?'ĐƯỜNG TẮT':pl.boost?'ĐANG PHÓNG':a<.35?'GIÁP YẾU':'';if(note){g.textAlign='center';g.font=font(25);g.fillStyle=a<.35&&!r.deck?'#ff6a80':'#ffe81f';g.fillText(note,w/2,194)}g.textAlign='left';t.needsUpdate=true
  }
  // Gọi sau khi máy quay đuổi đã đặt xong. Trả về true nếu đang ở góc nhìn buồng lái.
@@ -51,15 +54,16 @@
   if(!K)build();const C=R3.camera,S=R3.stage,pl=r.p,port=R3.portrait,soft=k=>1-Math.exp(-dt*k),L=K;L.root.visible=true;own.G.visible=false;
   const neon=r.kit?kits[r.kit][1]:CY;L.pm.userData.neon.value.set(neon);L.pm.userData.tint.value.set(['#ff2038','#1f7dff','#ffb01a'][r.bike]);
   const lean=clamp(pl.lean||0,-1,1),fall=pl.fall>0?Math.min(1,pl.fall*2.4):0;
-  L.turn=mix(L.turn,lean*.16,soft(9));L.roll=mix(L.roll,reduced?0:lean*(R3.calm?.035:.06),soft(6));L.down=mix(L.down,pl.boost?1:0,soft(6));L.fall=mix(L.fall,fall,soft(8));
+  L.turn=mix(L.turn,lean*.18,soft(11));L.roll=mix(L.roll,reduced?0:lean*(R3.calm?.085:.11),soft(7));L.down=mix(L.down,pl.boost?1:0,soft(6));L.fall=mix(L.fall,fall,soft(8));
   // Mắt đặt tại chỗ người lái; trên cầu đường tắt thì nhìn dọc theo cầu
   const y=pl.y||0;S.path.at(pl.z,pl.x,0,p);const h=p.h;let yaw=0,tilt=0;
   if(r.deck){const a=deckAt(r.deck,clamp(pl.z+12,r.deck.z0,r.deck.z1),{}),b=deckAt(r.deck,pl.z,{});yaw=-Math.atan2(a.x-b.x,12);tilt=Math.atan2(a.y-b.y,12)}
   L.yaw=mix(L.yaw,yaw,soft(7));L.y=mix(L.y,tilt,soft(7));
-  C.position.set(p.x,y+1.78-.10*L.down-.75*L.fall,p.z);
-  const pitch=(port?-.10:-.145)+.03*L.down+L.y*.8,roll=-L.roll-(pl.side||1)*.42*L.fall;
-  C.up.set(0,1,0);C.rotation.set(pitch,-h+L.yaw,roll,'YXZ');C.fov=(port?80:C.aspect<1.5?68:60)+(reduced?0:r.zoom)*(R3.calm?10:16);C.near=.05;C.updateProjectionMatrix();
-  L.root.position.copy(C.position);L.root.rotation.set(pitch+.135,-h+L.yaw,-L.roll*.5-(pl.side||1)*.42*L.fall,'YXZ');L.root.position.y+=.035;L.root.scale.x=port?.80:1;
+  C.position.set(p.x,y+1.50-.10*L.down-.55*L.fall,p.z);
+  const pitch=(port?-.10:-.145)+.035*L.down+L.y*.8+(reduced?0:(pl.jolt||0)*.022),roll=-L.roll-(pl.side||1)*.42*L.fall;
+  C.up.set(0,1,0);C.rotation.set(pitch,-h+L.yaw,roll,'YXZ');C.fov=(port?84:C.aspect<1.5?72:66)+(reduced?0:r.zoom)*16+(reduced?0:clamp((pl.v-20)/30,0,1)*4+(pl.jolt||0)*3.5);C.near=.05;C.updateProjectionMatrix();
+  L.root.position.copy(C.position);L.root.rotation.set(pitch+.135,-h+L.yaw,-L.roll*.5-(pl.side||1)*.42*L.fall,'YXZ');L.root.position.y+=.035-(reduced?0:(pl.jolt||0)*.018);// Góc nhìn mở rộng khi tăng tốc, nhưng buồng lái giữ nguyên cỡ để số vẫn đọc được
+  const z=1+(Math.tan(C.fov*PI/360)/Math.tan((port?80:60)*PI/360)-1)*.8;L.root.scale.set((port?.80:1)*z,z,1);
   const P=V(0,-.40,-.72),q=new T.Quaternion().setFromEuler(new T.Euler(-.10*L.down,-L.turn*.9,-L.turn,'YXZ'));L.bar.quaternion.copy(q);L.bar.position.copy(P).sub(P.clone().applyQuaternion(q));L.bar.position.y-=.025*L.down;L.bar.position.z-=.05*L.down;L.glass.position.y=L.rim.position.y=-.075*L.down;
   // Đấm, đạp: lấy đà rồi bung ra, thu về đúng nhịp của luật chơi
   const M=pl.kick?moves.kick:moves.punch,s=pl.side<0?-1:1;let k=0;if(pl.wind>0)k=.25*(1-pl.wind/M.wind);else if(pl.hit>0){const a=1-pl.hit/M.back;k=a<.16?.25+.75*a/.16:1-((a-.16)/.84)**1.6}
