@@ -24,6 +24,7 @@
     "src/game/render/fx.js",
     "src/game/render/extras.js",
     "src/game/render/rider.js",
+    "src/game/render/cockpit.js",
     "src/game/render/view.js"
   ],
   "multiplayer.js": [
@@ -88,6 +89,9 @@
   "common.bin": [
     "src/assets/world/common.bin"
   ],
+  "cockpit.bin": [
+    "src/assets/world/cockpit.bin"
+  ],
   "world-0.bin": [
     "src/assets/world/world-0.bin"
   ],
@@ -128,7 +132,6 @@
     "src/features/garage/garage.js",
     "src/features/progression/economy.js",
     "src/features/ranking/ranking.js",
-    "src/features/solo/ghost.js",
     "src/features/solo/daily.js",
     "src/features/solo/results.js",
     "src/game/runtime-state.js",

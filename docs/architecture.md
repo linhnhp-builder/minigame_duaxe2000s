@@ -1,4 +1,4 @@
-# Architecture (5.4)
+# Architecture (5.5)
 
 The source is grouped by ownership. V4 (9dfe2b4) set this structure, which keeps the public asset URLs, load order, save key, D1 table, HTTP requests and game rules. The build assembles classic browser scripts from ordered source files listed in scripts/bundles.json. The shared online simulation is included in both browser and Worker. The intermediate files are not yet independent ES modules; some use shared lexical state. Avoid loading fragments directly. Do not introduce new globals or dependencies between sibling features without recording the contract.
 
@@ -38,3 +38,9 @@ Cloudflare Pages builds and deploys `main` automatically. Production data is nev
 `tools/blender/*.py` builds every landmark, tree and the rider with Blender (`pip install bpy`, then `python tools/blender/build.py [common 0 ... 9]`). Output is `src/assets/world/{common,world-N}.bin`: gzip, header `XG01`, JSON index, then quantized vertex channels. `render/packs.js` fetches a pack when a track is chosen and falls back to the old procedural props if it fails. `render/places.js` holds terrain height functions and placement per track; `render/themes.js` holds light, colour, rail and lamp choices. Repeated props use one InstancedMesh per kind: `R3.updateChunks` copies only the instances within sight, and `name~` is the light version used farther away.
 
 `render/rider.js` poses a 15-bone rider with two-bone IK. It reads `wind` (time to contact), `hit` (time since contact), `kick`, `side`, `hurt` and `fall` from race state. `dash` and `moves` in `content/bikes.js` are shared by solo, online and the Worker, so change them in one place.
+
+## Shortcuts, daily challenge, cockpit (5.5)
+
+- Shortcuts: data in `src/content/shortcuts.js`, rules in `src/game/shortcuts.js`, meshes in `src/game/render/extras.js`. `world.js` skips scenery in their path.
+- Daily: rules and the day seed in `src/content/daily.js`, page in `src/features/solo/daily.js`. Results stay in the local save. It never submits to the leaderboard.
+- Cockpit: `src/game/render/cockpit.js`, models from `tools/blender/cockpit.py` into `cockpit.bin`. Solo only. The choice is `data.view`.

@@ -1,7 +1,7 @@
 // Trang Thử thách mỗi ngày. Bản thử giữ kết quả trên máy, chưa có bảng xếp hạng chung.
 let dailyPick=null;
 // Địa chỉ chơi thử: mở hết chặng, cho đổi luật và không gửi điểm lên bảng thật.
-const lab=typeof location!=='undefined'&&(/thu-nghiem\./.test(location.hostname)||new URLSearchParams(location.search).has('thu'));
+const lab=typeof location!=='undefined'&&(/thu-nghiem\./.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname)&&new URLSearchParams(location.search).has('thu'));
 const dayText=d=>{const t=new Date(d*864e5);return String(t.getUTCDate()).padStart(2,'0')+'/'+String(t.getUTCMonth()+1).padStart(2,'0')};
 const dailyLog=day=>data.daily?.[day]||null;
 function dailyStreak(){let n=0,d=dayNow();if(!dailyLog(d)?.time)d--;while(dailyLog(d)?.time){n++;d--}return n}
@@ -13,7 +13,7 @@ function dailyMenu(day=dayNow()){
   '<div class="routeBanner still">'+stageArt(c.level)+'<span><b>'+stages[c.level].name+'</b><small>'+km(c.level)+' · Xe '+bikes[c.bike].name+', không nâng cấp</small></span></div>'+
   '<div class="dayRule">'+ic(c.rule.icon)+'<div><b>'+c.rule.name+'</b><small>'+c.rule.tip+'</small></div></div>'+
   '<small>Ai vào hôm nay cũng gặp đúng chặng, xe và luật này. '+(today?'Đổi sau '+left+' giờ.':'')+(streak?' Chuỗi '+streak+' ngày liền.':'')+'</small>'+
-  btn('dayGo',runs.length?'Chạy lại':'Vào đua','play')+'<div class="rankList dayList">'+list+'</div>'+chips,{wide:true});
+  viewCard()+btn('dayGo',runs.length?'Chạy lại':'Vào đua','play')+'<div class="rankList dayList">'+list+'</div>'+chips,{wide:true});
  previews()
 }
 function dailySettle(r){

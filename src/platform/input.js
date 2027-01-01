@@ -23,7 +23,7 @@ raceScreen.addEventListener('pointermove',e=>{
 for(const type of ['pointerup','pointercancel','lostpointercapture'])raceScreen.addEventListener(type,e=>{if(finger?.id===e.pointerId)finger=null});
 function beginDrive(){
  finger=null;if(touchMode)race.aim=clamp(race.p.x,-4.7,4.7);
- dragHint.querySelector?.('b').replaceChildren(touchMode?'Kéo một ngón để lái · Giữ nút để phóng':'← → để lái · Space đánh · giữ Shift để phóng');
+ dragHint.querySelector?.('b').replaceChildren(touchMode?'Kéo một ngón để lái · Giữ nút để phóng':'← → để lái · Space đánh · giữ ↑ để phóng');
  dragHint.querySelector?.('small').replaceChildren(touchMode?'Xe tự đấm đá khi áp sát':'Hoặc giữ chuột kéo trái, phải');
  dragHint.hidden=dragHints<=0;dragHints--
 }

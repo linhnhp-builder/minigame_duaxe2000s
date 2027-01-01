@@ -1,13 +1,6 @@
-// Cầu đường tắt, mũi tên lối vào và chất liệu hologram của xe bóng.
+// Cầu đường tắt và mũi tên lối vào.
 {
  const T=THREE,p={},q={},g={};
- // Xe bóng: hologram xanh, sáng ở viền, có vạch quét.
- R3.ghostMat=()=>{
-  const m=new T.MeshBasicMaterial({color:new T.Color(.08,.62,.9),transparent:true,opacity:.5,fog:false});
-  m.onBeforeCompile=s=>{s.uniforms.time=R3.uTime;s.vertexShader='varying vec3 gp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n gp=mvPosition.xyz;');
-   s.fragmentShader='uniform float time;varying vec3 gp;\n'+s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n vec3 gn=normalize(cross(dFdx(gp),dFdy(gp)));float rim=pow(1.-abs(dot(gn,normalize(gp))),1.6);gl_FragColor.rgb*=.25+1.9*rim+.28*step(.5,fract(gl_FragCoord.y*.16-time*1.6));gl_FragColor.a*=.55+.9*rim;')};
-  return m
- };
  const arrows=()=>R3.arrowTex||(R3.arrowTex=(()=>{const [c,k]=R3.canvas(64,128);k.fillStyle='#4dffb8';for(let i=0;i<2;i++){const y=i*64;k.beginPath();k.moveTo(6,y+46);k.lineTo(32,y+14);k.lineTo(58,y+46);k.lineTo(58,y+62);k.lineTo(32,y+30);k.lineTo(6,y+62);k.fill()}const t=new T.CanvasTexture(c);t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t})());
  // Dải lưới chạy theo cầu. prof(u) trả về các điểm [ngang, cao] tính từ tim cầu.
  function strip(path,d,step,prof,o){
@@ -48,7 +41,7 @@
   const S=R3.stage,z=race.p.z;
   for(const o of S.deckViews||[]){
    const on=o.d.z1>z-20&&o.d.z0<z+[240,330,420][R3.tier];for(const m of o.v)m.visible=on;
-   if(on){const d=o.d.z0-z;o.a.visible=d<120&&d>-12;o.a.material.opacity=clamp((120-d)/60,0,1);o.a.material.map.offset.y=-R3.time*1.3%1}
+   if(on){const d=o.d.z0-z;o.a.visible=d<150&&d>-12;o.a.material.opacity=clamp((150-d)/50,0,1);o.a.material.map.offset.y=-R3.time*1.3%1}
   }
  };
 }

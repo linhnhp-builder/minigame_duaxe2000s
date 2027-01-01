@@ -21,6 +21,7 @@ const shortcutRules={
  },
  deckEnter(lastZ){
   const p=this.p;if(this.deck||p.fall)return;
+  for(const d of this.shortcuts)if(!d.told&&p.z>d.z0-135&&p.z<d.z0-20){d.told=true;this.signal('shortNear',d.side)}
   for(const d of this.shortcuts)if(lastZ<d.z0&&p.z>=d.z0){
    const x=p.x*d.side,gap=Math.abs(x-DECK.mouth);
    if(gap<DECK.enter){

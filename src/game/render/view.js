@@ -19,8 +19,8 @@
   if(o.style!==style){o.bike.geometry=bikeGeos[style]||(bikeGeos[style]=R3.bikeGeo(style));o.style=style}
   o.mat.userData.tint.value.set(paint);o.mat.userData.neon.value.set(neon);o.neon=R3.col(neon);o.under.material.uniforms.c.value.set(neon)
  }
- function poseBike(o,r,i,dt,{own=false,power=1,ghost=false}={}){
-  const S=R3.stage,t=R3.time,Y=r.y||0,rear=ghost?o.neon:tail;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,Y,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
+ function poseBike(o,r,i,dt,{own=false,power=1}={}){
+  const S=R3.stage,t=R3.time,Y=r.y||0,rear=tail;S.path.at(r.z,r.x,0,p);o.G.visible=true;o.G.position.set(p.x,Y,p.z);o.G.rotation.y=-p.h-clamp(r.vx||0,-7,7)*.012;
   const f=r.fall||0;let roll=-clamp(r.lean||0,-1.2,1.2)*.52+(r.hurt>0?sin(t*46)*.09:0),y=0,yaw=0;
   if(f>0){const k=Math.min(1,f*2.4);roll=-r.side*1.38*k;y=.12*k;yaw=r.side*sin(f*3)*.5;if(Math.random()<.8&&r.v>4)for(let j=0;j<3;j++)R3.spark(p.x+(Math.random()-.5),.1,p.z+(Math.random()-.5),(Math.random()-.5)*5,Math.random()*4,2+Math.random()*4,.4,R3.sparkCol,.2)}
   const rig=rigFor(o);if(rig&&!f)roll+=R3.poseRider(rig,r,i,dt,own);else if(rig)R3.poseRider(rig,r,i,dt,own);
@@ -37,18 +37,6 @@
   if(r.boost){for(const e of [-.26,.26]){const k=.8+Math.random()*.5;R3.glowAt(bx+c*e,Y+.92,bz+n*e,o.neon,.85*k,.8);R3.glowAt(bx+c*e-n*.5,Y+.95,bz+n*e+c*.5,white,.7*k,.35);if(!reduced&&Math.random()<.6)R3.spark(bx+c*e,Y+.9,bz+n*e,(Math.random()-.5)*2,.6,3+Math.random()*3,.2,o.neon,.13,0)}}
   if(!R3.lobby)R3.trailStep(i,bx,Y+1.27*(f?.4:1),bz,r.boost?o.neon:rear,R3.calm?(own?0:r.boost?.8:.35):r.boost?2.2:1.5);
   return p
- }
- // Xe bóng dùng chung khung xe và người lái, chỉ thay chất liệu. Vệt sáng dùng rãnh số 8.
- let ghostBike;
- function drawGhost(r,dt){
-  const o=r.ghost,d=o?o.z-r.p.z:999,see=!!o&&!o.done&&d<230&&d>-14;
-  if(!see){if(ghostBike)ghostBike.G.visible=false;R3.trailOff(8);return}
-  if(!ghostBike){ghostBike=makeBike();ghostBike.ghostMat=R3.ghostMat();dress(ghostBike,0,'#22eaff','#22eaff');ghostBike.blob.visible=false;ghostBike.tag.material.map=R3.nameTag('Bóng','#22eaff',0);ghostBike.tag.material.needsUpdate=true}
-  const b=ghostBike,style=r.daily?r.daily.bike:data.bike;if(b.style!==style)dress(b,style,'#22eaff','#22eaff');
-  poseBike(b,o,8,dt,{ghost:true});b.bike.material=b.plain.material=b.ghostMat;if(b.rig)b.rig.mesh.material=b.ghostMat;
-  // Mờ dần khi trùng chỗ với xe mình để không rối mắt
-  const near=clamp((Math.hypot(d,(o.x-r.p.x)*2)-1)/7,.25,1);b.ghostMat.opacity=.7*near;b.under.material.uniforms.k.value*=near;b.cone.visible=false;b.mark.visible=b.crown.visible=false;
-  b.tag.visible=d>3&&d<90;const w=clamp(.11*(d+7),1.1,5);b.tag.scale.set(w,w*.28,1);b.tag.position.y=2.15+w*.1
  }
  function carMesh(o){
   let m=cars3.get(o);if(m)return m;const k=o.kind==='police'?3:o.kind==='van'?2:o.id%4===1?1:0;
@@ -68,8 +56,8 @@
   if(R3.race!==r){R3.race=r;R3.buildHazards(r);R3.buildDecks(r);clearCars();for(let i=0;i<9;i++)R3.trailOff(i);R3.fx.sparks.length=0;cam.init=false;R3.restartMeter();for(const b of bikes3){b.G.visible=false;b.tagKey=''}}
  }
  // Vẽ một khung: gương mặt đường → cảnh chính → hậu kỳ.
- function draw(){
-  const gl=R3.gl,c=R3.camera,F=R3.fx,h=world.height;R3.glowFlush();R3.trailFlush();gl.info.reset();
+ function draw(r){
+  const gl=R3.gl,c=R3.camera,F=R3.fx,h=world.height;R3.glowFlush();R3.trailFlush();gl.info.reset();if(r)R3.cockpitMirror(r);
   F.glow.material.uniforms.h.value=h*1.1;F.dust.material.uniforms.h.value=h;F.dust.material.uniforms.cam.value.copy(c.position);F.rain.material.uniforms.cam.value.copy(c.position);
   c.updateMatrixWorld();
   if(R3.tier===2){
@@ -132,7 +120,7 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
   poseBike(me,pl,0,dt,{own:true});me.mark.visible=me.tag.visible=me.crown.visible=false;
   const target=r.target?.();let i=1;
   for(const o of r.rivals){
-   const b=getBike(i),d=o.z-z,see=d<230&&(d>-1.7||d<-9&&d>-14);b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
+   const b=getBike(i),d=o.z-z,see=d<230&&(d>-1.7||d<-9&&d>-14||d>-60&&R3.inCockpit(r));b.G.visible=see;if(!see){R3.trailOff(i);i++;continue}
    const k=(r.online?'o'+o.id:o.boss?'b'+r.level:'r'+o.id);
    if(b.key!==k){b.key=k;b.tagKey='';if(r.online)dress(b,0,onlineColors()[o.id],onlineColors()[o.id]);else if(o.boss)dress(b,2,leaders[r.level][3],leaders[r.level][3]);else dress(b,o.id%3===2?1:0,rivalPaint[o.id%6],['#ff3d9a','#ffd02e','#7dff8a'][o.id%3])}
    poseBike(b,o,i,dt);
@@ -144,7 +132,6 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
    i++
   }
   for(;i<bikes3.length;i++){bikes3[i].G.visible=false;R3.trailOff(i)}
-  if(!r.online)drawGhost(r,dt);else if(ghostBike)ghostBike.G.visible=false;
   // Ô tô
   let w=0;const live=new Set();
   for(const o of r.cars){
@@ -171,11 +158,12 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
   if(dk&&cam.deck>.01){const k=cam.deck,A=deckAt(dk,clamp(z-back,dk.z0,dk.z1),{}),B=deckAt(dk,clamp(z+15,dk.z0,dk.z1),{}),off=pl.off||0;ax=mix(ax,A.x+off*.7,k);ay=mix(ay,hgt+A.y,k);bx=mix(bx,B.x+off*.4,k);by=mix(by,(port?.55:1.05)+B.y,k)}
   S.path.at(z-back,ax,ay,p);S.path.at(z+15,bx,by,q);
   const sh=R3.calm?0:shake*shake*.22;C.position.set(p.x+(Math.random()-.5)*sh,p.y+(Math.random()-.5)*sh,p.z+(Math.random()-.5)*sh);C.up.set(0,1,0);C.lookAt(q.x,q.y,q.z);if(!reduced)C.rotateZ(-cam.roll*(R3.calm?.012:.055));C.updateProjectionMatrix();
+  C.near=.1;R3.cockpitView(r,dt,me);
   R3.gustView(dt,zoom,pl.v);
   F.rain.material.uniforms.vel.value.set(sin(p.h)*pl.v,0,-cos(p.h)*pl.v);
   U.rider.value.set(pl.x,z+1.2,pl.fall||r.deck?.2:1,clamp((pl.vx||0)*.05,-.3,.3));
   const u=R3.mFinal.uniforms;u.hurt.value=reduced||R3.calm?flash*.9:flash*2.6;u.boost.value=R3.tier===0||R3.calm?0:zoom;u.ab.value=.0012+zoom*.004;u.dim.value=1;
-  draw()
+  draw(r)
  };
 
  // --- Sảnh và gara: cùng một thành phố, camera xoay quanh xe ---
@@ -183,7 +171,7 @@ for(let k=Math.max(0,Math.floor((z+60)/34)-1),n=0;n<(R3.tier===0?3:8)&&k<S.lamps
  R3.showFrame=(dt,garage)=>{
   if(!R3.boot())return false;
   if(!stageRace){stageRace=new Race(4,0,[0,0,0]);stageRace.hazards=[]}
-  ensureStage(stageRace);R3.lobby=true;R3.glowReset();const z=150,S=R3.stage,F=R3.fx;common(dt,z);orbit+=dt;
+  ensureStage(stageRace);R3.lobby=true;R3.cockpitOff?.();R3.glowReset();const z=150,S=R3.stage,F=R3.fx;common(dt,z);orbit+=dt;
   const id=garage?garageBike:data.bike,neon=data.kit?kits[data.kit][1]:'#22eaff',b=getBike(0),key='L'+id+neon;
   if(b.key!==key){b.key=key;dress(b,id,paints[id],neon)}for(let i=1;i<bikes3.length;i++)bikes3[i].G.visible=false;
   b.mark.visible=b.tag.visible=b.crown.visible=false;const pose={z,x:0,v:0,vx:0,lean:garage?0:.10,hit:0,side:1,hurt:0,safe:0,fall:0};poseBike(b,pose,0,dt,{own:true});b.rider.visible=!garage;

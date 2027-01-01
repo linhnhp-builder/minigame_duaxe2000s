@@ -90,6 +90,10 @@ Icon: một màu, khối đặc, vẽ trên lưới 32×32, thêm vào `icons` t
 
 ## Tốc độ và đòn đánh
 
+- **Góc nhìn Cầm lái:** số và trạng thái nằm trên màn hình cong của xe. Gương đỏ là bên đó sắp ra đòn. Không rung, đầu chỉ nghiêng nhẹ khi vào cua.
+- **Nút Phóng:** cảm ứng dùng tia sét, PC dùng mũi tên lên trùng phím ↑.
+- **Chỉ dẫn đường tắt** màu xanh, chỉ hiện khi đã gần.
+
 - **Phóng phải thấy khác ngay:** nhanh hơn ít nhất 80 km/h, máy quay lùi và mở rộng góc nhìn, vỏ gió xé trước mũi xe, vệt gió hai bên, tiếng gió rít. Vệt gió không che giữa đường. Không làm nhòe hình.
 - **Đòn đánh có ba nhịp:** lấy đà, chạm, thu về. Chỉ tính trúng ở đúng nhịp chạm, kèm chớp sáng và tiếng.
 - **Đá:** đứng hẳn lên gác chân bên kia, tay giữ lái, thân ngả ra làm đối trọng, đạp thẳng bàn chân sang ngang.

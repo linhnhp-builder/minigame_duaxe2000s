@@ -7,7 +7,6 @@ function settle(r){
  if(r.receipt)return r.receipt;
  refreshSave();
  const before=data.cash,old=data.records[r.level];
- if(r.found){const f=data.finds||{};f[r.level]=(f[r.level]||0)|r.found;data.finds=f}
  if(r.daily){
   const d=dailySettle(r),pay=d.first?150:0;r.total=pay;data.cash+=pay;persist();
   return r.receipt={before,after:data.cash,won:r.done&&(r.daily.rule.boss?r.beatBoss:r.rank<=3),trophy:false,advance:false,firstUnlock:false,newBest:d.better}
@@ -26,6 +25,6 @@ function settle(r){
  const trophy=r.done&&!r.trial&&r.beatBoss&&!data.ownedKits[r.level+4];
  if(trophy)data.ownedKits[r.level+4]=true;
  r.receipt={trophy,before,after:data.cash,won,advance,firstUnlock,newBest};
- if(r.found||r.done&&(!r.trial||r.total>0))persist();
+ if(r.done&&(!r.trial||r.total>0))persist();
  return r.receipt
 }

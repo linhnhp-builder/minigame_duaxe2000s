@@ -27,6 +27,7 @@
   return asked.get(name)
  };
  // Chờ đủ model của một chặng. Mạng quá chậm thì vẫn cho đua, cảnh dùng hình dự phòng.
- R3.loadStage=level=>Promise.race([Promise.all([get('common'),get('world-'+level)]),new Promise(r=>setTimeout(r,9000))]);
+ R3.loadStage=level=>Promise.race([Promise.all([get('common'),get('world-'+level),...(typeof data!=='undefined'&&data.view!=='rear'?[get('cockpit')]:[])]),new Promise(r=>setTimeout(r,9000))]);
+ R3.loadCockpit=()=>get('cockpit');
  R3.model=(k,level=R3.stage?.level)=>R3.models['world-'+level]?.[k]||R3.models.common?.[k]
 }

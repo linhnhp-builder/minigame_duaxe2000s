@@ -1,6 +1,6 @@
 # Xé Gió · Roadmap
 
-Cập nhật 1/1/2027, bản đang chạy 5.4.0.
+Cập nhật 1/1/2027, bản đang chạy 5.5.0. Các bản đã ra có gì: `release/README.md`.
 
 **Đang ở giai đoạn 2: cho người thật chơi trên điện thoại thật.** Chưa thêm tính năng lớn cho tới khi qua cổng 2, vì mọi kiểm tra tới giờ đều do máy chạy giả lập.
 
@@ -24,6 +24,7 @@ Ngày và các mức đạt là đề xuất, PO chốt. Tháng 1 ưu tiên game
 - Phòng 2–4 người, đã sửa lắc. Bảng xếp hạng ba loại.
 - Quy định thiết kế có máy kiểm tra. Đẩy code là tự lên trang thật.
 - 5.4 (1/1, PO yêu cầu): nút Phóng, 10 cảnh riêng dựng bằng Blender, đấm đá có khớp xương.
+- 5.5 (1/1, PO yêu cầu): góc nhìn buồng lái, thử thách mỗi ngày, đường tắt ẩn.
 
 ## Giai đoạn 2 · Thử thật
 
@@ -49,9 +50,9 @@ Mỗi tuần một bản, theo thứ tự này. Đổi thứ tự được theo 
 
 | Bản | Tính năng | PIC duyệt |
 |---|---|---|
-| 5.5 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
-| 5.6 | Gửi link thách bạn vượt điểm của mình | PO |
-| 5.7 | Chặng của ngày, cả nhóm đua cùng một đề | PO |
+| 5.6 | Bảng xếp hạng theo tuần, đầu tuần ai cũng bắt đầu lại | PO |
+| 5.7 | Gửi link thách bạn vượt điểm của mình | PO |
+| 5.8 | Bảng xếp hạng chung cho thử thách mỗi ngày (phần chơi đã có ở 5.5) | PO |
 
 **Cổng 3:** 3/10 người mở lại vào hôm sau, và ít nhất một nửa số phòng do người được mời vào chơi tiếp ván hai.
 
@@ -105,6 +106,6 @@ Mỗi giai đoạn để lại một thứ dùng được cho game sau:
 | Làm gì tiếp, khi nào sang giai đoạn sau | file này |
 | Màu, chữ, art, âm thanh | `docs/design/DESIGN.md` |
 | Code nằm đâu, sửa sao cho không vỡ | `docs/architecture.md` |
-| Kiểm tra trước khi ra bản | `release/README.md` |
+| Bản nào có tính năng gì, kiểm tra trước khi ra bản | `release/README.md` |
 
 Xong một việc hoặc qua một cổng thì sửa bảng trạng thái ở đầu file trong cùng lần đẩy code.

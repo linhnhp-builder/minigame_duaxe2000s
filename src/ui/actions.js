@@ -9,7 +9,7 @@ document.addEventListener('click',e=>{
  if(k==='daily')dailyMenu();
  if(/^day\d$/.test(k))dailyMenu(dayNow()+n);
  if(k==='dayGo'){const c=dailyPick||dailyOf(dayNow());startRace(c.level,1,c)}
- if(k==='ghost'){data.ghostOff=!data.ghostOff;persist();pickMode(selected)}
+ if(k.startsWith('view_')){setDriveView(k.slice(5));if(view==='pauseMenu')pauseMenu();else if(view==='daily')dailyMenu(dailyPick.day);else pickMode(selected)}
  if(k==='rank')ranking();
  if(k.startsWith('rank_'))ranking(k.slice(5));
  if(k==='nick')askName(()=>ranking());
